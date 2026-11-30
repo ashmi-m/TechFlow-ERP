@@ -24,7 +24,9 @@ const protect = (req, res, next) => {
     next();
 
   } catch (error) {
+      console.error("JWT ERROR:", error.name, error.message);
     return res.status(401).json({
+      
       success: false,
       message: 'Invalid or expired token',
     });

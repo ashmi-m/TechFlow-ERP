@@ -29,6 +29,7 @@ import EmployeeMyTasks from "./pages/EmployeeMyTasks";
  import TeamMembers from "./pages/TeamMembers";
  import EditEmployee from "./pages/EditEmployee";
  import EmployeeAttendance from "./pages/EmployeeAttendance";
+ import AdminAttendance from "./pages/AdminAttendance";
 
 function App() {
   return (
@@ -56,6 +57,7 @@ function App() {
           <Route path="/employees/add" element={<AddEmployee />} />
           <Route path="/employees/:id" element={<ViewEmployee />} />
           <Route path="/departments" element={<DepartmentManagement />} />
+            <Route path="/attendance" element={<AdminAttendance />} />
         </Route>
 
         {/* Project Manager Routes */}

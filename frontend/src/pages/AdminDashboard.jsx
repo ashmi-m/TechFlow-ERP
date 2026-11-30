@@ -86,6 +86,7 @@ const deadlines = [
 const menuItems = [
   ["⌂", "Dashboard"],
   ["♙", "Employees"],
+   ["◷", "Attendance"],
   ["▦", "Departments"],
   ["▱", "Projects"],
   ["♧", "Project Managers"],
@@ -241,19 +242,6 @@ console.log("Filtered projects:", filteredProjects);
   );
 
 
-// function goToSection(label) {
-//   setActiveMenu(label);
-//   setNotice("");
-
-//   if (label === "Employees") {
-//     navigate("/employees");
-//     return;
-//   }
-
-//   if (label !== "Dashboard") {
-//     setNotice(`${label} page is ready to connect.`);
-//   }
-// }
 
 function goToSection(label) {
   setActiveMenu(label);
@@ -261,6 +249,10 @@ function goToSection(label) {
 
   if (label === "Employees") {
     navigate("/employees");
+    return;
+  }
+   if (label === "Attendance") {
+    navigate("/attendance");
     return;
   }
 
