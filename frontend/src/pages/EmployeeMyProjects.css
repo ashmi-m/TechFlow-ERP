@@ -1,13 +1,14 @@
-
-/* ==============================
-   GLOBAL
-============================== */
+/* ==========================================
+   TECHFLOW ERP
+   EMPLOYEE MY PROJECTS
+   PREMIUM EMERALD GREEN THEME
+========================================== */
 
 .emp-project-page {
   display: flex;
   min-height: 100vh;
-  background: #f5f7fc;
-  color: #172b4d;
+  background: #F7F5EE;
+  color: #142D27;
   font-family: "Inter", "Segoe UI", sans-serif;
 }
 
@@ -21,35 +22,60 @@
   font: inherit;
 }
 
-/* ==============================
+.emp-project-page button:focus-visible,
+.emp-project-page input:focus-visible,
+.emp-project-page select:focus-visible {
+  outline: 3px solid rgba(7, 133, 104, 0.22);
+  outline-offset: 2px;
+}
+
+/* ==========================================
    SIDEBAR
-============================== */
+========================================== */
 
 .emp-project-sidebar {
   width: 255px;
   min-width: 255px;
   min-height: 100vh;
-  background: #142746;
-  color: white;
+
+  background: #075C4B;
+  color: #ffffff;
+
   display: flex;
   flex-direction: column;
+
   padding: 25px 17px 18px;
+
+  position: sticky;
+  top: 0;
+  height: 100vh;
+  overflow-y: auto;
 }
 
 .emp-project-brand {
   display: flex;
   align-items: center;
   gap: 12px;
+
   padding: 0 7px 32px;
+
+  border-bottom: 1px solid rgba(255,255,255,0.13);
+  margin-bottom: 27px;
 }
 
 .emp-project-brand-icon {
   width: 43px;
   height: 43px;
-  background: #3478f6;
+  min-width: 43px;
+
+  background: rgba(255,255,255,0.15);
+
+  border: 1px solid rgba(255,255,255,0.16);
   border-radius: 12px;
+
   display: grid;
   place-items: center;
+
   font-size: 25px;
   color: white;
 }
@@ -57,21 +83,29 @@
 .emp-project-brand h2 {
   font-size: 17px;
   margin: 0 0 5px;
-  font-weight: 700;
+  font-weight: 750;
+  color: #ffffff;
 }
 
 .emp-project-brand span {
   font-size: 10px;
-  color: #aebbd0;
+  color: #B8DCD0;
 }
+
+/* ==========================================
+   SIDEBAR MENU
+========================================== */
 
 .emp-project-menu-title {
   font-size: 10px;
   letter-spacing: 1.3px;
-  color: #8799b4;
+
+  color: #A2C8BA;
+
   padding: 0 12px;
   margin-bottom: 13px;
-  font-weight: 700;
+
+  font-weight: 750;
 }
 
 .emp-project-navigation {
@@ -82,18 +116,27 @@
 
 .emp-project-navigation button {
   width: 100%;
+
   border: none;
   background: transparent;
-  color: #c0ccdc;
+
+  color: #C8E2D8;
+
   display: flex;
   align-items: center;
   gap: 13px;
+
   padding: 13px 14px;
+
   border-radius: 9px;
+
   font-size: 13px;
+  font-weight: 550;
+
   cursor: pointer;
   text-align: left;
-  transition: 0.2s;
+
+  transition: all 0.25s ease;
 }
 
 .emp-project-navigation button span {
@@ -103,15 +146,22 @@
 }
 
 .emp-project-navigation button:hover {
-  background: #203b62;
-  color: white;
+  background: rgba(255,255,255,0.10);
+  color: #ffffff;
 }
 
 .emp-project-navigation button.active {
-  background: #3478f6;
-  color: white;
-  font-weight: 600;
+  background: #159B79;
+  color: #ffffff;
+
+  font-weight: 700;
+
+  box-shadow: 0 5px 15px rgba(0,0,0,0.10);
 }
+
+/* ==========================================
+   SIDEBAR BOTTOM
+========================================== */
 
 .emp-project-sidebar-bottom {
   margin-top: auto;
@@ -119,42 +169,55 @@
 
 .emp-project-help {
   padding: 15px;
-  background: #1d3658;
-  border-radius: 10px;
-  margin-bottom: 20px;
+
+  background: rgba(255,255,255,0.10);
+
+  border: 1px solid rgba(255,255,255,0.12);
+  border-radius: 11px;
+
+  margin-bottom: 19px;
 }
 
 .emp-project-help > span {
-  color: #69a0ff;
+  color: #B9EAD8;
   margin-right: 7px;
 }
 
 .emp-project-help strong {
   font-size: 12px;
+  color: #ffffff;
 }
 
 .emp-project-help p {
   font-size: 10px;
-  color: #afbed1;
-  line-height: 1.6;
+  color: #C4DDD3;
+  line-height: 1.7;
   margin: 8px 0 0;
 }
 
 .emp-project-logout {
-  border: none;
-  background: transparent;
-  color: #d1dbea;
+  border: 1px solid rgba(255,255,255,0.15);
+
+  background: rgba(255,255,255,0.08);
+
+  color: #ffffff;
+
   width: 100%;
   text-align: left;
+
   padding: 13px;
-  border-radius: 8px;
+
+  border-radius: 9px;
+
   cursor: pointer;
   font-size: 13px;
+  font-weight: 600;
+
+  transition: 0.25s;
 }
 
 .emp-project-logout:hover {
-  background: #203b62;
-  color: white;
+  background: rgba(255,255,255,0.16);
 }
 
 .emp-project-logout span {
@@ -164,39 +227,53 @@
 .emp-project-version {
   display: flex;
   justify-content: space-between;
+
   padding: 15px 5px 0;
-  border-top: 1px solid #304461;
-  color: #8fa1ba;
+
+  border-top: 1px solid rgba(255,255,255,0.15);
+
+  color: #B2D4C7;
+
   font-size: 10px;
-  margin-top: 10px;
+  margin-top: 13px;
 }
 
 .emp-project-version span {
-  color: #4bd6a0;
+  color: #8DE2BC;
 }
 
-/* ==============================
+/* ==========================================
    MAIN CONTENT
-============================== */
+========================================== */
 
 .emp-project-main {
   flex: 1;
   min-width: 0;
+  background: #F7F5EE;
 }
 
+/* ==========================================
+   TOPBAR
+========================================== */
+
 .emp-project-topbar {
-  height: 76px;
-  background: white;
-  border-bottom: 1px solid #e8edf5;
+  min-height: 76px;
+
+  background: #FFFCF6;
+
+  border-bottom: 1px solid #EAE6DA;
+
   display: flex;
   align-items: center;
   justify-content: space-between;
+
   padding: 0 35px;
 }
 
 .emp-project-topbar-title {
-  color: #62718a;
+  color: #62786D;
   font-size: 13px;
+  font-weight: 550;
 }
 
 .emp-project-user {
@@ -206,15 +283,19 @@
 }
 
 .emp-project-user-avatar {
-  width: 39px;
-  height: 39px;
-  border-radius: 50%;
-  background: #e8efff;
-  color: #2864ef;
+  width: 41px;
+  height: 41px;
+
+  border-radius: 13px;
+
+  background: #E4EEE2;
+  color: #075C4B;
+
   display: grid;
   place-items: center;
+
   font-size: 13px;
-  font-weight: 700;
+  font-weight: 750;
 }
 
 .emp-project-user strong,
@@ -225,65 +306,100 @@
 .emp-project-user strong {
   font-size: 12px;
   margin-bottom: 4px;
+  color: #142D27;
 }
 
 .emp-project-user span {
   font-size: 10px;
-  color: #8995a8;
+  color: #819087;
 }
 
-/* ==============================
+/* ==========================================
    PAGE CONTENT
-============================== */
+========================================== */
 
 .emp-project-content {
   max-width: 1600px;
   margin: auto;
+
   padding: 30px 35px 45px;
 }
+
+/* ==========================================
+   PAGE HEADING
+========================================== */
 
 .emp-project-heading {
   display: flex;
   justify-content: space-between;
   align-items: center;
-  margin-bottom: 26px;
+
+  margin-bottom: 27px;
+  gap: 15px;
 }
 
 .emp-project-breadcrumb {
   font-size: 11px;
-  color: #8995a8;
-  margin-bottom: 12px;
+  color: #829187;
+  margin-bottom: 13px;
 }
 
 .emp-project-breadcrumb span {
   margin: 0 7px;
 }
 
+.emp-project-eyebrow {
+  display: block;
+
+  font-size: 9px;
+  font-weight: 800;
+
+  letter-spacing: 1.2px;
+
+  color: #078568;
+
+  margin-bottom: 8px;
+}
+
 .emp-project-heading h1 {
-  font-size: 25px;
-  color: #182d4e;
+  font-size: 26px;
+  font-weight: 750;
+
+  color: #142D27;
+
   margin: 0 0 8px;
 }
 
 .emp-project-heading p {
-  color: #8390a4;
+  color: #819087;
   font-size: 12px;
   margin: 0;
 }
 
+/* REFRESH BUTTON */
+
 .emp-project-refresh {
-  background: white;
-  border: 1px solid #dfe6f0;
-  padding: 11px 17px;
-  border-radius: 8px;
-  color: #3478f6;
+  background: #078568;
+
+  border: 1px solid #078568;
+
+  padding: 11px 18px;
+
+  border-radius: 9px;
+
+  color: white;
+
   font-size: 12px;
+  font-weight: 650;
+
   cursor: pointer;
-  font-weight: 600;
+
+  transition: all 0.25s ease;
 }
 
 .emp-project-refresh:hover {
-  background: #edf3ff;
+  background: #056B54;
+  box-shadow: 0 5px 14px rgba(7,133,104,0.18);
 }
 
 .emp-project-refresh:disabled {
@@ -291,23 +407,40 @@
   cursor: not-allowed;
 }
 
-/* ==============================
+/* ==========================================
    SUMMARY CARDS
-============================== */
+========================================== */
 
 .emp-project-summary {
   display: grid;
-  grid-template-columns: repeat(4, 1fr);
+
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+
   gap: 17px;
+
   margin-bottom: 25px;
 }
 
 .emp-project-stat-card {
-  background: white;
-  border: 1px solid #e9edf5;
-  border-radius: 12px;
-  padding: 19px;
-  box-shadow: 0 3px 12px rgba(28, 49, 80, 0.025);
+  background: #FFFCF6;
+
+  border: 1px solid #EAE6DA;
+
+  border-radius: 13px;
+
+  padding: 20px;
+
+  box-shadow: 0 3px 12px rgba(20,45,36,0.035);
+
+  transition: all 0.25s ease;
+}
+
+.emp-project-stat-card:hover {
+  transform: translateY(-3px);
+
+  box-shadow: 0 8px 20px rgba(20,45,36,0.07);
+
+  border-color: #C8DDCE;
 }
 
 .emp-project-stat-top {
@@ -318,136 +451,198 @@
 
 .emp-project-stat-top > span {
   font-size: 10px;
-  font-weight: 700;
-  color: #8793a7;
+
+  font-weight: 750;
+
+  color: #819087;
+
   letter-spacing: 0.5px;
 }
 
 .emp-project-stat-icon {
-  width: 35px;
-  height: 35px;
-  border-radius: 9px;
+  width: 36px;
+  height: 36px;
+
+  border-radius: 10px;
+
   display: grid;
   place-items: center;
+
   font-size: 17px;
 }
 
 .emp-project-stat-icon.blue {
-  background: #e9f0ff;
-  color: #3478f6;
+  background: #E1F0E8;
+  color: #078568;
 }
 
 .emp-project-stat-icon.green {
-  background: #e6f8f0;
-  color: #22a879;
+  background: #DDF4E9;
+  color: #159B79;
 }
 
 .emp-project-stat-icon.purple {
-  background: #f1eaff;
-  color: #8b5ce6;
+  background: #E8F0E6;
+  color: #467C64;
 }
 
 .emp-project-stat-icon.orange {
-  background: #fff2e4;
-  color: #ed9a35;
+  background: #FFF0DC;
+  color: #C58A35;
 }
 
 .emp-project-stat-card h2 {
-  font-size: 27px;
-  color: #172b4d;
+  font-size: 28px;
+
+  color: #142D27;
+
   margin: 15px 0 5px;
+
+  font-weight: 750;
 }
 
 .emp-project-stat-card p {
-  color: #929db0;
+  color: #89968D;
   font-size: 10px;
   margin: 0;
 }
 
-/* ==============================
-   ERROR
-============================== */
+/* ==========================================
+   ERROR MESSAGE
+========================================== */
 
 .emp-project-error {
   display: flex;
   justify-content: space-between;
   align-items: center;
-  background: #fff0f0;
-  border: 1px solid #ffd5d5;
-  color: #cf4545;
+
+  gap: 12px;
+
+  background: #FFF0ED;
+
+  border: 1px solid #F6D2C9;
+
+  color: #C74738;
+
   padding: 13px 16px;
-  border-radius: 8px;
+
+  border-radius: 9px;
+
   font-size: 12px;
+
   margin-bottom: 20px;
 }
 
 .emp-project-error button {
-  background: #d94c4c;
+  background: #C74738;
+
   border: none;
+
   color: white;
+
   border-radius: 6px;
+
   padding: 7px 12px;
+
   cursor: pointer;
 }
-
-/* ==============================
-   FILTER BAR
-============================== */
+/* ==========================================
+   SEARCH AND FILTER
+========================================== */
 
 .emp-project-filter {
   display: flex;
   gap: 12px;
-  background: white;
-  border: 1px solid #e9edf5;
+
+  background: #FFFCF6;
+
+  border: 1px solid #EAE6DA;
+
   padding: 15px;
-  border-radius: 11px;
-  margin-bottom: 25px;
+
+  border-radius: 12px;
+
+  margin-bottom: 27px;
 }
 
 .emp-project-search {
   flex: 1;
+
   display: flex;
   align-items: center;
+
   gap: 10px;
-  border: 1px solid #e3e9f2;
+
+  border: 1px solid #E5E3D9;
+
   padding: 0 13px;
-  border-radius: 7px;
+
+  border-radius: 8px;
+
   min-width: 180px;
+
+  background: #FFFCF6;
+
+  transition: 0.2s;
+}
+
+.emp-project-search:focus-within {
+  border-color: #078568;
+
+  box-shadow: 0 0 0 3px rgba(7,133,104,0.08);
 }
 
 .emp-project-search span {
   font-size: 21px;
-  color: #9aa7b9;
+  color: #81978A;
 }
 
 .emp-project-search input {
   width: 100%;
+
   border: none;
   outline: none;
+
+  background: transparent;
+
   padding: 11px 0;
-  color: #34445d;
+
+  color: #34483A;
+
   font-size: 11px;
 }
 
 .emp-project-search input::placeholder {
-  color: #a5afbd;
+  color: #A0AAA1;
 }
 
 .emp-project-filter select {
-  border: 1px solid #e3e9f2;
-  background: white;
-  color: #53627a;
-  border-radius: 7px;
+  border: 1px solid #E5E3D9;
+
+  background: #FFFCF6;
+
+  color: #53685A;
+
+  border-radius: 8px;
+
   padding: 0 12px;
-  min-width: 135px;
+
+  min-width: 140px;
+
   outline: none;
+
   font-size: 11px;
+
   cursor: pointer;
 }
 
-/* ==============================
-   PROJECT LIST
-============================== */
+.emp-project-filter select:focus {
+  border-color: #078568;
+}
+
+/* ==========================================
+   PROJECT LIST HEADING
+========================================== */
 
 .emp-project-list-section {
   background: transparent;
@@ -457,213 +652,293 @@
   display: flex;
   align-items: center;
   justify-content: space-between;
-  margin-bottom: 17px;
+
+  margin-bottom: 18px;
 }
 
 .emp-project-list-heading h3 {
   font-size: 16px;
+
   margin: 0 0 6px;
-  color: #1c3152;
+
+  color: #142D27;
+
+  font-weight: 750;
 }
 
 .emp-project-list-heading p {
   font-size: 11px;
-  color: #8b97a9;
+
+  color: #89968D;
+
   margin: 0;
 }
 
 .emp-project-list-heading > span {
   font-size: 11px;
-  color: #3478f6;
-  font-weight: 600;
-  background: #eaf1ff;
+
+  color: #078568;
+
+  font-weight: 700;
+
+  background: #E1F2E7;
+
   padding: 8px 12px;
-  border-radius: 7px;
+
+  border-radius: 8px;
 }
 
-/* ==============================
+/* ==========================================
    PROJECT GRID
-============================== */
+========================================== */
 
 .emp-project-grid {
   display: grid;
+
   grid-template-columns: repeat(2, minmax(0, 1fr));
+
   gap: 19px;
 }
 
 .emp-project-card {
-  background: white;
-  border: 1px solid #e8edf5;
-  border-radius: 12px;
-  padding: 20px;
-  transition: 0.25s;
+  background: #FFFCF6;
+
+  border: 1px solid #EAE6DA;
+
+  border-radius: 14px;
+
+  padding: 21px;
+
+  transition: all 0.25s ease;
+
   min-width: 0;
 }
 
 .emp-project-card:hover {
-  transform: translateY(-3px);
-  border-color: #c9d9fb;
-  box-shadow: 0 8px 25px rgba(34, 73, 130, 0.07);
+  transform: translateY(-4px);
+
+  border-color: #B9D9C6;
+
+  box-shadow: 0 10px 25px rgba(20,45,36,0.07);
 }
+
+/* ==========================================
+   CARD HEADER
+========================================== */
 
 .emp-project-card-top {
   display: flex;
   justify-content: space-between;
   align-items: center;
-  margin-bottom: 17px;
+
+  margin-bottom: 19px;
 }
 
 .emp-project-card-icon {
-  width: 43px;
-  height: 43px;
-  border-radius: 10px;
-  background: #eaf1ff;
-  color: #3478f6;
+  width: 45px;
+  height: 45px;
+
+  border-radius: 12px;
+
+  background: #E1F0E8;
+
+  color: #078568;
+
   display: grid;
   place-items: center;
+
   font-size: 13px;
-  font-weight: 700;
+  font-weight: 750;
 }
+
+/* ==========================================
+   STATUS BADGES
+========================================== */
 
 .emp-project-status {
   display: inline-block;
+
   border-radius: 20px;
-  padding: 6px 10px;
+
+  padding: 7px 11px;
+
   font-size: 9px;
-  font-weight: 700;
+  font-weight: 750;
+
+  white-space: nowrap;
 }
 
 .emp-project-status.in-progress {
-  background: #e6f8f0;
-  color: #21966c;
+  background: #DDF4E9;
+  color: #087B5C;
 }
 
 .emp-project-status.completed {
-  background: #eee9ff;
-  color: #7953d6;
+  background: #D1F1E1;
+  color: #08734F;
 }
 
 .emp-project-status.planning {
-  background: #fff3df;
-  color: #d28b2d;
+  background: #FFF1D8;
+  color: #A66B16;
 }
 
 .emp-project-status.on-hold {
-  background: #ffe9e9;
-  color: #d35b5b;
+  background: #FCE5E1;
+  color: #C74738;
 }
 
+/* ==========================================
+   PROJECT INFORMATION
+========================================== */
+
 .emp-project-code {
-  color: #3478f6;
+  color: #078568;
+
   font-size: 9px;
-  font-weight: 700;
-  letter-spacing: 0.7px;
+
+  font-weight: 800;
+
+  letter-spacing: 0.8px;
 }
 
 .emp-project-card-info h3 {
-  color: #1b3152;
-  font-size: 16px;
-  margin: 7px 0;
+  color: #142D27;
+
+  font-size: 17px;
+
+  margin: 8px 0;
+
+  font-weight: 750;
 }
 
 .emp-project-description {
-  color: #8491a4;
+  color: #819087;
+
   font-size: 11px;
-  line-height: 1.7;
-  min-height: 37px;
+
+  line-height: 1.8;
+
+  min-height: 39px;
+
   margin: 0;
+
   display: -webkit-box;
+
   -webkit-line-clamp: 2;
+
   -webkit-box-orient: vertical;
+
   overflow: hidden;
 }
 
-/* ==============================
+/* ==========================================
    PRIORITY
-============================== */
+========================================== */
 
 .emp-project-priority-row {
   display: flex;
+
   align-items: center;
   justify-content: space-between;
+
   margin-top: 17px;
-  padding: 12px 0;
-  border-top: 1px solid #f0f2f7;
-  border-bottom: 1px solid #f0f2f7;
+
+  padding: 13px 0;
+
+  border-top: 1px solid #EEEDE5;
+  border-bottom: 1px solid #EEEDE5;
 }
 
 .emp-project-priority-row > span:first-child {
   font-size: 10px;
-  color: #8995a8;
+  color: #89968D;
 }
 
 .emp-project-priority {
   font-size: 10px;
-  font-weight: 700;
+  font-weight: 750;
 }
 
 .emp-project-priority.high {
-  color: #e35d5d;
+  color: #C74738;
 }
 
 .emp-project-priority.medium {
-  color: #dc9a34;
+  color: #B27B28;
 }
 
 .emp-project-priority.low {
-  color: #25a879;
+  color: #078568;
 }
 
-/* ==============================
-   PROGRESS
-============================== */
+/* ==========================================
+   PROJECT PROGRESS
+========================================== */
 
 .emp-project-progress {
-  margin-top: 17px;
+  margin-top: 18px;
 }
 
 .emp-project-progress-heading {
   display: flex;
   justify-content: space-between;
   align-items: center;
-  margin-bottom: 9px;
+
+  margin-bottom: 10px;
 }
 
 .emp-project-progress-heading strong {
-  color: #62718a;
+  color: #62786D;
   font-size: 10px;
 }
 
 .emp-project-progress-heading span {
-  color: #3478f6;
-  font-size: 11px;
-  font-weight: 700;
+  color: #078568;
+
+  font-size: 12px;
+
+  font-weight: 750;
 }
 
 .emp-project-progress-track {
   width: 100%;
-  height: 7px;
-  background: #edf0f6;
+
+  height: 8px;
+
+  background: #E8EEE6;
+
   border-radius: 10px;
+
   overflow: hidden;
 }
 
 .emp-project-progress-fill {
   height: 100%;
-  background: #3478f6;
+
+  background: linear-gradient(
+    90deg,
+    #078568,
+    #27AE85
+  );
+
   border-radius: 10px;
-  transition: width 0.3s ease;
+
+  transition: width 0.5s ease;
 }
 
-/* ==============================
-   DATES
-============================== */
+/* ==========================================
+   PROJECT DATES
+========================================== */
 
 .emp-project-dates {
   display: grid;
+
   grid-template-columns: 1fr 1fr;
+
   gap: 15px;
-  margin-top: 20px;
+
+  margin-top: 21px;
 }
 
 .emp-project-dates div span,
@@ -673,26 +948,37 @@
 
 .emp-project-dates div span {
   font-size: 9px;
-  color: #98a2b2;
+
+  color: #98A49A;
+
   margin-bottom: 6px;
 }
 
 .emp-project-dates div strong {
   font-size: 10px;
-  color: #455670;
+
+  color: #455B4C;
+
+  font-weight: 650;
 }
 
-/* ==============================
-   TEAM
-============================== */
+/* ==========================================
+   TEAM SECTION
+========================================== */
 
 .emp-project-team {
   display: flex;
+
   justify-content: space-between;
   align-items: center;
+
   margin-top: 19px;
-  padding-top: 15px;
-  border-top: 1px solid #f0f2f7;
+
+  padding-top: 16px;
+
+  border-top: 1px solid #EEEDE5;
+
+  gap: 10px;
 }
 
 .emp-project-manager span,
@@ -701,131 +987,205 @@
 }
 
 .emp-project-manager span {
-  color: #98a2b2;
+  color: #98A49A;
+
   font-size: 9px;
+
   margin-bottom: 5px;
 }
 
 .emp-project-manager strong {
-  color: #455670;
+  color: #455B4C;
+
   font-size: 10px;
 }
 
 .emp-project-members {
   display: flex;
   align-items: center;
+
   padding-left: 8px;
 }
 
 .emp-project-member {
-  width: 28px;
-  height: 28px;
+  width: 29px;
+  height: 29px;
+
   border-radius: 50%;
+
   display: grid;
   place-items: center;
+
   font-size: 9px;
-  font-weight: 700;
-  border: 2px solid white;
+  font-weight: 750;
+
+  border: 2px solid #FFFCF6;
+
   margin-left: -7px;
 }
 
 .emp-project-member.member-0 {
-  background: #e4edff;
-  color: #3478f6;
+  background: #DDF0E5;
+  color: #087B5C;
 }
 
 .emp-project-member.member-1 {
-  background: #f1e9ff;
-  color: #8a5be0;
+  background: #E8EDE0;
+  color: #577D60;
 }
 
 .emp-project-member.member-2 {
-  background: #e4f7ed;
-  color: #229b6d;
+  background: #E2F3EE;
+  color: #16846B;
 }
 
 .emp-project-member.member-more {
-  background: #edf0f6;
-  color: #62718a;
+  background: #E8EEE6;
+  color: #62786D;
 }
 
-/* ==============================
+/* ==========================================
    VIEW DETAILS BUTTON
-============================== */
+========================================== */
 
 .emp-project-details-btn {
   width: 100%;
+
   margin-top: 19px;
-  border: 1px solid #dce6fa;
-  background: #f4f7ff;
-  color: #3478f6;
-  border-radius: 7px;
-  padding: 11px;
+
+  border: 1px solid #CDE5D6;
+
+  background: #EAF5EC;
+
+  color: #087B5C;
+
+  border-radius: 8px;
+
+  padding: 12px;
+
   font-size: 11px;
-  font-weight: 600;
+  font-weight: 750;
+
   cursor: pointer;
+
   display: flex;
   justify-content: center;
   align-items: center;
+
   gap: 9px;
-  transition: 0.2s;
+
+  transition: all 0.25s ease;
 }
 
 .emp-project-details-btn:hover {
-  background: #3478f6;
+  background: #078568;
+
+  border-color: #078568;
+
   color: white;
+
+  box-shadow: 0 5px 13px rgba(7,133,104,0.17);
 }
 
-/* ==============================
-   EMPTY / LOADING
-============================== */
+.emp-project-details-btn span {
+  font-size: 15px;
+
+  transition: transform 0.2s ease;
+}
+
+.emp-project-details-btn:hover span {
+  transform: translateX(4px);
+}
+
+/* ==========================================
+   LOADING AND EMPTY STATES
+========================================== */
 
 .emp-project-message {
-  background: white;
-  border: 1px solid #e8edf5;
-  border-radius: 12px;
-  min-height: 230px;
+  background: #FFFCF6;
+
+  border: 1px solid #EAE6DA;
+
+  border-radius: 13px;
+
+  min-height: 250px;
+
   display: flex;
+
   flex-direction: column;
+
   justify-content: center;
   align-items: center;
-  color: #8491a4;
+
+  color: #819087;
+
   font-size: 12px;
+
   gap: 12px;
+
+  text-align: center;
+
+  padding: 25px;
 }
 
 .emp-project-message h3 {
-  color: #263a59;
+  color: #244331;
+
   margin: 0;
-  font-size: 16px;
+
+  font-size: 17px;
 }
 
 .emp-project-message p {
   margin: 0;
+
   font-size: 11px;
+
+  line-height: 1.7;
 }
 
 .emp-project-empty-icon {
-  font-size: 35px;
-  color: #9ab5ec;
+  font-size: 38px;
+
+  color: #078568;
 }
 
 .emp-project-message button {
   border: none;
-  background: #3478f6;
+
+  background: #078568;
+
   color: white;
-  border-radius: 7px;
-  padding: 9px 15px;
+
+  border-radius: 8px;
+
+  padding: 10px 17px;
+
   cursor: pointer;
+
   font-size: 11px;
+
+  font-weight: 650;
+
+  transition: 0.2s;
 }
 
+.emp-project-message button:hover {
+  background: #056B54;
+}
+
+/* LOADING SPINNER */
+
 .emp-project-loader {
-  width: 28px;
-  height: 28px;
-  border: 3px solid #e4ebf8;
-  border-top-color: #3478f6;
+  width: 30px;
+  height: 30px;
+
+  border: 3px solid #DCEBE0;
+
+  border-top-color: #078568;
+
   border-radius: 50%;
+
   animation: empProjectSpin 0.8s linear infinite;
 }
 
@@ -834,34 +1194,52 @@
     transform: rotate(360deg);
   }
 }
-
-/* ==============================
+/* ==========================================
    PROJECT DETAILS MODAL
-============================== */
+========================================== */
 
 .emp-project-modal-overlay {
   position: fixed;
   inset: 0;
-  background: rgba(13, 29, 55, 0.65);
+
+  background: rgba(7, 39, 29, 0.68);
+
   backdrop-filter: blur(5px);
+
+  -webkit-backdrop-filter: blur(5px);
+
   z-index: 1000;
+
   display: flex;
+
   justify-content: center;
   align-items: center;
+
   padding: 20px;
+
   overflow-y: auto;
 }
 
 .emp-project-modal {
   width: 100%;
   max-width: 720px;
+
   max-height: 90vh;
-  background: #ffffff;
-  border-radius: 18px;
+
+  background: #FFFCF6;
+
+  border: 1px solid #EAE6DA;
+
+  border-radius: 17px;
+
   overflow: hidden;
+
   display: flex;
+
   flex-direction: column;
-  box-shadow: 0 25px 80px rgba(0, 0, 0, 0.22);
+
+  box-shadow: 0 25px 80px rgba(0,0,0,0.20);
+
   animation: empProjectModalIn 0.25s ease;
 }
 
@@ -877,81 +1255,129 @@
   }
 }
 
-/* MODAL HEADER */
+/* ==========================================
+   MODAL HEADER
+========================================== */
 
 .emp-project-modal-header {
   display: flex;
+
   align-items: center;
   justify-content: space-between;
+
   padding: 25px 28px;
-  background: linear-gradient(120deg, #f4f7ff, #ffffff);
-  border-bottom: 1px solid #edf0f6;
+
+  background: linear-gradient(
+    120deg,
+    #EAF5EC,
+    #FFFCF6
+  );
+
+  border-bottom: 1px solid #EAE6DA;
 }
 
 .emp-project-modal-heading {
   display: flex;
+
   align-items: center;
+
   gap: 15px;
+
   min-width: 0;
 }
 
 .emp-project-modal-icon {
   width: 54px;
   height: 54px;
+
   min-width: 54px;
+
   display: grid;
   place-items: center;
-  background: linear-gradient(135deg, #3478f6, #6599ff);
+
+  background: linear-gradient(
+    135deg,
+    #078568,
+    #27AE85
+  );
+
   color: white;
+
   border-radius: 14px;
+
   font-size: 17px;
-  font-weight: 700;
-  box-shadow: 0 5px 14px rgba(52, 120, 246, 0.2);
+
+  font-weight: 750;
+
+  box-shadow: 0 5px 14px rgba(7,133,104,0.20);
 }
 
 .emp-project-modal-code {
-  color: #3478f6;
+  color: #078568;
+
   font-size: 10px;
+
   font-weight: 800;
+
   letter-spacing: 1px;
 }
 
 .emp-project-modal-header h2 {
-  color: #1b3152;
+  color: #142D27;
+
   font-size: 21px;
+
   margin: 5px 0;
+
   font-weight: 750;
+
+  overflow-wrap: anywhere;
 }
 
 .emp-project-modal-header p {
-  color: #8793a7;
+  color: #87968B;
+
   font-size: 11px;
+
   margin: 0;
 }
 
 .emp-project-modal-close-icon {
   width: 37px;
   height: 37px;
+
   min-width: 37px;
+
   border: none;
+
   border-radius: 50%;
-  background: #edf1f8;
-  color: #52627a;
+
+  background: #E5F0E7;
+
+  color: #078568;
+
   font-size: 24px;
+
   cursor: pointer;
+
   transition: 0.2s;
 }
 
 .emp-project-modal-close-icon:hover {
-  background: #ffe8e8;
-  color: #e05252;
+  background: #FCE5E1;
+
+  color: #C74738;
+
   transform: rotate(90deg);
 }
 
-/* MODAL BODY */
+/* ==========================================
+   MODAL BODY
+========================================== */
 
 .emp-project-modal-body {
   padding: 24px 28px;
+
   overflow-y: auto;
 }
 
@@ -960,104 +1386,143 @@
 }
 
 .emp-project-modal-body::-webkit-scrollbar-thumb {
-  background: #dce4f1;
+  background: #CBDCCF;
+
   border-radius: 10px;
 }
 
-/* STATUS AND PRIORITY */
+/* ==========================================
+   STATUS AND PRIORITY
+========================================== */
 
 .emp-project-modal-badges {
   display: flex;
+
   align-items: center;
+
   gap: 45px;
+
   padding-bottom: 21px;
-  border-bottom: 1px solid #edf0f5;
+
+  border-bottom: 1px solid #EAEDE4;
 }
 
 .emp-project-modal-badges > div {
   display: flex;
+
   flex-direction: column;
+
   align-items: flex-start;
+
   gap: 9px;
 }
 
 .modal-label {
-  color: #96a1b2;
+  color: #96A399;
+
   font-size: 9px;
+
   font-weight: 800;
+
   letter-spacing: 0.8px;
 }
 
-/* MODAL SECTIONS */
+/* ==========================================
+   MODAL SECTIONS
+========================================== */
 
 .emp-project-modal-section {
   padding: 20px 0;
-  border-bottom: 1px solid #edf0f5;
+
+  border-bottom: 1px solid #EAEDE4;
 }
 
 .emp-project-modal-section h3 {
-  color: #263a59;
+  color: #263E31;
+
   font-size: 12px;
+
   font-weight: 750;
+
   margin: 0 0 13px;
 }
 
 .emp-project-modal-description {
-  color: #728198;
+  color: #728579;
+
   font-size: 12px;
+
   line-height: 1.8;
+
   margin: 0;
+
   overflow-wrap: anywhere;
 }
 
-/* OVERVIEW STATS */
+/* ==========================================
+   MODAL STAT CARDS
+========================================== */
 
 .emp-project-modal-stats {
   display: grid;
+
   grid-template-columns: repeat(2, minmax(0, 1fr));
+
   gap: 12px;
+
   padding: 20px 0;
 }
 
 .emp-project-modal-stat {
   display: flex;
+
   align-items: center;
+
   gap: 12px;
+
   padding: 15px;
-  background: #f8faff;
-  border: 1px solid #edf1f8;
+
+  background: #F3F7EF;
+
+  border: 1px solid #E5ECE1;
+
   border-radius: 11px;
+
   min-width: 0;
 }
 
 .modal-stat-icon {
   width: 38px;
   height: 38px;
+
   min-width: 38px;
+
   display: grid;
   place-items: center;
+
   border-radius: 10px;
+
   font-size: 17px;
 }
 
 .modal-stat-icon.blue {
-  background: #e9f0ff;
-  color: #3478f6;
+  background: #E1F0E8;
+  color: #078568;
 }
 
 .modal-stat-icon.green {
-  background: #e6f8f0;
-  color: #22a879;
+  background: #DDF4E9;
+  color: #159B79;
 }
 
 .modal-stat-icon.purple {
-  background: #f1eaff;
-  color: #8b5ce6;
+  background: #E8F0E6;
+  color: #467C64;
 }
 
 .modal-stat-icon.orange {
-  background: #fff2e4;
-  color: #ed9a35;
+  background: #FFF0DC;
+  color: #C58A35;
 }
 
 .emp-project-modal-stat > div {
@@ -1066,24 +1531,34 @@
 
 .emp-project-modal-stat span:not(.modal-stat-icon) {
   display: block;
-  color: #929eb0;
+
+  color: #929E93;
+
   font-size: 10px;
+
   margin-bottom: 5px;
 }
 
 .emp-project-modal-stat strong {
   display: block;
-  color: #253b5c;
+
+  color: #253D30;
+
   font-size: 12px;
+
   overflow-wrap: anywhere;
 }
 
-/* MODAL PROGRESS */
+/* ==========================================
+   MODAL PROGRESS
+========================================== */
 
 .emp-project-modal-progress-heading {
   display: flex;
+
   align-items: center;
   justify-content: space-between;
+
   margin-bottom: 13px;
 }
 
@@ -1092,70 +1567,106 @@
 }
 
 .emp-project-modal-progress-heading strong {
-  color: #3478f6;
+  color: #078568;
+
   font-size: 14px;
 }
 
 .emp-project-modal-progress-track {
   width: 100%;
+
   height: 10px;
-  background: #edf1f7;
+
+  background: #E5EEE4;
+
   border-radius: 20px;
+
   overflow: hidden;
 }
 
 .emp-project-modal-progress-fill {
   height: 100%;
-  background: linear-gradient(90deg, #3478f6, #65a1ff);
+
+  background: linear-gradient(
+    90deg,
+    #078568,
+    #27AE85
+  );
+
   border-radius: 20px;
+
   transition: width 0.4s ease;
 }
 
-/* PROJECT MANAGER */
+/* ==========================================
+   PROJECT MANAGER
+========================================== */
 
 .emp-project-modal-manager {
   display: flex;
+
   align-items: center;
+
   gap: 12px;
+
   padding: 13px;
-  background: #f8faff;
-  border: 1px solid #edf1f8;
+
+  background: #F3F7EF;
+
+  border: 1px solid #E5ECE1;
+
   border-radius: 10px;
 }
 
 .emp-project-modal-person-avatar {
   width: 39px;
   height: 39px;
+
   min-width: 39px;
+
   display: grid;
   place-items: center;
+
   border-radius: 50%;
-  background: #e5edff;
-  color: #3478f6;
+
+  background: #DDF0E5;
+
+  color: #078568;
+
   font-size: 12px;
+
   font-weight: 750;
 }
 
 .emp-project-modal-manager strong,
 .emp-project-modal-team-member strong {
   display: block;
-  color: #344967;
+
+  color: #344D3C;
+
   font-size: 11px;
+
   margin-bottom: 5px;
+
   overflow-wrap: anywhere;
 }
 
 .emp-project-modal-manager span,
 .emp-project-modal-team-member span {
   display: block;
-  color: #98a3b3;
+
+  color: #98A49A;
+
   font-size: 10px;
 }
 
-/* TEAM MEMBERS */
+/* ==========================================
+   TEAM MEMBERS
+========================================== */
 
 .emp-project-modal-team-heading {
   display: flex;
+
   justify-content: space-between;
   align-items: center;
 }
@@ -1165,29 +1676,44 @@
 }
 
 .emp-project-modal-team-heading > span {
-  color: #3478f6;
-  background: #eaf1ff;
+  color: #078568;
+
+  background: #E1F2E7;
+
   padding: 6px 10px;
+
   border-radius: 20px;
+
   font-size: 10px;
+
   font-weight: 700;
 }
 
 .emp-project-modal-team-list {
   display: grid;
+
   grid-template-columns: repeat(2, minmax(0, 1fr));
+
   gap: 10px;
+
   margin-top: 15px;
 }
 
 .emp-project-modal-team-member {
   display: flex;
+
   align-items: center;
+
   gap: 10px;
+
   padding: 11px;
-  background: #f8faff;
-  border: 1px solid #edf1f8;
+
+  background: #F3F7EF;
+
+  border: 1px solid #E5ECE1;
+
   border-radius: 10px;
+
   min-width: 0;
 }
 
@@ -1196,70 +1722,94 @@
 }
 
 .emp-project-modal-team-member .team-avatar-1 {
-  background: #f1e9ff;
-  color: #8a5be0;
+  background: #E8EDE0;
+  color: #577D60;
 }
 
 .emp-project-modal-team-member .team-avatar-2 {
-  background: #e4f7ed;
-  color: #229b6d;
+  background: #E2F3EE;
+  color: #16846B;
 }
 
 .emp-project-modal-empty {
-  color: #98a3b3;
+  color: #98A39A;
+
   font-size: 11px;
+
   margin: 15px 0 0;
 }
 
-/* MODAL FOOTER */
+/* ==========================================
+   MODAL FOOTER
+========================================== */
 
 .emp-project-modal-footer {
   display: flex;
+
   justify-content: space-between;
   align-items: center;
+
   padding: 17px 28px;
-  background: #fbfcff;
-  border-top: 1px solid #edf0f5;
+
+  background: #F8F8F1;
+
+  border-top: 1px solid #EAEDE4;
+
+  gap: 12px;
 }
 
 .emp-project-modal-footer > span {
-  color: #98a3b3;
+  color: #98A39A;
+
   font-size: 10px;
 }
 
 .emp-project-modal-close {
   border: none;
-  background: #3478f6;
+
+  background: #078568;
+
   color: white;
+
   border-radius: 8px;
+
   padding: 11px 23px;
+
   font-size: 11px;
+
   font-weight: 700;
+
   cursor: pointer;
+
   transition: 0.2s;
 }
 
 .emp-project-modal-close:hover {
-  background: #205bd0;
-  box-shadow: 0 5px 13px rgba(52, 120, 246, 0.2);
+  background: #056B54;
+
+  box-shadow: 0 5px 13px rgba(7,133,104,0.20);
+
   transform: translateY(-1px);
 }
 
-/* ==============================
+/* ==========================================
    RESPONSIVE - TABLET
-============================== */
+========================================== */
 
 @media (max-width: 1100px) {
+
   .emp-project-summary {
-    grid-template-columns: repeat(2, 1fr);
+    grid-template-columns: repeat(2, minmax(0, 1fr));
   }
 
   .emp-project-grid {
     grid-template-columns: 1fr;
   }
+
 }
 
 @media (max-width: 850px) {
+
   .emp-project-sidebar {
     width: 210px;
     min-width: 210px;
@@ -1285,25 +1835,37 @@
     flex: 1;
     height: 40px;
   }
+
 }
 
-/* ==============================
+/* ==========================================
    RESPONSIVE - MOBILE
-============================== */
+========================================== */
 
 @media (max-width: 600px) {
+
   .emp-project-page {
     display: block;
   }
 
   .emp-project-sidebar {
+    position: relative;
+
     width: 100%;
+    min-width: 100%;
+
+    height: auto;
     min-height: auto;
+
     padding: 15px;
+
+    overflow: visible;
   }
 
   .emp-project-brand {
     padding-bottom: 15px;
+
+    margin-bottom: 14px;
   }
 
   .emp-project-menu-title,
@@ -1313,19 +1875,32 @@
 
   .emp-project-navigation {
     flex-direction: row;
+
     overflow-x: auto;
+
+    gap: 7px;
+
     padding-bottom: 5px;
   }
 
   .emp-project-navigation button {
+    width: auto;
+
     min-width: max-content;
-    padding: 10px;
+
+    padding: 10px 12px;
+
     font-size: 11px;
   }
 
   .emp-project-topbar {
-    height: 65px;
-    padding: 0 15px;
+    min-height: 65px;
+
+    padding: 10px 15px;
+  }
+
+  .emp-project-topbar-title {
+    font-size: 11px;
   }
 
   .emp-project-content {
@@ -1334,43 +1909,80 @@
 
   .emp-project-heading {
     align-items: flex-start;
+
     gap: 12px;
   }
 
   .emp-project-heading h1 {
-    font-size: 21px;
+    font-size: 22px;
+  }
+
+  .emp-project-heading p {
+    line-height: 1.6;
   }
 
   .emp-project-refresh {
     padding: 9px 11px;
+
+    white-space: nowrap;
   }
 
   .emp-project-summary {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+
     gap: 10px;
   }
 
   .emp-project-stat-card {
-    padding: 13px;
+    padding: 14px;
   }
 
   .emp-project-stat-card h2 {
-    font-size: 23px;
+    font-size: 24px;
   }
 
   .emp-project-stat-top > span {
     font-size: 9px;
   }
 
+  .emp-project-filter {
+    flex-direction: column;
+
+    gap: 10px;
+
+    padding: 12px;
+  }
+
+  .emp-project-search {
+    width: 100%;
+    min-height: 42px;
+    flex-basis: auto;
+  }
+
   .emp-project-filter select {
-    min-width: 100%;
+    width: 100%;
+    min-height: 42px;
   }
 
   .emp-project-list-heading h3 {
     font-size: 14px;
   }
 
+  .emp-project-list-heading p {
+    font-size: 10px;
+  }
+
   .emp-project-card {
-    padding: 15px;
+    padding: 16px;
+  }
+
+  .emp-project-card-info h3 {
+    font-size: 16px;
+  }
+
+  .emp-project-error {
+    align-items: flex-start;
+    flex-direction: column;
   }
 
   /* MOBILE MODAL */
@@ -1381,11 +1993,12 @@
 
   .emp-project-modal {
     max-height: 94vh;
+
     border-radius: 13px;
   }
 
   .emp-project-modal-header {
-    padding: 18px;
+    padding: 17px;
   }
 
   .emp-project-modal-icon {
@@ -1403,7 +2016,7 @@
   }
 
   .emp-project-modal-badges {
-    gap: 25px;
+    gap: 22px;
   }
 
   .emp-project-modal-stats {
@@ -1427,7 +2040,6 @@
 
   .emp-project-modal-footer {
     padding: 14px 17px;
-    gap: 10px;
   }
 
   .emp-project-modal-footer > span {
@@ -1437,4 +2049,61 @@
   .emp-project-modal-close {
     padding: 10px 15px;
   }
+
+}
+
+/* ==========================================
+   SMALL MOBILE
+========================================== */
+
+@media (max-width: 380px) {
+
+  .emp-project-content {
+    padding: 18px 11px;
+  }
+
+  .emp-project-summary {
+    grid-template-columns: 1fr;
+  }
+
+  .emp-project-stat-card {
+    padding: 16px;
+  }
+
+  .emp-project-card {
+    padding: 14px;
+  }
+
+  .emp-project-heading h1 {
+    font-size: 20px;
+  }
+
+  .emp-project-modal-badges {
+    gap: 12px;
+  }
+
+  .emp-project-modal-footer {
+    flex-direction: column;
+    align-items: stretch;
+  }
+
+  .emp-project-modal-close {
+    width: 100%;
+  }
+
+}
+
+/* ==========================================
+   REDUCED MOTION
+========================================== */
+
+@media (prefers-reduced-motion: reduce) {
+
+  .emp-project-page *,
+  .emp-project-page *::before,
+  .emp-project-page *::after {
+    animation-duration: 0.01ms !important;
+    transition-duration: 0.01ms !important;
+  }
+
 }

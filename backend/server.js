@@ -13,6 +13,7 @@ const departmentRoutes = require("./routes/departmentRoutes");
 const projectRoutes = require('./routes/projectRoutes');
 const taskRoutes = require('./routes/taskRoutes');
 const activityRoutes = require("./routes/activityRoutes");
+const attendanceRoutes = require("./routes/attendanceRoutes");
 const { protect, authorize } = require('./middleware/authMiddleware');
 
 const app = express();
@@ -50,6 +51,7 @@ app.use('/api/departments', departmentRoutes);
 app.use('/api/projects', protect, projectRoutes);
 app.use('/api/tasks', taskRoutes);
 app.use('/api/activities', activityRoutes);
+app.use('/api/attendance', protect, attendanceRoutes);
 app.get('/api/tasks-debug', (req, res) => {
   res.json({ message: "Server route is working" });
 });

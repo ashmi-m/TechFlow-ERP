@@ -28,6 +28,8 @@ import EmployeeMyTasks from "./pages/EmployeeMyTasks";
  import EmployeeLogin from "./pages/EmployeeLogin";
  import TeamMembers from "./pages/TeamMembers";
  import EditEmployee from "./pages/EditEmployee";
+ import EmployeeAttendance from "./pages/EmployeeAttendance";
+
 function App() {
   return (
     <BrowserRouter>
@@ -109,6 +111,12 @@ function App() {
     element={<EmployeeMyTasks />}
   />
 </Route>
+
+<Route
+  path="/employee/attendance"
+  element={<EmployeeAttendance />}
+/>
+
 
         {/* Unknown Routes */}
         <Route path="*" element={<Navigate to="/" replace />} />

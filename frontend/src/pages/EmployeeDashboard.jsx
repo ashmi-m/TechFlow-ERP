@@ -420,23 +420,23 @@ function EmployeeDashboard() {
             Dashboard
           </button>
 
+        <button
+  className={activeMenu === "My Tasks" ? "active" : ""}
+  onClick={() => navigate("/employee/tasks")}
+>
+  <span>▤</span>
+  My Tasks
+  <small>{tasks.length}</small>
+</button>
           <button
-            className={activeMenu === "My Tasks" ? "active" : ""}
-            onClick={() => scrollToSection("ed-tasks", "My Tasks")}
-          >
-            <span>▤</span>
-            My Tasks
-            <small>{tasks.length}</small>
-          </button>
+  className={activeMenu === "My Projects" ? "active" : ""}
+  onClick={() => navigate("/employee/projects")}
+>
+  <span>▱</span>
+  My Projects
+  <small>{projects.length}</small>
+</button>
 
-          <button
-            className={activeMenu === "My Projects" ? "active" : ""}
-            onClick={() => scrollToSection("ed-projects", "My Projects")}
-          >
-            <span>▱</span>
-            My Projects
-            <small>{projects.length}</small>
-          </button>
 
           <button
             className={activeMenu === "Notifications" ? "active" : ""}
