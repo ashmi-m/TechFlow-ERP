@@ -31,6 +31,8 @@ import EmployeeMyTasks from "./pages/EmployeeMyTasks";
  import EmployeeAttendance from "./pages/EmployeeAttendance";
  import AdminAttendance from "./pages/AdminAttendance";
 import AdminMonthlyReport from "./pages/AdminMonthlyReport";
+import AdminProjects from "./pages/AdminProjects";
+import AdminProjectDetails from "./pages/AdminProjectDetails";
 function App() {
   return (
     <BrowserRouter>
@@ -58,6 +60,7 @@ function App() {
           <Route path="/employees/:id" element={<ViewEmployee />} />
           <Route path="/departments" element={<DepartmentManagement />} />
             <Route path="/attendance" element={<AdminAttendance />} />
+      <Route path="/projects" element={<AdminProjects />} />
             <Route
   path="/attendance/monthly-report"
   element={<AdminMonthlyReport />}
@@ -99,6 +102,14 @@ function App() {
     path="/project-manager/tasks/create"
     element={<CreateTask />}
   />
+  <Route
+  path="/projects/:id"
+  element={
+    <ProtectedRoute allowedRoles={["admin"]}>
+      <AdminProjectDetails />
+    </ProtectedRoute>
+  }
+/>
 </Route>
 {/* Employee Routes */}
 <Route element={<ProtectedRoute allowedRoles={["employee"]} />}>

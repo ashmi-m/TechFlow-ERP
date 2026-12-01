@@ -241,17 +241,21 @@ console.log("Filtered projects:", filteredProjects);
     safePage * pageSize
   );
 
-
-
 function goToSection(label) {
   setActiveMenu(label);
   setNotice("");
+
+  if (label === "Dashboard") {
+    navigate("/dashboard");
+    return;
+  }
 
   if (label === "Employees") {
     navigate("/employees");
     return;
   }
-   if (label === "Attendance") {
+
+  if (label === "Attendance") {
     navigate("/attendance");
     return;
   }
@@ -261,8 +265,23 @@ function goToSection(label) {
     return;
   }
 
-  if (label !== "Dashboard") {
-    setNotice(`${label} page is ready to connect.`);
+  if (label === "Projects") {
+    navigate("/projects");
+    return;
+  }
+
+  if (label === "Project Managers") {
+    setNotice("Project Managers page is ready to connect.");
+    return;
+  }
+
+  if (label === "Reports") {
+    setNotice("Reports page is ready to connect.");
+    return;
+  }
+
+  if (label === "Settings") {
+    setNotice("Settings page is ready to connect.");
   }
 }
 
