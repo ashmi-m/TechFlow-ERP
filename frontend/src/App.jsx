@@ -30,7 +30,7 @@ import EmployeeMyTasks from "./pages/EmployeeMyTasks";
  import EditEmployee from "./pages/EditEmployee";
  import EmployeeAttendance from "./pages/EmployeeAttendance";
  import AdminAttendance from "./pages/AdminAttendance";
-
+import AdminMonthlyReport from "./pages/AdminMonthlyReport";
 function App() {
   return (
     <BrowserRouter>
@@ -58,6 +58,10 @@ function App() {
           <Route path="/employees/:id" element={<ViewEmployee />} />
           <Route path="/departments" element={<DepartmentManagement />} />
             <Route path="/attendance" element={<AdminAttendance />} />
+            <Route
+  path="/attendance/monthly-report"
+  element={<AdminMonthlyReport />}
+/>
         </Route>
 
         {/* Project Manager Routes */}

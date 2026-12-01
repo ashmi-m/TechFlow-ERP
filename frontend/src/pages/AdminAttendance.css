@@ -964,6 +964,143 @@
   line-height: 1;
 }
 
+/* =====================================
+   EDIT ATTENDANCE BUTTON
+===================================== */
+
+.attendance-edit-button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  padding: 8px 14px;
+  border: 1px solid #d6e5dc;
+  border-radius: 8px;
+  background: #edf5ef;
+  color: #285c49;
+  font-size: 12px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all 0.25s ease;
+  white-space: nowrap;
+}
+
+.attendance-edit-button:hover {
+  background: #285c49;
+  color: #ffffff;
+  border-color: #285c49;
+  transform: translateY(-1px);
+}
+
+.attendance-edit-button:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+  transform: none;
+}
+/* Attendance Action Buttons */
+.attendance-action-buttons {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+/* Delete Button */
+.attendance-delete-button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  padding: 8px 14px;
+  border: 1px solid #f2d5d5;
+  border-radius: 8px;
+  background: #fff1f1;
+  color: #c03939;
+  font-size: 12px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all 0.25s ease;
+  white-space: nowrap;
+}
+
+.attendance-delete-button:hover {
+  background: #c03939;
+  color: #ffffff;
+  border-color: #c03939;
+  transform: translateY(-1px);
+}
+
+.attendance-delete-button:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+  transform: none;
+}
+/* Heading action buttons */
+.attendance-heading-actions {
+  display: flex;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+
+/* Additional attendance status summary */
+.attendance-status-summary {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 24px;
+  padding: 16px 22px;
+  margin-bottom: 22px;
+  background: #FFFCF6;
+  border: 1px solid #E9E5D9;
+  border-radius: 14px;
+  color: #78867D;
+  font-size: 13px;
+}
+
+.attendance-status-summary > div {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.attendance-status-summary strong {
+  color: #192923;
+}
+
+.summary-dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+}
+
+.present-dot {
+  background: #159675;
+}
+
+.absent-dot {
+  background: #DC6262;
+}
+
+.leave-dot {
+  background: #D6A447;
+}
+
+.halfday-dot {
+  background: #7895C7;
+}
+
+@media (max-width: 600px) {
+  .attendance-heading-actions {
+    width: 100%;
+  }
+
+  .attendance-heading-actions button {
+    flex: 1;
+  }
+
+  .attendance-status-summary {
+    gap: 14px;
+  }
+}
 @media (max-width: 360px) {
   .attendance-stats {
     grid-template-columns: 1fr;

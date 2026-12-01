@@ -506,4 +506,244 @@ router.put("/admin/update/:id", async (req, res) => {
   }
 });
 
+// =====================================
+// ADMIN: DELETE ATTENDANCE
+// =====================================
+router.delete("/admin/delete/:id", async (req, res) => {
+  try {
+    // Verify admin account
+    const user = await User.findById(req.user.userId);
+
+    if (!user || user.role !== "admin" || !user.isActive) {
+      return res.status(403).json({
+        success: false,
+        message: "Access denied. Admin only.",
+      });
+    }
+
+    const { id } = req.params;
+
+    // Validate attendance ID
+    if (!/^[0-9a-fA-F]{24}$/.test(id)) {
+      return res.status(400).json({
+        success: false,
+        message: "Invalid attendance ID.",
+      });
+    }
+
+    // Find attendance record
+    const attendance = await Attendance.findById(id);
+
+    if (!attendance) {
+      return res.status(404).json({
+        success: false,
+        message: "Attendance record not found.",
+      });
+    }
+
+    // Delete attendance record
+    await Attendance.findByIdAndDelete(id);
+
+    return res.status(200).json({
+      success: true,
+      message: "Attendance deleted successfully.",
+    });
+
+  } catch (error) {
+    console.error("Delete Attendance Error:", error);
+
+    return res.status(500).json({
+      success: false,
+      message: "Unable to delete attendance.",
+    });
+  }
+});
+
+// =====================================
+// ADMIN: MONTHLY ATTENDANCE REPORT
+// =====================================
+router.get("/admin/monthly-report", async (req, res) => {
+  try {
+    // Verify admin account
+    const user = await User.findById(req.user.userId);
+
+    if (!user || user.role !== "admin" || !user.isActive) {
+      return res.status(403).json({
+        success: false,
+        message: "Access denied. Admin only.",
+      });
+    }
+
+    // Get month and year from query parameters
+    const { month, year } = req.query;
+
+    // Validate month and year
+    const selectedMonth = Number(month);
+    const selectedYear = Number(year);
+
+    if (
+      !Number.isInteger(selectedMonth) ||
+      selectedMonth < 1 ||
+      selectedMonth > 12
+    ) {
+      return res.status(400).json({
+        success: false,
+        message: "Month must be between 1 and 12.",
+      });
+    }
+
+    if (
+      !Number.isInteger(selectedYear) ||
+      selectedYear < 2000 ||
+      selectedYear > 2100
+    ) {
+      return res.status(400).json({
+        success: false,
+        message: "Please provide a valid year.",
+      });
+    }
+
+    // Calculate selected month's date range
+    const startDate = new Date(
+      selectedYear,
+      selectedMonth - 1,
+      1
+    );
+
+    const endDate = new Date(
+      selectedYear,
+      selectedMonth,
+      1
+    );
+
+    // Get active employees
+    const employees = await Employee.find({
+      status: "Active",
+    }).select(
+      "employeeId name email department designation"
+    );
+
+    // Get attendance records for selected month
+    const attendanceSummary = await Attendance.aggregate([
+      {
+        $match: {
+          date: {
+            $gte: startDate,
+            $lt: endDate,
+          },
+        },
+      },
+      {
+        $group: {
+          _id: "$employee",
+
+          totalDays: { $sum: 1 },
+
+          present: {
+            $sum: {
+              $cond: [{ $eq: ["$status", "Present"] }, 1, 0],
+            },
+          },
+
+          absent: {
+            $sum: {
+              $cond: [{ $eq: ["$status", "Absent"] }, 1, 0],
+            },
+          },
+
+          leave: {
+            $sum: {
+              $cond: [{ $eq: ["$status", "Leave"] }, 1, 0],
+            },
+          },
+
+          halfDay: {
+            $sum: {
+              $cond: [{ $eq: ["$status", "Half Day"] }, 1, 0],
+            },
+          },
+
+          totalWorkingHours: {
+            $sum: { $ifNull: ["$workingHours", 0] },
+          },
+        },
+      },
+    ]);
+
+    // Combine employee details with attendance summary
+    const report = employees.map((employee) => {
+      const summary = attendanceSummary.find(
+        (item) =>
+          item._id.toString() === employee._id.toString()
+      );
+
+      return {
+        employeeId: employee.employeeId,
+        employeeMongoId: employee._id,
+        name: employee.name,
+        email: employee.email,
+        department: employee.department,
+        designation: employee.designation,
+
+        totalDays: summary?.totalDays || 0,
+        present: summary?.present || 0,
+        absent: summary?.absent || 0,
+        leave: summary?.leave || 0,
+        halfDay: summary?.halfDay || 0,
+
+        totalWorkingHours: Number(
+          (summary?.totalWorkingHours || 0).toFixed(2)
+        ),
+      };
+    });
+
+    // Calculate overall totals
+    const totals = report.reduce(
+      (result, item) => {
+        result.totalDays += item.totalDays;
+        result.present += item.present;
+        result.absent += item.absent;
+        result.leave += item.leave;
+        result.halfDay += item.halfDay;
+        result.totalWorkingHours += item.totalWorkingHours;
+
+        return result;
+      },
+      {
+        totalDays: 0,
+        present: 0,
+        absent: 0,
+        leave: 0,
+        halfDay: 0,
+        totalWorkingHours: 0,
+      }
+    );
+
+    totals.totalWorkingHours = Number(
+      totals.totalWorkingHours.toFixed(2)
+    );
+
+    return res.status(200).json({
+      success: true,
+      message: "Monthly attendance report generated successfully.",
+
+      month: selectedMonth,
+      year: selectedYear,
+
+      employeeCount: employees.length,
+
+      totals,
+      report,
+    });
+
+  } catch (error) {
+    console.error("Monthly Attendance Report Error:", error);
+
+    return res.status(500).json({
+      success: false,
+      message: "Unable to generate monthly attendance report.",
+    });
+  }
+});
+
 module.exports = router;
