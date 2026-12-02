@@ -1,5 +1,6 @@
 import React, { useEffect, useState } from "react";
 import { useNavigate, useParams } from "react-router-dom";
+import Swal from "sweetalert2";
 import "./AdminProjectDetails.css";
 
 const API_URL = "http://localhost:5000/api/projects";
@@ -12,18 +13,35 @@ function AdminProjectDetails() {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
 
-  // Fetch selected project details
+  const [showEditModal, setShowEditModal] = useState(false);
+  const [saving, setSaving] = useState(false);
+
+  const [formData, setFormData] = useState({
+    projectName: "",
+    projectCode: "",
+    description: "",
+    startDate: "",
+    deadline: "",
+    priority: "Medium",
+    status: "Planning",
+    progress: 0,
+  });
+
+  const getToken = () =>
+    localStorage.getItem("token") ||
+    sessionStorage.getItem("token");
+
+  // FETCH PROJECT DETAILS
   const fetchProjectDetails = async () => {
     try {
       setLoading(true);
       setError("");
 
-      const token =
-        localStorage.getItem("token") ||
-        sessionStorage.getItem("token");
+      const token = getToken();
 
       if (!token) {
-        throw new Error("Authentication required. Please log in again.");
+        navigate("/");
+        return;
       }
 
       const response = await fetch(`${API_URL}/${id}`, {
@@ -36,19 +54,13 @@ function AdminProjectDetails() {
       const data = await response.json();
 
       if (!response.ok) {
-        throw new Error(
-          data.message || "Unable to fetch project details."
-        );
-      }
-
-      if (!data.project) {
-        throw new Error("Project details not found.");
+        throw new Error(data.message || "Failed to fetch project");
       }
 
       setProject(data.project);
     } catch (err) {
-      setError(err.message || "Something went wrong.");
-      setProject(null);
+      console.error("Project Details Error:", err);
+      setError(err.message || "Unable to load project details.");
     } finally {
       setLoading(false);
     }
@@ -58,84 +70,242 @@ function AdminProjectDetails() {
     fetchProjectDetails();
   }, [id]);
 
-  // Format date
-  const formatDate = (date) => {
-    if (!date) return "Not set";
+  // FORMAT DATE FOR INPUT
+  const formatDateForInput = (date) => {
+    if (!date) return "";
 
     const parsedDate = new Date(date);
 
-    if (Number.isNaN(parsedDate.getTime())) {
-      return "Not set";
+    if (Number.isNaN(parsedDate.getTime())) return "";
+
+    return parsedDate.toISOString().split("T")[0];
+  };
+
+  // OPEN EDIT MODAL
+  const handleEdit = () => {
+    if (!project) return;
+
+    setFormData({
+      projectName: project.projectName || "",
+      projectCode: project.projectCode || "",
+      description: project.description || "",
+      startDate: formatDateForInput(project.startDate),
+      deadline: formatDateForInput(project.deadline),
+      priority: project.priority || "Medium",
+      status: project.status || "Planning",
+      progress: project.progress ?? 0,
+    });
+
+    setShowEditModal(true);
+  };
+
+  // HANDLE INPUT CHANGE
+  const handleChange = (e) => {
+    const { name, value } = e.target;
+
+    setFormData((previous) => ({
+      ...previous,
+      [name]: name === "progress" ? Number(value) : value,
+    }));
+  };
+
+  // UPDATE PROJECT
+  const handleUpdate = async (e) => {
+    e.preventDefault();
+
+    if (!formData.projectName.trim() || !formData.projectCode.trim()) {
+      Swal.fire({
+        icon: "warning",
+        title: "Required Fields",
+        text: "Project name and project code are required.",
+        confirmButtonColor: "#237a57",
+      });
+      return;
     }
 
-    return parsedDate.toLocaleDateString("en-IN", {
+    if (
+      !formData.startDate ||
+      !formData.deadline ||
+      new Date(formData.deadline) < new Date(formData.startDate)
+    ) {
+      Swal.fire({
+        icon: "warning",
+        title: "Invalid Dates",
+        text: "Please check the project start date and deadline.",
+        confirmButtonColor: "#237a57",
+      });
+      return;
+    }
+
+    try {
+      setSaving(true);
+
+      const token = getToken();
+
+      const response = await fetch(`${API_URL}/${id}`, {
+        method: "PUT",
+        headers: {
+          "Content-Type": "application/json",
+          Authorization: `Bearer ${token}`,
+        },
+        body: JSON.stringify(formData),
+      });
+
+      const data = await response.json();
+
+      if (!response.ok) {
+        throw new Error(data.message || "Failed to update project");
+      }
+
+      setShowEditModal(false);
+
+      await fetchProjectDetails();
+
+      Swal.fire({
+        icon: "success",
+        title: "Project Updated!",
+        text: "Project details have been updated successfully.",
+        confirmButtonColor: "#237a57",
+      });
+    } catch (err) {
+      console.error("Update Project Error:", err);
+
+      Swal.fire({
+        icon: "error",
+        title: "Update Failed",
+        text: err.message || "Something went wrong.",
+        confirmButtonColor: "#237a57",
+      });
+    } finally {
+      setSaving(false);
+    }
+  };
+
+  // DELETE PROJECT
+  const handleDelete = async () => {
+    const result = await Swal.fire({
+      title: "Delete Project?",
+      text: "This action cannot be undone. Are you sure you want to delete this project?",
+      icon: "warning",
+      showCancelButton: true,
+      confirmButtonText: "Yes, Delete",
+      cancelButtonText: "Cancel",
+      confirmButtonColor: "#c0392b",
+      cancelButtonColor: "#64748b",
+      reverseButtons: true,
+    });
+
+    if (!result.isConfirmed) return;
+
+    try {
+      const token = getToken();
+
+      const response = await fetch(`${API_URL}/${id}`, {
+        method: "DELETE",
+        headers: {
+          Authorization: `Bearer ${token}`,
+        },
+      });
+
+      const data = await response.json();
+
+      if (!response.ok) {
+        throw new Error(data.message || "Failed to delete project");
+      }
+
+      await Swal.fire({
+        icon: "success",
+        title: "Project Deleted",
+        text: "The project has been deleted successfully.",
+        confirmButtonColor: "#237a57",
+      });
+
+      navigate("/projects");
+    } catch (err) {
+      console.error("Delete Project Error:", err);
+
+      Swal.fire({
+        icon: "error",
+        title: "Delete Failed",
+        text: err.message || "Something went wrong.",
+        confirmButtonColor: "#237a57",
+      });
+    }
+  };
+
+  // LOGOUT
+  const handleLogout = async () => {
+    const result = await Swal.fire({
+      title: "Sign out?",
+      text: "Are you sure you want to sign out?",
+      icon: "question",
+      showCancelButton: true,
+      confirmButtonText: "Sign out",
+      cancelButtonText: "Cancel",
+      confirmButtonColor: "#237a57",
+    });
+
+    if (result.isConfirmed) {
+      localStorage.removeItem("token");
+      localStorage.removeItem("user");
+      sessionStorage.removeItem("token");
+      sessionStorage.removeItem("user");
+
+      navigate("/");
+    }
+  };
+
+  const formatDate = (date) => {
+    if (!date) return "Not specified";
+
+    return new Date(date).toLocaleDateString("en-IN", {
       day: "2-digit",
-      month: "long",
+      month: "short",
       year: "numeric",
     });
   };
 
-  // Get initials
-  const getInitials = (name = "") => {
-    return name
-      .split(" ")
-      .filter(Boolean)
-      .map((word) => word.charAt(0))
-      .join("")
-      .toUpperCase()
-      .slice(0, 2);
+  const getStatusClass = (status) => {
+    switch (status) {
+      case "Completed":
+        return "completed";
+      case "In Progress":
+        return "in-progress";
+      case "On Hold":
+        return "on-hold";
+      default:
+        return "planning";
+    }
   };
 
-  // Format progress
-  const getProgress = (value) => {
-    const progress = Number(value) || 0;
-    return Math.min(100, Math.max(0, progress));
+  const getPriorityClass = (priority) => {
+    return priority?.toLowerCase() || "medium";
   };
 
-  // Logout
-  const logout = () => {
-    localStorage.removeItem("token");
-    localStorage.removeItem("user");
-
-    sessionStorage.removeItem("token");
-    sessionStorage.removeItem("user");
-
-    navigate("/");
-  };
-
-  // Loading screen
   if (loading) {
     return (
-      <div className="admin-project-details-state">
-        <div className="admin-project-details-loader"></div>
-        <h3>Loading project details...</h3>
-        <p>Please wait while we retrieve the project information.</p>
+      <div className="project-details-loading">
+        <div className="project-spinner"></div>
+        <p>Loading project details...</p>
       </div>
     );
   }
 
-  // Error screen
-  if (error) {
+  if (error || !project) {
     return (
-      <div className="admin-project-details-state">
-        <div className="admin-project-details-error-icon">!</div>
+      <div className="project-details-error">
+        <div className="error-icon">!</div>
+        <h2>Unable to Load Project</h2>
+        <p>{error || "Project not found."}</p>
 
-        <h3>Unable to load project</h3>
-
-        <p>{error}</p>
-
-        <div className="admin-project-details-state-actions">
-          <button
-            type="button"
-            onClick={fetchProjectDetails}
-          >
+        <div className="error-actions">
+          <button onClick={fetchProjectDetails} className="retry-btn">
             Try Again
           </button>
 
           <button
-            type="button"
-            className="secondary"
             onClick={() => navigate("/projects")}
+            className="back-btn"
           >
             Back to Projects
           </button>
@@ -144,467 +314,469 @@ function AdminProjectDetails() {
     );
   }
 
-  const progress = getProgress(project.progress);
-
-  const manager =
-    project.projectManager &&
-    typeof project.projectManager === "object"
-      ? project.projectManager
-      : null;
+  const manager = project.projectManager;
 
   const teamMembers = Array.isArray(project.teamMembers)
     ? project.teamMembers
     : [];
 
-  const statusClass = (project.status || "not-set")
-    .toLowerCase()
-    .replace(/\s+/g, "-");
-
-  const priorityClass = (project.priority || "not-set").toLowerCase();
-
   return (
-    <div className="admin-project-details-page">
+    <div className="admin-project-details">
 
       {/* SIDEBAR */}
-      <aside className="admin-project-details-sidebar">
-
-        <div className="admin-project-details-brand">
-          <div className="admin-project-details-brand-icon">
-            TF
-          </div>
+      <aside className="project-details-sidebar">
+        <div className="project-details-brand">
+          <div className="project-brand-symbol">T</div>
 
           <div>
-            <strong>TechFlow ERP</strong>
-            <span>MANAGE • BUILD • GROW</span>
+            <h2>TechFlow</h2>
+            <span>ENTERPRISE</span>
           </div>
         </div>
 
-        <nav className="admin-project-details-nav">
+        <div className="project-sidebar-label">WORKSPACE</div>
 
-          <button
-            type="button"
-            onClick={() => navigate("/dashboard")}
-          >
+        <nav className="project-details-nav">
+          <button onClick={() => navigate("/dashboard")}>
             <span>⌂</span>
             Dashboard
           </button>
 
-          <button
-            type="button"
-            onClick={() => navigate("/employees")}
-          >
+          <button onClick={() => navigate("/employees")}>
             <span>♙</span>
             Employees
           </button>
 
-          <button
-            type="button"
-            onClick={() => navigate("/attendance")}
-          >
+          <button onClick={() => navigate("/departments")}>
+            <span>▦</span>
+            Departments
+          </button>
+
+          <button onClick={() => navigate("/attendance")}>
             <span>◷</span>
             Attendance
           </button>
 
           <button
-            type="button"
-            onClick={() => navigate("/departments")}
-          >
-            <span>▦</span>
-            Departments
-          </button>
-
-          <button
-            type="button"
             className="active"
             onClick={() => navigate("/projects")}
           >
-            <span>▱</span>
+            <span>▤</span>
             Projects
+            <i className="project-active-indicator"></i>
           </button>
-
         </nav>
 
-        <div className="admin-project-details-sidebar-bottom">
-
-          <div className="admin-project-details-sidebar-promo">
-            <strong>TechFlow ERP</strong>
-            <span>One workspace. Better teamwork.</span>
-          </div>
-
-          <button
-            type="button"
-            className="admin-project-details-logout"
-            onClick={logout}
-          >
-            <span>↪</span>
-            Logout
-          </button>
-
-        </div>
-
-      </aside>
-
-      {/* MAIN AREA */}
-      <main className="admin-project-details-main">
-
-        {/* TOPBAR */}
-        <header className="admin-project-details-topbar">
-
-          <div>
-            <span className="admin-project-details-breadcrumb">
-              TechFlow ERP / Admin / Projects
-            </span>
-
-            <h2>Project Details</h2>
-          </div>
-
-          <div className="admin-project-details-profile">
-
-            <div className="admin-project-details-avatar">
-              A
-            </div>
+        <div className="project-sidebar-bottom">
+          <div className="project-sidebar-help">
+            <div className="project-help-icon">✦</div>
 
             <div>
-              <strong>Administrator</strong>
-              <span>Admin Portal</span>
+              <h4>Need assistance?</h4>
+              <p>Manage your workspace efficiently.</p>
             </div>
-
           </div>
 
+          <button
+            className="project-sidebar-logout"
+            onClick={handleLogout}
+          >
+            <span>↪</span>
+            Sign out
+          </button>
+        </div>
+      </aside>
+
+      {/* MAIN CONTENT */}
+      <main className="project-details-main">
+
+        <header className="project-details-header">
+          <div>
+            <p className="project-breadcrumb">
+              Workspace / Projects / Project Details
+            </p>
+
+            <h1>Project Details</h1>
+
+            <p className="project-header-description">
+              View and manage your project information.
+            </p>
+          </div>
+
+          <div className="project-header-actions">
+            <button
+              className="project-edit-btn"
+              onClick={handleEdit}
+            >
+              <span>✎</span>
+              Edit Project
+            </button>
+
+            <button
+              className="project-delete-btn"
+              onClick={handleDelete}
+            >
+              <span>⌫</span>
+              Delete
+            </button>
+          </div>
         </header>
 
-        {/* CONTENT */}
-        <section className="admin-project-details-content">
-
-          {/* BACK BUTTON */}
-          <button
-            type="button"
-            className="admin-project-details-back"
-            onClick={() => navigate("/projects")}
-          >
-            ← Back to Projects
-          </button>
-
-          {/* PROJECT HEADING */}
-          <div className="admin-project-details-heading">
-
-            <div className="admin-project-details-heading-info">
-
-              <span className="admin-project-details-eyebrow">
-                PROJECT OVERVIEW
+        {/* PROJECT OVERVIEW */}
+        <section className="project-overview-card">
+          <div className="project-overview-top">
+            <div>
+              <span className="project-code-label">
+                PROJECT CODE
               </span>
 
-              <h1>
-                {project.projectName || "Untitled Project"}
-              </h1>
+              <h2>{project.projectName}</h2>
 
-              <p>
-                {project.projectCode || "No project code"}
+              <p className="project-code">
+                {project.projectCode}
               </p>
-
             </div>
 
-            <div className="admin-project-details-heading-badges">
-
-              <span
-                className={`admin-project-status ${statusClass}`}
-              >
-                {project.status || "Not set"}
-              </span>
-
-              <span
-                className={`admin-project-priority ${priorityClass}`}
-              >
-                {project.priority || "Not set"} Priority
-              </span>
-
-            </div>
-
+            <span
+              className={`project-status-badge ${getStatusClass(
+                project.status
+              )}`}
+            >
+              {project.status}
+            </span>
           </div>
 
-          {/* PROJECT STATISTICS */}
-          <div className="admin-project-details-stats">
+          <div className="project-overview-divider"></div>
 
-            <article className="admin-project-details-stat-card">
-              <div className="admin-project-details-stat-icon">
-                ▱
-              </div>
+          <div className="project-overview-stats">
+            <div className="project-stat">
+              <span>Priority</span>
 
+              <strong
+                className={`project-priority ${getPriorityClass(
+                  project.priority
+                )}`}
+              >
+                {project.priority}
+              </strong>
+            </div>
+
+            <div className="project-stat">
               <span>Team Members</span>
-
               <strong>{teamMembers.length}</strong>
+            </div>
 
-              <small>Assigned to this project</small>
-            </article>
-
-            <article className="admin-project-details-stat-card">
-              <div className="admin-project-details-stat-icon">
-                ◷
-              </div>
-
+            <div className="project-stat">
               <span>Start Date</span>
+              <strong>{formatDate(project.startDate)}</strong>
+            </div>
 
-              <strong className="date-value">
-                {formatDate(project.startDate)}
-              </strong>
-
-              <small>Project commencement</small>
-            </article>
-
-            <article className="admin-project-details-stat-card">
-              <div className="admin-project-details-stat-icon">
-                ◴
-              </div>
-
+            <div className="project-stat">
               <span>Deadline</span>
-
-              <strong className="date-value">
-                {formatDate(project.deadline)}
-              </strong>
-
-              <small>Project completion target</small>
-            </article>
-
+              <strong>{formatDate(project.deadline)}</strong>
+            </div>
           </div>
-
-          {/* PROJECT PROGRESS */}
-          <section className="admin-project-details-card">
-
-            <div className="admin-project-details-card-heading">
-              <div>
-                <span>PROJECT PERFORMANCE</span>
-                <h3>Project Progress</h3>
-              </div>
-
-              <strong>{progress}%</strong>
-            </div>
-
-            <div className="admin-project-details-progress-track">
-              <span
-                style={{ width: `${progress}%` }}
-              ></span>
-            </div>
-
-            <div className="admin-project-details-progress-footer">
-              <span>Overall completion</span>
-              <span>{progress}% completed</span>
-            </div>
-
-          </section>
-
-          {/* PROJECT INFORMATION */}
-          <div className="admin-project-details-grid">
-
-            {/* DESCRIPTION */}
-            <section className="admin-project-details-card">
-
-              <div className="admin-project-details-card-heading">
-                <div>
-                  <span>PROJECT INFORMATION</span>
-                  <h3>About This Project</h3>
-                </div>
-              </div>
-
-              <p className="admin-project-details-description">
-                {project.description ||
-                  "No project description has been added yet."}
-              </p>
-
-              <div className="admin-project-details-information">
-
-                <div>
-                  <span>Project Name</span>
-                  <strong>
-                    {project.projectName || "Not available"}
-                  </strong>
-                </div>
-
-                <div>
-                  <span>Project Code</span>
-                  <strong>
-                    {project.projectCode || "Not available"}
-                  </strong>
-                </div>
-
-                <div>
-                  <span>Priority</span>
-                  <strong>
-                    {project.priority || "Not set"}
-                  </strong>
-                </div>
-
-                <div>
-                  <span>Status</span>
-                  <strong>
-                    {project.status || "Not set"}
-                  </strong>
-                </div>
-
-                <div>
-                  <span>Start Date</span>
-                  <strong>
-                    {formatDate(project.startDate)}
-                  </strong>
-                </div>
-
-                <div>
-                  <span>Deadline</span>
-                  <strong>
-                    {formatDate(project.deadline)}
-                  </strong>
-                </div>
-
-              </div>
-
-            </section>
-
-            {/* PROJECT MANAGER */}
-            <section className="admin-project-details-card">
-
-              <div className="admin-project-details-card-heading">
-                <div>
-                  <span>PROJECT LEADERSHIP</span>
-                  <h3>Project Manager</h3>
-                </div>
-              </div>
-
-              {manager ? (
-                <div className="admin-project-details-manager">
-
-                  <div className="admin-project-details-manager-avatar">
-                    {getInitials(manager.name)}
-                  </div>
-
-                  <div>
-                    <strong>
-                      {manager.name || "Unnamed Manager"}
-                    </strong>
-
-                    <span>Project Manager</span>
-
-                    <small>
-                      {manager.email || "Email not available"}
-                    </small>
-                  </div>
-
-                </div>
-              ) : (
-                <div className="admin-project-details-no-manager">
-                  No project manager assigned.
-                </div>
-              )}
-
-            </section>
-
-          </div>
-
-          {/* TEAM MEMBERS */}
-          <section className="admin-project-details-card admin-project-details-team-card">
-
-            <div className="admin-project-details-card-heading">
-
-              <div>
-                <span>TEAM DIRECTORY</span>
-                <h3>Assigned Team Members</h3>
-
-                <p>
-                  Employees currently assigned to this project.
-                </p>
-              </div>
-
-              <div className="admin-project-details-team-count">
-                {teamMembers.length} Members
-              </div>
-
-            </div>
-
-            {teamMembers.length > 0 ? (
-
-              <div className="admin-project-details-team-grid">
-
-                {teamMembers.map((member, index) => {
-
-                  const memberName =
-                    typeof member === "object"
-                      ? member.name || "Unnamed Employee"
-                      : "Employee";
-
-                  const memberEmail =
-                    typeof member === "object"
-                      ? member.email || ""
-                      : "";
-
-                  const memberId =
-                    typeof member === "object"
-                      ? member.employeeId || ""
-                      : "";
-
-                  const designation =
-                    typeof member === "object"
-                      ? member.designation || "Team Member"
-                      : "Team Member";
-
-                  return (
-                    <article
-                      className="admin-project-details-member"
-                      key={
-                        typeof member === "object"
-                          ? member._id || index
-                          : member || index
-                      }
-                    >
-
-                      <div className="admin-project-details-member-avatar">
-                        {getInitials(memberName)}
-                      </div>
-
-                      <div className="admin-project-details-member-info">
-
-                        <strong>{memberName}</strong>
-
-                        <span>{designation}</span>
-
-                        {memberEmail && (
-                          <small>{memberEmail}</small>
-                        )}
-
-                        {memberId && (
-                          <small>Employee ID: {memberId}</small>
-                        )}
-
-                      </div>
-
-                    </article>
-                  );
-                })}
-
-              </div>
-
-            ) : (
-
-              <div className="admin-project-details-empty-team">
-                <span>♙</span>
-
-                <strong>No team members assigned</strong>
-
-                <small>
-                  Team members will appear here when assigned to this project.
-                </small>
-              </div>
-
-            )}
-
-          </section>
-
-          {/* FOOTER */}
-          <footer className="admin-project-details-footer">
-            <span>© 2026 TechFlow ERP. All rights reserved.</span>
-            <span>Admin Portal • Version 1.0.1</span>
-          </footer>
-
         </section>
 
+        {/* PROJECT PROGRESS */}
+        <section className="project-details-card">
+          <div className="project-section-heading">
+            <div>
+              <span className="project-section-eyebrow">
+                PERFORMANCE
+              </span>
+              <h3>Project Progress</h3>
+            </div>
+
+            <strong className="project-progress-number">
+              {project.progress || 0}%
+            </strong>
+          </div>
+
+          <div className="project-progress-track">
+            <div
+              className="project-progress-fill"
+              style={{
+                width: `${Math.min(
+                  100,
+                  Math.max(0, Number(project.progress) || 0)
+                )}%`,
+              }}
+            ></div>
+          </div>
+
+          <p className="project-progress-caption">
+            Overall completion of this project.
+          </p>
+        </section>
+
+        {/* DESCRIPTION */}
+        <section className="project-details-card">
+          <div className="project-section-heading">
+            <div>
+              <span className="project-section-eyebrow">
+                OVERVIEW
+              </span>
+              <h3>Project Description</h3>
+            </div>
+          </div>
+
+          <p className="project-description-text">
+            {project.description || "No description available."}
+          </p>
+        </section>
+
+        {/* PROJECT MANAGER */}
+        <section className="project-details-card">
+          <div className="project-section-heading">
+            <div>
+              <span className="project-section-eyebrow">
+                LEADERSHIP
+              </span>
+              <h3>Project Manager</h3>
+            </div>
+          </div>
+
+          {manager && typeof manager === "object" ? (
+            <div className="project-manager-card">
+              <div className="project-person-avatar">
+                {manager.name?.charAt(0)?.toUpperCase() || "M"}
+              </div>
+
+              <div>
+                <h4>{manager.name || "Unknown Manager"}</h4>
+                <p>{manager.email || "No email available"}</p>
+              </div>
+            </div>
+          ) : (
+            <p className="project-empty-text">
+              Project manager information is unavailable.
+            </p>
+          )}
+        </section>
+
+        {/* TEAM MEMBERS */}
+        <section className="project-details-card">
+          <div className="project-section-heading">
+            <div>
+              <span className="project-section-eyebrow">
+                COLLABORATION
+              </span>
+              <h3>Team Members</h3>
+            </div>
+
+            <span className="team-count-badge">
+              {teamMembers.length} Members
+            </span>
+          </div>
+
+          {teamMembers.length > 0 ? (
+            <div className="project-team-list">
+              {teamMembers.map((member, index) => {
+                const memberName =
+                  typeof member === "object"
+                    ? member.name
+                    : "Team Member";
+
+                const memberEmail =
+                  typeof member === "object"
+                    ? member.email
+                    : "";
+
+                return (
+                  <div
+                    className="project-team-member"
+                    key={member._id || member || index}
+                  >
+                    <div className="project-person-avatar">
+                      {memberName?.charAt(0)?.toUpperCase() || "T"}
+                    </div>
+
+                    <div className="project-team-member-info">
+                      <h4>{memberName || "Team Member"}</h4>
+                      <p>{memberEmail || "Employee"}</p>
+                    </div>
+                  </div>
+                );
+              })}
+            </div>
+          ) : (
+            <p className="project-empty-text">
+              No team members assigned to this project.
+            </p>
+          )}
+        </section>
+
+        <footer className="project-details-footer">
+          TechFlow ERP · Project Management
+        </footer>
       </main>
+
+      {/* EDIT PROJECT MODAL */}
+      {showEditModal && (
+        <div
+          className="project-modal-overlay"
+          onClick={(e) => {
+            if (e.target === e.currentTarget && !saving) {
+              setShowEditModal(false);
+            }
+          }}
+        >
+          <div className="project-edit-modal">
+
+            <div className="project-modal-header">
+              <div>
+                <span>PROJECT SETTINGS</span>
+                <h2>Edit Project</h2>
+                <p>Update your project information.</p>
+              </div>
+
+              <button
+                type="button"
+                className="project-modal-close"
+                onClick={() => setShowEditModal(false)}
+                disabled={saving}
+              >
+                ×
+              </button>
+            </div>
+
+            <form onSubmit={handleUpdate}>
+              <div className="project-form-grid">
+
+                <div className="project-form-group">
+                  <label>Project Name *</label>
+
+                  <input
+                    type="text"
+                    name="projectName"
+                    value={formData.projectName}
+                    onChange={handleChange}
+                    placeholder="Enter project name"
+                    required
+                  />
+                </div>
+
+                <div className="project-form-group">
+                  <label>Project Code *</label>
+
+                  <input
+                    type="text"
+                    name="projectCode"
+                    value={formData.projectCode}
+                    onChange={handleChange}
+                    placeholder="Enter project code"
+                    required
+                  />
+                </div>
+
+                <div className="project-form-group project-form-full">
+                  <label>Description</label>
+
+                  <textarea
+                    name="description"
+                    value={formData.description}
+                    onChange={handleChange}
+                    placeholder="Enter project description"
+                    rows="4"
+                  />
+                </div>
+
+                <div className="project-form-group">
+                  <label>Start Date *</label>
+
+                  <input
+                    type="date"
+                    name="startDate"
+                    value={formData.startDate}
+                    onChange={handleChange}
+                    required
+                  />
+                </div>
+
+                <div className="project-form-group">
+                  <label>Deadline *</label>
+
+                  <input
+                    type="date"
+                    name="deadline"
+                    value={formData.deadline}
+                    onChange={handleChange}
+                    min={formData.startDate || undefined}
+                    required
+                  />
+                </div>
+
+                <div className="project-form-group">
+                  <label>Priority</label>
+
+                  <select
+                    name="priority"
+                    value={formData.priority}
+                    onChange={handleChange}
+                  >
+                    <option value="High">High</option>
+                    <option value="Medium">Medium</option>
+                    <option value="Low">Low</option>
+                  </select>
+                </div>
+
+                <div className="project-form-group">
+                  <label>Status</label>
+
+                  <select
+                    name="status"
+                    value={formData.status}
+                    onChange={handleChange}
+                  >
+                    <option value="Planning">Planning</option>
+                    <option value="In Progress">In Progress</option>
+                    <option value="Completed">Completed</option>
+                    <option value="On Hold">On Hold</option>
+                  </select>
+                </div>
+
+                <div className="project-form-group project-form-full">
+                  <div className="project-progress-label-row">
+                    <label>Progress</label>
+                    <strong>{formData.progress}%</strong>
+                  </div>
+
+                  <input
+                    className="project-progress-input"
+                    type="range"
+                    name="progress"
+                    min="0"
+                    max="100"
+                    value={formData.progress}
+                    onChange={handleChange}
+                  />
+                </div>
+
+              </div>
+
+              <div className="project-modal-actions">
+                <button
+                  type="button"
+                  className="project-modal-cancel"
+                  onClick={() => setShowEditModal(false)}
+                  disabled={saving}
+                >
+                  Cancel
+                </button>
+
+                <button
+                  type="submit"
+                  className="project-modal-save"
+                  disabled={saving}
+                >
+                  {saving ? "Saving..." : "Save Changes"}
+                </button>
+              </div>
+            </form>
+          </div>
+        </div>
+      )}
 
     </div>
   );

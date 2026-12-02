@@ -280,31 +280,46 @@ function AdminProjects() {
         {/* CONTENT */}
         <section className="admin-projects-content">
 
-          {/* PAGE HEADING */}
-          <div className="admin-projects-heading">
+{/* PAGE HEADING */}
+<div className="admin-projects-heading">
 
-            <div>
-              <span className="admin-projects-eyebrow">
-                OVERVIEW
-              </span>
+  <div>
+    <span className="admin-projects-eyebrow">
+      OVERVIEW
+    </span>
 
-              <h1>All Projects</h1>
+    <h1>All Projects</h1>
 
-              <p>
-                Monitor and manage projects across your company.
-              </p>
-            </div>
+    <p>
+      Monitor and manage projects across your company.
+    </p>
+  </div>
 
-            <button
-              type="button"
-              className="admin-projects-refresh"
-              onClick={fetchProjects}
-              disabled={loading}
-            >
-              ↻ {loading ? "Loading..." : "Refresh"}
-            </button>
+  <div className="admin-projects-heading-actions">
 
-          </div>
+    <button
+      type="button"
+      className="admin-projects-refresh"
+      onClick={fetchProjects}
+      disabled={loading}
+    >
+      ↻ {loading ? "Loading..." : "Refresh"}
+    </button>
+
+    <button
+      type="button"
+      className="admin-projects-create-btn"
+      onClick={() => navigate("/projects/create")}
+    >
+      + Create Project
+    </button>
+
+  </div>
+
+</div>
+
+
+
 
           {/* ERROR MESSAGE */}
           {error && (

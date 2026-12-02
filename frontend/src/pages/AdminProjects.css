@@ -891,6 +891,57 @@
   outline-offset: 4px;
   border-radius: 3px;
 }
+/* PAGE HEADING ACTIONS */
+
+.admin-projects-heading-actions {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+/* CREATE PROJECT BUTTON */
+
+.admin-projects-create-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  padding: 11px 18px;
+  background: #08785B;
+  color: #FFFFFF;
+  border: 1px solid #08785B;
+  border-radius: 9px;
+  font-size: 12px;
+  font-weight: 700;
+  cursor: pointer;
+  transition: all 0.2s ease;
+  box-shadow: 0 4px 12px rgba(8, 120, 91, 0.13);
+}
+
+.admin-projects-create-btn:hover {
+  background: #075B48;
+  border-color: #075B48;
+  transform: translateY(-1px);
+}
+
+.admin-projects-create-btn:active {
+  transform: translateY(0);
+}
+
+@media (max-width: 600px) {
+  .admin-projects-heading {
+    align-items: flex-start;
+    flex-direction: column;
+  }
+
+  .admin-projects-heading-actions {
+    width: 100%;
+  }
+
+  .admin-projects-heading-actions button {
+    flex: 1;
+  }
+}
 
 @media (max-width: 360px) {
   .admin-projects-stats {

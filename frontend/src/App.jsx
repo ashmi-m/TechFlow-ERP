@@ -108,6 +108,11 @@ function App() {
             path="/projects"
             element={<AdminProjects />}
           />
+          <Route
+  path="/projects/create"
+  element={<CreateProject />}
+/>
+
 
           <Route
             path="/projects/:id"

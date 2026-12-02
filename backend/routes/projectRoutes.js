@@ -1,3 +1,4 @@
+
 const express = require('express');
 const Project = require('../models/Project');
 const User = require('../models/User');
@@ -78,6 +79,45 @@ router.get('/my-projects', authorize('employee'), async (req, res) => {
   }
 });
 
+// GET: Assignment options for Create Project form (Admin / PM)
+router.get(
+  '/assignment-options',
+  authorize('admin', 'project_manager'),
+  async (req, res) => {
+    try {
+      const [managers, employees] = await Promise.all([
+        User.find({
+          role: 'project_manager',
+          isActive: true,
+        })
+          .select('name email')
+          .sort({ name: 1 }),
+
+        Employee.find({
+          status: 'Active',
+        })
+          .select(
+            'name email employeeId department designation photo status'
+          )
+          .sort({ name: 1 }),
+      ]);
+
+      res.status(200).json({
+        success: true,
+        managers,
+        employees,
+      });
+    } catch (error) {
+      console.error('Assignment Options Error:', error);
+
+      res.status(500).json({
+        success: false,
+        message: 'Failed to fetch assignment options',
+      });
+    }
+  }
+);
+
 // GET: Retrieve one project (Admin / PM)
 router.get('/:id', authorize('admin', 'project_manager'), async (req, res) => {
   try {
@@ -111,6 +151,7 @@ router.get('/:id', authorize('admin', 'project_manager'), async (req, res) => {
     });
   } catch (error) {
     console.error('Get Project Error:', error);
+
     res.status(500).json({
       success: false,
       message: 'Failed to fetch project',
@@ -121,20 +162,134 @@ router.get('/:id', authorize('admin', 'project_manager'), async (req, res) => {
 // POST: Create a project (Admin / PM)
 router.post('/', authorize('admin', 'project_manager'), async (req, res) => {
   try {
-    const projectData = { ...req.body };
+    const {
+      projectName,
+      projectCode,
+      description,
+      teamMembers = [],
+      startDate,
+      deadline,
+      priority,
+      status,
+      progress,
+    } = req.body;
 
-    if (req.user.role === 'project_manager') {
-      projectData.projectManager = req.user.userId;
+    // Basic validation
+    if (!projectName?.trim() || !projectCode?.trim()) {
+      return res.status(400).json({
+        success: false,
+        message: 'Project name and project code are required',
+      });
     }
 
+    if (!startDate || !deadline) {
+      return res.status(400).json({
+        success: false,
+        message: 'Start date and deadline are required',
+      });
+    }
+
+    if (new Date(deadline) < new Date(startDate)) {
+      return res.status(400).json({
+        success: false,
+        message: 'Deadline cannot be earlier than start date',
+      });
+    }
+
+    // Validate team members
+    if (!Array.isArray(teamMembers)) {
+      return res.status(400).json({
+        success: false,
+        message: 'Team members must be an array',
+      });
+    }
+
+    const uniqueTeamMembers = [...new Set(teamMembers)];
+
+    if (
+      uniqueTeamMembers.some(
+        (id) => !/^[0-9a-fA-F]{24}$/.test(id)
+      )
+    ) {
+      return res.status(400).json({
+        success: false,
+        message: 'One or more team member IDs are invalid',
+      });
+    }
+
+    if (uniqueTeamMembers.length > 0) {
+      const validEmployees = await Employee.find({
+        _id: { $in: uniqueTeamMembers },
+        status: 'Active',
+      }).select('_id');
+
+      if (validEmployees.length !== uniqueTeamMembers.length) {
+        return res.status(400).json({
+          success: false,
+          message: 'One or more selected employees are unavailable',
+        });
+      }
+    }
+
+    // Determine project manager
+    let projectManagerId;
+
+    if (req.user.role === 'project_manager') {
+      // PM automatically becomes the project manager
+      projectManagerId = req.user.userId;
+    } else {
+      // Admin must select a project manager
+      projectManagerId = req.body.projectManager;
+
+      if (!/^[0-9a-fA-F]{24}$/.test(projectManagerId || '')) {
+        return res.status(400).json({
+          success: false,
+          message: 'Please select a valid project manager',
+        });
+      }
+
+      const manager = await User.findOne({
+        _id: projectManagerId,
+        role: 'project_manager',
+        isActive: true,
+      });
+
+      if (!manager) {
+        return res.status(400).json({
+          success: false,
+          message: 'Selected project manager is unavailable',
+        });
+      }
+    }
+
+    // Create project using only allowed fields
+    const projectData = {
+      projectName: projectName.trim(),
+      projectCode: projectCode.trim().toUpperCase(),
+      description: description || '',
+      projectManager: projectManagerId,
+      teamMembers: uniqueTeamMembers,
+      startDate,
+      deadline,
+      priority: priority || 'Medium',
+      status: status || 'Planning',
+      progress: progress ?? 0,
+    };
+
     const project = await Project.create(projectData);
+
+    const populatedProject = await Project.findById(project._id)
+      .populate('projectManager', 'name email')
+      .populate('teamMembers', 'name email employeeId designation status');
 
     res.status(201).json({
       success: true,
       message: 'Project created successfully',
-      project,
+      project: populatedProject,
     });
   } catch (error) {
+    console.error('Create Project Error:', error);
+
     res.status(error.code === 11000 ? 409 : 400).json({
       success: false,
       message:
@@ -223,6 +378,7 @@ router.delete('/:id', authorize('admin', 'project_manager'), async (req, res) =>
     });
   } catch (error) {
     console.error('Delete Project Error:', error);
+
     res.status(500).json({
       success: false,
       message: 'Failed to delete project',
