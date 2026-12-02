@@ -17,7 +17,8 @@ function ProtectedRoute({ allowedRoles = [] }) {
     ? localUser
     : sessionUser;
 
-  // No valid login session
+    
+
   if (!token || !storedUser) {
     const loginRoutes = {
       admin: "/",
@@ -37,6 +38,10 @@ function ProtectedRoute({ allowedRoles = [] }) {
   try {
     user = JSON.parse(storedUser);
   } catch {
+
+    console.log("Allowed roles value:", JSON.stringify(allowedRoles));
+console.log("Role permission:", allowedRoles.includes(user.role));
+
     localStorage.removeItem("token");
     localStorage.removeItem("user");
     sessionStorage.removeItem("token");

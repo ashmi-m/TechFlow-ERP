@@ -1,3 +1,4 @@
+
 import React from "react";
 import {
   BrowserRouter,
@@ -16,6 +17,7 @@ import ProtectedRoute from "./components/ProtectedRoute";
 import EmployeeManagement from "./pages/EmployeeManagement";
 import AddEmployee from "./pages/AddEmployee";
 import ViewEmployee from "./pages/ViewEmployee";
+import EditEmployee from "./pages/EditEmployee";
 import DepartmentManagement from "./pages/DepartmentManagement";
 
 import Projectmanagerlogin from "./pages/Projectmanagerlogin";
@@ -23,16 +25,18 @@ import MyProjects from "./pages/MyProjects";
 import CreateProject from "./pages/CreateProject";
 import CreateTask from "./pages/CreateTask";
 import TaskManagement from "./pages/TaskManagement";
+import TeamMembers from "./pages/TeamMembers";
+
+import EmployeeLogin from "./pages/EmployeeLogin";
 import EmployeeMyProjects from "./pages/EmployeeMyProjects";
 import EmployeeMyTasks from "./pages/EmployeeMyTasks";
- import EmployeeLogin from "./pages/EmployeeLogin";
- import TeamMembers from "./pages/TeamMembers";
- import EditEmployee from "./pages/EditEmployee";
- import EmployeeAttendance from "./pages/EmployeeAttendance";
- import AdminAttendance from "./pages/AdminAttendance";
+import EmployeeAttendance from "./pages/EmployeeAttendance";
+
+import AdminAttendance from "./pages/AdminAttendance";
 import AdminMonthlyReport from "./pages/AdminMonthlyReport";
 import AdminProjects from "./pages/AdminProjects";
 import AdminProjectDetails from "./pages/AdminProjectDetails";
+
 function App() {
   return (
     <BrowserRouter>
@@ -46,98 +50,141 @@ function App() {
           path="/project-manager/login"
           element={<Projectmanagerlogin />}
         />
-        {/* Employee Login */}
-<Route
-  path="/employee/login"
-  element={<EmployeeLogin />}
-/>
 
-        {/* Admin Routes */}
+        {/* Employee Login */}
+        <Route
+          path="/employee/login"
+          element={<EmployeeLogin />}
+        />
+
+        {/* ================= ADMIN ROUTES ================= */}
         <Route element={<ProtectedRoute allowedRoles={["admin"]} />}>
-          <Route path="/dashboard" element={<AdminDashboard />} />
-          <Route path="/employees" element={<EmployeeManagement />} />
-          <Route path="/employees/add" element={<AddEmployee />} />
-          <Route path="/employees/:id" element={<ViewEmployee />} />
-          <Route path="/departments" element={<DepartmentManagement />} />
-            <Route path="/attendance" element={<AdminAttendance />} />
-      <Route path="/projects" element={<AdminProjects />} />
-            <Route
-  path="/attendance/monthly-report"
-  element={<AdminMonthlyReport />}
-/>
+
+          <Route
+            path="/dashboard"
+            element={<AdminDashboard />}
+          />
+
+          {/* Employee Management */}
+          <Route
+            path="/employees"
+            element={<EmployeeManagement />}
+          />
+
+          <Route
+            path="/employees/add"
+            element={<AddEmployee />}
+          />
+
+          <Route
+            path="/employees/:id"
+            element={<ViewEmployee />}
+          />
+
+          <Route
+            path="/employees/:id/edit"
+            element={<EditEmployee />}
+          />
+
+          {/* Department Management */}
+          <Route
+            path="/departments"
+            element={<DepartmentManagement />}
+          />
+
+          {/* Attendance */}
+          <Route
+            path="/attendance"
+            element={<AdminAttendance />}
+          />
+
+          <Route
+            path="/attendance/monthly-report"
+            element={<AdminMonthlyReport />}
+          />
+
+          {/* Project Management */}
+          <Route
+            path="/projects"
+            element={<AdminProjects />}
+          />
+
+          <Route
+            path="/projects/:id"
+            element={<AdminProjectDetails />}
+          />
+
         </Route>
 
-        {/* Project Manager Routes */}
-<Route element={<ProtectedRoute allowedRoles={["project_manager"]} />}>
+        {/* ================= PROJECT MANAGER ROUTES ================= */}
+        <Route
+          element={<ProtectedRoute allowedRoles={["project_manager"]} />}
+        >
 
-<Route
-  path="/project-manager/team"
-  element={<TeamMembers />}
-/>
+          <Route
+            path="/project-manager/dashboard"
+            element={<ProjectManagerDashboard />}
+          />
 
-  <Route
-    path="/project-manager/dashboard"
-    element={<ProjectManagerDashboard />}
-  />
+          <Route
+            path="/project-manager/team"
+            element={<TeamMembers />}
+          />
 
-  <Route
-    path="/project-manager/projects"
-    element={<MyProjects />}
-  />
+          <Route
+            path="/project-manager/projects"
+            element={<MyProjects />}
+          />
 
-  <Route
-    path="/project-manager/create-project"
-    element={<CreateProject />}
-  />
-  
+          <Route
+            path="/project-manager/create-project"
+            element={<CreateProject />}
+          />
 
-  {/* Task Management */}
-  <Route
-    path="/project-manager/tasks"
-    element={<TaskManagement />}
-  />
+          <Route
+            path="/project-manager/tasks"
+            element={<TaskManagement />}
+          />
 
-  {/* Create Task */}
-  <Route
-    path="/project-manager/tasks/create"
-    element={<CreateTask />}
-  />
-  <Route
-  path="/projects/:id"
-  element={
-    <ProtectedRoute allowedRoles={["admin"]}>
-      <AdminProjectDetails />
-    </ProtectedRoute>
-  }
-/>
-</Route>
-{/* Employee Routes */}
-<Route element={<ProtectedRoute allowedRoles={["employee"]} />}>
-  <Route
-    path="/employee/dashboard"
-    element={<EmployeeDashboard />}
-  />
+          <Route
+            path="/project-manager/tasks/create"
+            element={<CreateTask />}
+          />
 
-  <Route
-    path="/employee/projects"
-    element={<EmployeeMyProjects />}
-  />
+        </Route>
 
-  <Route
-    path="/employee/tasks"
-    element={<EmployeeMyTasks />}
-  />
-</Route>
+        {/* ================= EMPLOYEE ROUTES ================= */}
+        <Route
+          element={<ProtectedRoute allowedRoles={["employee"]} />}
+        >
 
-<Route
-  path="/employee/attendance"
-  element={<EmployeeAttendance />}
-/>
+          <Route
+            path="/employee/dashboard"
+            element={<EmployeeDashboard />}
+          />
 
+          <Route
+            path="/employee/projects"
+            element={<EmployeeMyProjects />}
+          />
+
+          <Route
+            path="/employee/tasks"
+            element={<EmployeeMyTasks />}
+          />
+
+          <Route
+            path="/employee/attendance"
+            element={<EmployeeAttendance />}
+          />
+
+        </Route>
 
         {/* Unknown Routes */}
-        <Route path="*" element={<Navigate to="/" replace />} />
-        <Route path="/employees/:id/edit" element={<EditEmployee />} />
+        <Route
+          path="*"
+          element={<Navigate to="/" replace />}
+        />
 
       </Routes>
     </BrowserRouter>
