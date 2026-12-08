@@ -16,10 +16,24 @@ function MyProjects() {
   const [statusFilter, setStatusFilter] = useState("All Status");
   const [priorityFilter, setPriorityFilter] = useState("All Priorities");
   const [sortOrder, setSortOrder] = useState("Recently Updated");
-
   const [selectedProject, setSelectedProject] = useState(null);
 
-  // Fetch projects from MongoDB
+  const [currentUser, setCurrentUser] = useState(null);
+
+  useEffect(() => {
+    try {
+      const storedUser =
+        localStorage.getItem("user") ||
+        sessionStorage.getItem("user");
+
+      if (storedUser) {
+        setCurrentUser(JSON.parse(storedUser));
+      }
+    } catch {
+      setCurrentUser(null);
+    }
+  }, []);
+
   const fetchProjects = async () => {
     try {
       setLoading(true);
@@ -45,9 +59,23 @@ function MyProjects() {
         throw new Error(data.message || "Unable to fetch projects.");
       }
 
-      setProjects(data.projects || []);
+      const projectList = Array.isArray(data.projects)
+        ? data.projects
+        : [];
+
+      setProjects(projectList);
+
+      // Keep the currently opened project details in sync after refresh.
+      setSelectedProject((current) => {
+        if (!current) return null;
+
+        return (
+          projectList.find((project) => project._id === current._id) ||
+          null
+        );
+      });
     } catch (err) {
-      setError(err.message);
+      setError(err.message || "Something went wrong.");
     } finally {
       setLoading(false);
     }
@@ -57,7 +85,17 @@ function MyProjects() {
     fetchProjects();
   }, []);
 
-  // Summary calculations
+  useEffect(() => {
+    const handleKeyDown = (event) => {
+      if (event.key === "Escape") {
+        setSelectedProject(null);
+      }
+    };
+
+    window.addEventListener("keydown", handleKeyDown);
+    return () => window.removeEventListener("keydown", handleKeyDown);
+  }, []);
+
   const totalProjects = projects.length;
 
   const inProgressProjects = projects.filter(
@@ -74,18 +112,33 @@ function MyProjects() {
       project.status === "On Hold"
   ).length;
 
-  // Search, filter and sort
   const filteredProjects = useMemo(() => {
     let result = [...projects];
 
     if (search.trim()) {
-      const searchValue = search.toLowerCase();
+      const searchValue = search.trim().toLowerCase();
 
-      result = result.filter(
-        (project) =>
-          project.projectName?.toLowerCase().includes(searchValue) ||
-          project.projectCode?.toLowerCase().includes(searchValue)
-      );
+      result = result.filter((project) => {
+        const name = project.projectName?.toLowerCase() || "";
+        const code = project.projectCode?.toLowerCase() || "";
+        const description = project.description?.toLowerCase() || "";
+
+        const teamNames = (project.teamMembers || [])
+          .map((member) =>
+            typeof member === "object"
+              ? `${member.name || ""} ${member.email || ""}`
+              : ""
+          )
+          .join(" ")
+          .toLowerCase();
+
+        return (
+          name.includes(searchValue) ||
+          code.includes(searchValue) ||
+          description.includes(searchValue) ||
+          teamNames.includes(searchValue)
+        );
+      });
     }
 
     if (statusFilter !== "All Status") {
@@ -102,15 +155,21 @@ function MyProjects() {
 
     if (sortOrder === "Recently Updated") {
       result.sort(
-        (a, b) => new Date(b.updatedAt) - new Date(a.updatedAt)
+        (a, b) =>
+          new Date(b.updatedAt || b.createdAt || 0) -
+          new Date(a.updatedAt || a.createdAt || 0)
       );
     } else if (sortOrder === "Oldest First") {
       result.sort(
-        (a, b) => new Date(a.createdAt) - new Date(b.createdAt)
+        (a, b) =>
+          new Date(a.createdAt || 0) -
+          new Date(b.createdAt || 0)
       );
     } else if (sortOrder === "Deadline") {
       result.sort(
-        (a, b) => new Date(a.deadline) - new Date(b.deadline)
+        (a, b) =>
+          new Date(a.deadline || 0) -
+          new Date(b.deadline || 0)
       );
     }
 
@@ -120,7 +179,13 @@ function MyProjects() {
   const formatDate = (date) => {
     if (!date) return "Not set";
 
-    return new Date(date).toLocaleDateString("en-GB", {
+    const parsedDate = new Date(date);
+
+    if (Number.isNaN(parsedDate.getTime())) {
+      return "Not set";
+    }
+
+    return parsedDate.toLocaleDateString("en-GB", {
       day: "2-digit",
       month: "short",
       year: "numeric",
@@ -134,15 +199,48 @@ function MyProjects() {
       .map((part) => part[0])
       .join("")
       .toUpperCase()
-      .slice(0, 2);
+      .slice(0, 2) || "E";
   };
 
-  const getStatusClass = (status) => {
-    return status?.toLowerCase().replace(/\s+/g, "-");
+  const getStatusClass = (status = "") =>
+    status.toLowerCase().replace(/\s+/g, "-");
+
+  const getPriorityClass = (priority = "") =>
+    priority.toLowerCase();
+
+  const getMemberName = (member) => {
+    if (typeof member === "string") return "Employee";
+    return member?.name || "Unnamed Employee";
   };
 
-  const getPriorityClass = (priority) => {
-    return priority?.toLowerCase();
+  const getMemberDesignation = (member) => {
+    if (typeof member !== "object" || !member) {
+      return "Team Member";
+    }
+
+    return member.designation || member.department || "Team Member";
+  };
+
+  const userName =
+    currentUser?.name ||
+    currentUser?.fullName ||
+    "Project Manager";
+
+  const userInitials = getInitials(userName);
+
+  const logout = () => {
+    localStorage.removeItem("token");
+    localStorage.removeItem("user");
+    sessionStorage.removeItem("token");
+    sessionStorage.removeItem("user");
+    navigate("/project-manager/login", { replace: true });
+  };
+
+  const clearFilters = () => {
+    setSearch("");
+    setStatusFilter("All Status");
+    setPriorityFilter("All Priorities");
+    setSortOrder("Recently Updated");
   };
 
   return (
@@ -150,9 +248,8 @@ function MyProjects() {
 
       {/* SIDEBAR */}
       <aside className="projects-sidebar">
-
         <div className="projects-brand">
-          <div className="projects-brand-icon">✦</div>
+          <div className="projects-brand-icon">T</div>
 
           <div>
             <h3>TechFlow ERP</h3>
@@ -160,69 +257,69 @@ function MyProjects() {
           </div>
         </div>
 
-        <nav className="projects-navigation">
+        <div className="projects-nav-label">WORKSPACE</div>
 
+        <nav className="projects-navigation">
           <button
-            onClick={() => navigate("/project-manager/dashboard")}
+            onClick={() =>
+              navigate("/project-manager/dashboard")
+            }
           >
-            <span>▦</span>
+            <span className="projects-nav-icon">⌂</span>
             Dashboard
           </button>
 
-          <button className="active">
-            <span>▱</span>
+          <button className="active" aria-current="page">
+            <span className="projects-nav-icon">▦</span>
             My Projects
             <small>{totalProjects}</small>
           </button>
 
-      <button
-  onClick={() => navigate("/project-manager/team")}
->
-  <span>♙</span>
-  Team Members
-</button>
+          <button
+            onClick={() => navigate("/project-manager/team")}
+          >
+            <span className="projects-nav-icon">♙</span>
+            Team Members
+          </button>
 
-          <button>
-            <span>▣</span>
+          <button
+            onClick={() => navigate("/project-manager/tasks")}
+          >
+            <span className="projects-nav-icon">▣</span>
             Task Management
           </button>
 
-          <button>
-            <span>▤</span>
+          <button type="button" title="Reports page is not connected yet">
+            <span className="projects-nav-icon">▤</span>
             Reports
           </button>
 
-          <button>
-            <span>⚙</span>
+          <button type="button" title="Settings page is not connected yet">
+            <span className="projects-nav-icon">⚙</span>
             Settings
           </button>
-
         </nav>
 
         <div className="projects-sidebar-bottom">
-
           <div className="projects-help-box">
-            <strong>✦ Need help?</strong>
-            <p>Contact support for assistance.</p>
+            <div className="projects-help-icon">✦</div>
+            <div>
+              <strong>Need assistance?</strong>
+              <p>Manage your workspace efficiently.</p>
+            </div>
           </div>
 
-          <button
-            className="projects-logout"
-            onClick={() => {
-              localStorage.removeItem("token");
-              localStorage.removeItem("user");
-              sessionStorage.removeItem("token");
-              sessionStorage.removeItem("user");
-              navigate("/project-manager/login");
-            }}
-          >
-            ↪ Logout
+          <button className="projects-logout" onClick={logout}>
+            <span>↪</span>
+            Sign out
           </button>
 
           <div className="projects-version">
-            Version 1.0.1 <span>● Online</span>
+            <span>Version 1.0.1</span>
+            <span className="projects-online">
+              <i></i> Online
+            </span>
           </div>
-
         </div>
       </aside>
 
@@ -231,46 +328,49 @@ function MyProjects() {
 
         {/* TOPBAR */}
         <header className="projects-topbar">
-
           <div className="projects-top-search">
             <span>⌕</span>
             <input
-              type="text"
-              placeholder="Search projects, tasks, team members..."
+              type="search"
+              placeholder="Search projects, codes or team members..."
               value={search}
-              onChange={(e) => setSearch(e.target.value)}
+              onChange={(event) => setSearch(event.target.value)}
+              aria-label="Search projects"
             />
           </div>
 
           <div className="projects-top-user">
-            <button className="projects-notification">♧</button>
-
-            <div className="projects-user-avatar">PM</div>
-
-            <div>
-              <strong>Project Manager</strong>
-              <span>Project Manager</span>
+            <div className="projects-user-avatar">
+              {userInitials}
             </div>
 
+            <div className="projects-user-copy">
+              <strong>{userName}</strong>
+              <span>Project Manager</span>
+            </div>
           </div>
-
         </header>
 
         {/* PAGE CONTENT */}
         <div className="projects-content">
 
           {/* PAGE HEADER */}
-          <div className="projects-page-header">
-
+          <section className="projects-page-header">
             <div>
               <div className="projects-breadcrumb">
-                Dashboard <span>/</span> My Projects
+                Workspace <span>/</span> Projects <span>/</span>
+                <strong>My Projects</strong>
               </div>
+
+              <span className="projects-eyebrow">
+                PROJECT MANAGEMENT
+              </span>
 
               <h1>My Projects</h1>
 
               <p>
-                Track and manage all projects assigned to you.
+                Track progress, monitor deadlines and keep your
+                projects moving forward.
               </p>
             </div>
 
@@ -280,81 +380,90 @@ function MyProjects() {
                 navigate("/project-manager/create-project")
               }
             >
-              + Create Project
+              <span>＋</span> Create Project
             </button>
-
-          </div>
+          </section>
 
           {/* ERROR */}
           {error && (
-            <div className="projects-error">
-              {error}
-              <button onClick={fetchProjects}>Retry</button>
+            <div className="projects-error" role="alert">
+              <div>
+                <strong>Unable to load projects</strong>
+                <p>{error}</p>
+              </div>
+
+              <button onClick={fetchProjects}>Try Again</button>
             </div>
           )}
 
           {/* SUMMARY CARDS */}
           <section className="projects-summary-grid">
-
-            <div className="projects-summary-card">
+            <article className="projects-summary-card">
               <div className="summary-card-top">
                 <span>TOTAL PROJECTS</span>
-                <div className="summary-icon blue">▣</div>
+                <div className="summary-icon">▦</div>
               </div>
-
-              <h2>{loading ? "..." : totalProjects}</h2>
+              <h2>{loading ? "—" : totalProjects}</h2>
               <p>All assigned projects</p>
-            </div>
+              <span className="summary-card-note">
+                Your project portfolio
+              </span>
+            </article>
 
-            <div className="projects-summary-card">
+            <article className="projects-summary-card">
               <div className="summary-card-top">
                 <span>IN PROGRESS</span>
-                <div className="summary-icon green">↗</div>
+                <div className="summary-icon">↗</div>
               </div>
-
-              <h2>{loading ? "..." : inProgressProjects}</h2>
+              <h2>{loading ? "—" : inProgressProjects}</h2>
               <p>Currently active projects</p>
-            </div>
+              <span className="summary-card-note">
+                Work in motion
+              </span>
+            </article>
 
-            <div className="projects-summary-card">
+            <article className="projects-summary-card">
               <div className="summary-card-top">
                 <span>COMPLETED</span>
-                <div className="summary-icon purple">✓</div>
+                <div className="summary-icon">✓</div>
               </div>
-
-              <h2>{loading ? "..." : completedProjects}</h2>
+              <h2>{loading ? "—" : completedProjects}</h2>
               <p>Successfully completed</p>
-            </div>
+              <span className="summary-card-note">
+                Delivered projects
+              </span>
+            </article>
 
-            <div className="projects-summary-card">
+            <article className="projects-summary-card">
               <div className="summary-card-top">
-                <span>IN PLANNING / ON HOLD</span>
-                <div className="summary-icon orange">◷</div>
+                <span>PLANNING / ON HOLD</span>
+                <div className="summary-icon">◷</div>
               </div>
-
-              <h2>{loading ? "..." : planningProjects}</h2>
+              <h2>{loading ? "—" : planningProjects}</h2>
               <p>Awaiting or paused projects</p>
-            </div>
-
+              <span className="summary-card-note">
+                Needs attention
+              </span>
+            </article>
           </section>
 
           {/* FILTER BAR */}
           <section className="projects-filter-bar">
-
             <div className="projects-table-search">
               <span>⌕</span>
-
               <input
-                type="text"
-                placeholder="Search projects by name or code..."
+                type="search"
+                placeholder="Search by project, code or team member..."
                 value={search}
-                onChange={(e) => setSearch(e.target.value)}
+                onChange={(event) => setSearch(event.target.value)}
+                aria-label="Filter project list"
               />
             </div>
 
             <select
               value={statusFilter}
-              onChange={(e) => setStatusFilter(e.target.value)}
+              onChange={(event) => setStatusFilter(event.target.value)}
+              aria-label="Filter by status"
             >
               <option>All Status</option>
               <option>Planning</option>
@@ -365,7 +474,8 @@ function MyProjects() {
 
             <select
               value={priorityFilter}
-              onChange={(e) => setPriorityFilter(e.target.value)}
+              onChange={(event) => setPriorityFilter(event.target.value)}
+              aria-label="Filter by priority"
             >
               <option>All Priorities</option>
               <option>High</option>
@@ -375,31 +485,42 @@ function MyProjects() {
 
             <select
               value={sortOrder}
-              onChange={(e) => setSortOrder(e.target.value)}
+              onChange={(event) => setSortOrder(event.target.value)}
+              aria-label="Sort projects"
             >
               <option>Recently Updated</option>
               <option>Oldest First</option>
               <option>Deadline</option>
             </select>
 
+            <button
+              className="projects-clear-btn"
+              onClick={clearFilters}
+              type="button"
+            >
+              Clear
+            </button>
           </section>
 
           {/* PROJECT TABLE */}
           <section className="projects-table-card">
-
             <div className="projects-table-heading">
               <div>
+                <span className="projects-section-eyebrow">
+                  PROJECT DIRECTORY
+                </span>
                 <h3>Project List</h3>
-                <p>View and manage your assigned projects.</p>
+                <p>Review the projects assigned to your workspace.</p>
               </div>
 
-              <span>{filteredProjects.length} Projects</span>
+              <span className="projects-count-pill">
+                {filteredProjects.length}{" "}
+                {filteredProjects.length === 1 ? "Project" : "Projects"}
+              </span>
             </div>
 
             <div className="projects-table-wrapper">
-
               <table className="projects-table">
-
                 <thead>
                   <tr>
                     <th>PROJECT</th>
@@ -414,129 +535,163 @@ function MyProjects() {
                 </thead>
 
                 <tbody>
-
                   {loading ? (
                     <tr>
                       <td colSpan="8" className="projects-empty">
-                        Loading projects...
+                        <div className="projects-loading">
+                          <span className="projects-spinner"></span>
+                          Loading your projects...
+                        </div>
                       </td>
                     </tr>
                   ) : error ? (
                     <tr>
                       <td colSpan="8" className="projects-empty">
-                        Unable to load projects.
+                        Project information could not be loaded.
                       </td>
                     </tr>
                   ) : filteredProjects.length === 0 ? (
                     <tr>
                       <td colSpan="8" className="projects-empty">
-                        No projects found. Create your first project!
+                        <div className="projects-empty-state">
+                          <span>▦</span>
+                          <strong>No projects found</strong>
+                          <p>
+                            Try changing your search or filter settings.
+                          </p>
+                          <button onClick={clearFilters}>
+                            Clear filters
+                          </button>
+                        </div>
                       </td>
                     </tr>
                   ) : (
+                    filteredProjects.map((project) => {
+                      const teamMembers = Array.isArray(project.teamMembers)
+                        ? project.teamMembers
+                        : [];
 
-                    filteredProjects.map((project) => (
+                      const progress = Math.min(
+                        100,
+                        Math.max(0, Number(project.progress) || 0)
+                      );
 
-                      <tr key={project._id}>
-
-                        <td>
-                          <div className="project-name-cell">
-                            <strong>{project.projectName}</strong>
-                            <span>{project.projectCode}</span>
-                          </div>
-                        </td>
-
-                        <td>
-                          <div className="project-team-avatars">
-                            {(project.teamMembers || [])
-                              .slice(0, 4)
-                              .map((member, index) => (
-                                <span
-                                  key={member._id || index}
-                                  className={`project-team-avatar avatar-${index}`}
-                                  title={member.name}
-                                >
-                                  {getInitials(member.name)}
-                                </span>
-                              ))}
-
-                            {(project.teamMembers || []).length === 0 && (
-                              <span className="no-team">Not assigned</span>
-                            )}
-                          </div>
-                        </td>
-
-                        <td>{formatDate(project.startDate)}</td>
-
-                        <td>{formatDate(project.deadline)}</td>
-
-                        <td>
-                          <span
-                            className={`project-priority ${getPriorityClass(
-                              project.priority
-                            )}`}
-                          >
-                            {project.priority}
-                          </span>
-                        </td>
-
-                        <td>
-                          <span
-                            className={`project-status ${getStatusClass(
-                              project.status
-                            )}`}
-                          >
-                            {project.status}
-                          </span>
-                        </td>
-
-                        <td>
-                          <div className="project-progress-cell">
-                            <div className="project-progress-track">
-                              <div
-                                className={`project-progress-fill ${getPriorityClass(
-                                  project.priority
-                                )}`}
-                                style={{
-                                  width: `${project.progress || 0}%`,
-                                }}
-                              ></div>
+                      return (
+                        <tr key={project._id}>
+                          <td>
+                            <div className="project-name-cell">
+                              <strong>{project.projectName}</strong>
+                              <span>{project.projectCode}</span>
                             </div>
+                          </td>
 
-                            <span>{project.progress || 0}%</span>
-                          </div>
-                        </td>
+                          <td>
+                            <div className="project-team-avatars">
+                              {teamMembers.slice(0, 4).map((member, index) => {
+                                const memberName = getMemberName(member);
 
-                        <td>
-                          <button
-                            className="project-view-btn"
-                            onClick={() => setSelectedProject(project)}
-                          >
-                            View Details
-                          </button>
-                        </td>
+                                return (
+                                  <span
+                                    key={
+                                      typeof member === "object"
+                                        ? member._id || index
+                                        : `${project._id}-${index}`
+                                    }
+                                    className={`project-team-avatar avatar-${index % 4}`}
+                                    title={memberName}
+                                  >
+                                    {getInitials(memberName)}
+                                  </span>
+                                );
+                              })}
 
-                      </tr>
+                              {teamMembers.length > 4 && (
+                                <span className="project-team-more">
+                                  +{teamMembers.length - 4}
+                                </span>
+                              )}
 
-                    ))
+                              {teamMembers.length === 0 && (
+                                <span className="no-team">
+                                  Not assigned
+                                </span>
+                              )}
+                            </div>
+                          </td>
+
+                          <td>{formatDate(project.startDate)}</td>
+                          <td>{formatDate(project.deadline)}</td>
+
+                          <td>
+                            <span
+                              className={`project-priority ${getPriorityClass(
+                                project.priority
+                              )}`}
+                            >
+                              {project.priority || "Medium"}
+                            </span>
+                          </td>
+
+                          <td>
+                            <span
+                              className={`project-status ${getStatusClass(
+                                project.status
+                              )}`}
+                            >
+                              {project.status || "Planning"}
+                            </span>
+                          </td>
+
+                          <td>
+                            <div className="project-progress-cell">
+                              <div
+                                className="project-progress-track"
+                                role="progressbar"
+                                aria-valuenow={progress}
+                                aria-valuemin="0"
+                                aria-valuemax="100"
+                                aria-label={`${project.projectName} progress`}
+                              >
+                                <div
+                                  className="project-progress-fill"
+                                  style={{ width: `${progress}%` }}
+                                ></div>
+                              </div>
+                              <span>{progress}%</span>
+                            </div>
+                          </td>
+
+                          <td>
+                            <button
+                              className="project-view-btn"
+                              onClick={() => setSelectedProject(project)}
+                            >
+                              View Details <span>→</span>
+                            </button>
+                          </td>
+                        </tr>
+                      );
+                    })
                   )}
-
                 </tbody>
-
               </table>
-
             </div>
 
             <div className="projects-table-footer">
-              Showing {filteredProjects.length} of {totalProjects} projects
+              <span>
+                Showing {loading ? 0 : filteredProjects.length} of{" "}
+                {totalProjects} projects
+              </span>
 
-              <button onClick={fetchProjects}>
-                ↻ Refresh
+              <button
+                onClick={fetchProjects}
+                disabled={loading}
+                type="button"
+              >
+                <span>↻</span> {loading ? "Refreshing..." : "Refresh"}
               </button>
             </div>
-
           </section>
-
         </div>
       </main>
 
@@ -546,71 +701,169 @@ function MyProjects() {
           className="project-modal-overlay"
           onClick={() => setSelectedProject(null)}
         >
-          <div
+          <section
             className="project-modal"
-            onClick={(e) => e.stopPropagation()}
+            role="dialog"
+            aria-modal="true"
+            aria-labelledby="project-modal-title"
+            onClick={(event) => event.stopPropagation()}
           >
             <div className="project-modal-header">
               <div>
-                <h2>{selectedProject.projectName}</h2>
-                <span>{selectedProject.projectCode}</span>
+                <span className="project-modal-eyebrow">
+                  PROJECT OVERVIEW
+                </span>
+                <h2 id="project-modal-title">
+                  {selectedProject.projectName}
+                </h2>
+                <span className="project-modal-code">
+                  {selectedProject.projectCode}
+                </span>
               </div>
 
-              <button onClick={() => setSelectedProject(null)}>
+              <button
+                className="project-modal-x"
+                onClick={() => setSelectedProject(null)}
+                aria-label="Close project details"
+              >
                 ×
               </button>
             </div>
 
             <div className="project-modal-body">
+              <div className="project-modal-description">
+                <span>DESCRIPTION</span>
+                <p>
+                  {selectedProject.description ||
+                    "No description provided."}
+                </p>
+              </div>
 
-              <p>
-                <strong>Description:</strong>{" "}
-                {selectedProject.description || "No description provided."}
-              </p>
+              <div className="project-modal-stats">
+                <div>
+                  <span>START DATE</span>
+                  <strong>{formatDate(selectedProject.startDate)}</strong>
+                </div>
 
-              <p>
-                <strong>Start Date:</strong>{" "}
-                {formatDate(selectedProject.startDate)}
-              </p>
+                <div>
+                  <span>DEADLINE</span>
+                  <strong>{formatDate(selectedProject.deadline)}</strong>
+                </div>
 
-              <p>
-                <strong>Deadline:</strong>{" "}
-                {formatDate(selectedProject.deadline)}
-              </p>
+                <div>
+                  <span>PRIORITY</span>
+                  <strong>
+                    <span
+                      className={`project-priority ${getPriorityClass(
+                        selectedProject.priority
+                      )}`}
+                    >
+                      {selectedProject.priority || "Medium"}
+                    </span>
+                  </strong>
+                </div>
 
-              <p>
-                <strong>Priority:</strong>{" "}
-                {selectedProject.priority}
-              </p>
+                <div>
+                  <span>STATUS</span>
+                  <strong>
+                    <span
+                      className={`project-status ${getStatusClass(
+                        selectedProject.status
+                      )}`}
+                    >
+                      {selectedProject.status || "Planning"}
+                    </span>
+                  </strong>
+                </div>
+              </div>
 
-              <p>
-                <strong>Status:</strong>{" "}
-                {selectedProject.status}
-              </p>
+              <div className="project-modal-progress">
+                <div>
+                  <span>PROJECT PROGRESS</span>
+                  <strong>
+                    {Math.min(
+                      100,
+                      Math.max(0, Number(selectedProject.progress) || 0)
+                    )}
+                    %
+                  </strong>
+                </div>
 
-              <p>
-                <strong>Progress:</strong>{" "}
-                {selectedProject.progress}%
-              </p>
+                <div className="project-modal-progress-track">
+                  <div
+                    style={{
+                      width: `${Math.min(
+                        100,
+                        Math.max(0, Number(selectedProject.progress) || 0)
+                      )}%`,
+                    }}
+                  ></div>
+                </div>
+              </div>
 
-              <p>
-                <strong>Team Members:</strong>{" "}
-                {selectedProject.teamMembers?.length || 0}
-              </p>
+              <div className="project-modal-team">
+                <div className="project-modal-team-heading">
+                  <div>
+                    <span>TEAM DIRECTORY</span>
+                    <h3>Assigned Team Members</h3>
+                  </div>
 
+                  <span className="project-modal-team-count">
+                    {selectedProject.teamMembers?.length || 0} Members
+                  </span>
+                </div>
+
+                {selectedProject.teamMembers?.length > 0 ? (
+                  <div className="project-modal-team-list">
+                    {selectedProject.teamMembers.map((member, index) => {
+                      const name = getMemberName(member);
+                      const designation = getMemberDesignation(member);
+                      const email =
+                        typeof member === "object"
+                          ? member.email || ""
+                          : "";
+
+                      return (
+                        <div
+                          className="project-modal-member"
+                          key={
+                            typeof member === "object"
+                              ? member._id || index
+                              : `${selectedProject._id}-member-${index}`
+                          }
+                        >
+                          <div className="project-modal-member-avatar">
+                            {getInitials(name)}
+                          </div>
+
+                          <div className="project-modal-member-copy">
+                            <strong>{name}</strong>
+                            <span>{designation}</span>
+                            {email && <small>{email}</small>}
+                          </div>
+                        </div>
+                      );
+                    })}
+                  </div>
+                ) : (
+                  <div className="project-modal-no-team">
+                    No team members have been assigned to this project.
+                  </div>
+                )}
+              </div>
             </div>
 
-            <button
-              className="project-modal-close"
-              onClick={() => setSelectedProject(null)}
-            >
-              Close
-            </button>
-
-          </div>
+            <div className="project-modal-footer">
+              <button
+                className="project-modal-close"
+                onClick={() => setSelectedProject(null)}
+              >
+                Close Details
+              </button>
+            </div>
+          </section>
         </div>
       )}
-
     </div>
   );
 }

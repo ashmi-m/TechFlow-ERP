@@ -1,5 +1,7 @@
 
-import React, { useState, useEffect } from "react";
+
+
+import React, { useEffect, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import "./Projectmanagerlogin.css";
 
@@ -8,44 +10,38 @@ const API_URL = "http://localhost:5000/api/auth/login";
 function Projectmanagerlogin() {
   const navigate = useNavigate();
 
-  // Login form states
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
 
-  // UI states
   const [rememberMe, setRememberMe] = useState(true);
   const [showPassword, setShowPassword] = useState(false);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState("");
 
-  // Theme state
   const [theme, setTheme] = useState(() => {
     try {
-      return localStorage.getItem("pm-login-theme") === "light"
-        ? "light"
-        : "dark";
+      return localStorage.getItem("pm-login-theme") === "dark"
+        ? "dark"
+        : "light";
     } catch {
-      return "dark";
+      return "light";
     }
   });
 
-  // Save theme preference
   useEffect(() => {
     try {
       localStorage.setItem("pm-login-theme", theme);
     } catch {
-      // Continue if storage is unavailable
+      // Theme preference is optional.
     }
   }, [theme]);
 
-  // Toggle theme
   const toggleTheme = () => {
     setTheme((previous) =>
       previous === "dark" ? "light" : "dark"
     );
   };
 
-  // Project Manager Login
   const handleLogin = async (e) => {
     e.preventDefault();
 
@@ -61,7 +57,7 @@ function Projectmanagerlogin() {
           "Content-Type": "application/json",
         },
         body: JSON.stringify({
-          email,
+          email: email.trim(),
           password,
         }),
       });
@@ -74,10 +70,12 @@ function Projectmanagerlogin() {
         );
       }
 
-     if (data.user?.role !== "project_manager") {
-  throw new Error("Access denied. Please use a Project Manager account.");
-}
-      // Remember Me storage
+      if (data.user?.role !== "project_manager") {
+        throw new Error(
+          "Access denied. Please use a Project Manager account."
+        );
+      }
+
       const storage = rememberMe ? localStorage : sessionStorage;
       const otherStorage = rememberMe ? sessionStorage : localStorage;
 
@@ -87,11 +85,9 @@ function Projectmanagerlogin() {
       storage.setItem("token", data.token);
       storage.setItem("user", JSON.stringify(data.user));
 
-      // Navigate to dashboard
       navigate("/project-manager/dashboard", {
         replace: true,
       });
-
     } catch (err) {
       setError(
         err instanceof TypeError
@@ -107,78 +103,137 @@ function Projectmanagerlogin() {
     <main className={`pm-login-page pm-theme-${theme}`}>
       <div className="pm-login-container">
 
-        {/* LEFT SECTION - HERO */}
+        {/* LEFT HERO SECTION */}
         <section className="pm-hero-section">
 
-          {/* Brand */}
           <div className="pm-brand">
-            <div className="pm-logo" aria-hidden="true">
-              T
-            </div>
-
+            <div className="pm-logo" aria-hidden="true">T</div>
             <h2>
               TechFlow <span>ERP</span>
             </h2>
           </div>
 
-          {/* Portal Badge */}
           <div className="pm-portal-badge">
-            <span aria-hidden="true">▣</span>
+            <span aria-hidden="true">✦</span>
             PROJECT MANAGER PORTAL
           </div>
 
-          {/* Hero Content */}
           <div className="pm-hero-content">
+
             <div className="pm-hero-text">
+              <span className="pm-hero-eyebrow">
+                YOUR PROJECT WORKSPACE
+              </span>
+
               <h1>
-                Manage Projects.
+                Plan.
                 <br />
-                Lead Teams.
+                Track.
                 <br />
-                <span>Achieve More.</span>
+                Deliver.
+                <br />
+                <span>Together.</span>
               </h1>
 
               <p>
-                Plan smarter, collaborate better and deliver
-                successful projects with TechFlow ERP.
+                Manage your projects, coordinate your team,
+                and achieve more with TechFlow ERP.
               </p>
 
-              {/* Features */}
               <div className="pm-features">
                 <div className="pm-feature">
-                  <span className="pm-feature-icon" aria-hidden="true">
-                    ✓
-                  </span>
+                  <span className="pm-feature-icon">✓</span>
                   <span>Manage Projects</span>
                 </div>
 
                 <div className="pm-feature">
-                  <span className="pm-feature-icon" aria-hidden="true">
-                    ▦
-                  </span>
-                  <span>Track Tasks</span>
+                  <span className="pm-feature-icon">◷</span>
+                  <span>Track Milestones</span>
                 </div>
 
                 <div className="pm-feature">
-                  <span className="pm-feature-icon" aria-hidden="true">
-                    ♟
-                  </span>
-                  <span>Manage Team</span>
+                  <span className="pm-feature-icon">♧</span>
+                  <span>Lead Your Team</span>
                 </div>
               </div>
             </div>
 
-            {/* Project Image */}
-            <div className="pm-workspace">
-              <img
-                src="/images/Futuristic Blue Project Dashboard Workspace.png"
-                alt="Project management dashboard displayed on a laptop"
-                className="pm-workspace-image"
-              />
+            {/* PROJECT PREVIEW CARDS */}
+            <div
+              className="pm-workspace"
+              aria-label="Project management preview"
+            >
+              <div className="pm-orbit pm-orbit-one"></div>
+              <div className="pm-orbit pm-orbit-two"></div>
+              <div className="pm-decoration-dot"></div>
+
+              <article className="pm-preview-card pm-project-card">
+                <div className="pm-preview-card-top">
+                  <div>
+                    <span className="pm-preview-label">
+                      PROJECT OVERVIEW
+                    </span>
+                    <h3>Website Redesign</h3>
+                  </div>
+                  <span className="pm-preview-menu">•••</span>
+                </div>
+
+                <div className="pm-preview-project-meta">
+                  <span className="pm-preview-status">
+                    <i></i>
+                    In Progress
+                  </span>
+                  <span className="pm-preview-date">
+                    Due 24 Dec
+                  </span>
+                </div>
+
+                <div className="pm-preview-progress-heading">
+                  <span>Project progress</span>
+                  <strong>75%</strong>
+                </div>
+
+                <div className="pm-preview-progress">
+                  <span></span>
+                </div>
+
+                <div className="pm-preview-card-footer">
+                  <div className="pm-avatar-stack">
+                    <span>A</span>
+                    <span>D</span>
+                    <span>R</span>
+                    <span>+2</span>
+                  </div>
+                  <span className="pm-preview-team-text">
+                    5 members
+                  </span>
+                </div>
+              </article>
+
+              <article className="pm-preview-card pm-task-card">
+                <div className="pm-floating-icon">✓</div>
+                <div>
+                  <span className="pm-preview-label">
+                    TASK COMPLETED
+                  </span>
+                  <h4>Design review</h4>
+                  <p>Completed successfully</p>
+                </div>
+              </article>
+
+              <article className="pm-preview-card pm-deadline-card">
+                <div className="pm-deadline-icon">◷</div>
+                <div>
+                  <span className="pm-preview-label">
+                    UPCOMING DEADLINE
+                  </span>
+                  <h4>API Integration</h4>
+                  <p>Due in 3 days</p>
+                </div>
+              </article>
             </div>
           </div>
 
-          {/* Bottom Tagline */}
           <div className="pm-tagline">
             PLAN <span>•</span>
             COLLABORATE <span>•</span>
@@ -187,10 +242,9 @@ function Projectmanagerlogin() {
           </div>
         </section>
 
-        {/* RIGHT SECTION - LOGIN */}
+        {/* RIGHT LOGIN SECTION */}
         <section className="pm-form-section">
 
-          {/* Theme Toggle */}
           <button
             type="button"
             className="pm-theme-toggle"
@@ -201,173 +255,166 @@ function Projectmanagerlogin() {
             <span aria-hidden="true">
               {theme === "dark" ? "☀" : "☾"}
             </span>
-            {theme === "dark" ? "Light Mode" : "Dark Mode"}
           </button>
 
-          {/* Brand */}
-          <div className="pm-form-brand">
-            <div className="pm-logo" aria-hidden="true">
-              T
+          <div className="pm-form-content">
+
+            <div className="pm-form-brand">
+              <div className="pm-logo" aria-hidden="true">T</div>
+              <h2>
+                TechFlow <span>ERP</span>
+              </h2>
             </div>
 
-            <h2>
-              TechFlow <span>ERP</span>
-            </h2>
-          </div>
-
-          {/* Welcome */}
-          <div className="pm-welcome">
-            <span>WELCOME BACK</span>
-
-            <h1>Project Manager Login</h1>
-
-            <p>
-              Manage your projects. Empower your team.
-              Deliver results.
-            </p>
-          </div>
-
-          {/* Login Form */}
-          <form
-            className="pm-login-form"
-            onSubmit={handleLogin}
-            aria-busy={loading}
-          >
-            {/* Email */}
-            <div className="pm-input-group">
-              <label htmlFor="pm-email">
-                Email address
-              </label>
-
-              <div className="pm-input-box">
-                <span aria-hidden="true">✉</span>
-
-                <input
-                  id="pm-email"
-                  name="email"
-                  type="email"
-                  placeholder="projectmanager@company.com"
-                  value={email}
-                  onChange={(e) => setEmail(e.target.value)}
-                  autoComplete="username"
-                  required
-                  disabled={loading}
-                />
+            <div className="pm-welcome">
+              <div className="pm-welcome-icon" aria-hidden="true">
+                ♟
               </div>
+
+              <span>PROJECT MANAGER ACCESS</span>
+
+              <h1>Welcome, Project Manager</h1>
+
+              <p>
+                Sign in to manage your projects and team.
+              </p>
             </div>
 
-            {/* Password */}
-            <div className="pm-input-group">
-              <label htmlFor="pm-password">
-                Password
-              </label>
+            <form
+              className="pm-login-form"
+              onSubmit={handleLogin}
+              aria-busy={loading}
+            >
+              <div className="pm-input-group">
+                <label htmlFor="pm-email">
+                  Email address
+                </label>
 
-              <div className="pm-input-box">
-                <span aria-hidden="true">♙</span>
+                <div className="pm-input-box">
+                  <span aria-hidden="true">✉</span>
 
-                <input
-                  id="pm-password"
-                  name="password"
-                  type={showPassword ? "text" : "password"}
-                  placeholder="Enter your password"
-                  value={password}
-                  onChange={(e) => setPassword(e.target.value)}
-                  autoComplete="current-password"
-                  required
-                  disabled={loading}
-                />
+                  <input
+                    id="pm-email"
+                    name="email"
+                    type="email"
+                    placeholder="projectmanager@company.com"
+                    value={email}
+                    onChange={(e) => setEmail(e.target.value)}
+                    autoComplete="username"
+                    required
+                    disabled={loading}
+                  />
+                </div>
+              </div>
+
+              <div className="pm-input-group">
+                <label htmlFor="pm-password">
+                  Password
+                </label>
+
+                <div className="pm-input-box">
+                  <span aria-hidden="true">♙</span>
+
+                  <input
+                    id="pm-password"
+                    name="password"
+                    type={showPassword ? "text" : "password"}
+                    placeholder="Enter your password"
+                    value={password}
+                    onChange={(e) => setPassword(e.target.value)}
+                    autoComplete="current-password"
+                    required
+                    disabled={loading}
+                  />
+
+                  <button
+                    type="button"
+                    className="pm-show-password"
+                    onClick={() =>
+                      setShowPassword((previous) => !previous)
+                    }
+                    aria-label={
+                      showPassword ? "Hide password" : "Show password"
+                    }
+                    aria-pressed={showPassword}
+                    disabled={loading}
+                  >
+                    {showPassword ? "Hide" : "Show"}
+                  </button>
+                </div>
+              </div>
+
+              <div className="pm-form-options">
+                <label className="pm-remember-label">
+                  <input
+                    type="checkbox"
+                    checked={rememberMe}
+                    onChange={(e) =>
+                      setRememberMe(e.target.checked)
+                    }
+                    disabled={loading}
+                  />
+                  <span>Remember me</span>
+                </label>
 
                 <button
                   type="button"
-                  className="pm-show-password"
-                  onClick={() =>
-                    setShowPassword((previous) => !previous)
-                  }
-                  aria-label={
-                    showPassword ? "Hide password" : "Show password"
-                  }
-                  aria-pressed={showPassword}
+                  className="pm-forgot"
+                  title="Password recovery is not configured yet"
                 >
-                  {showPassword ? "Hide" : "Show"}
+                  Forgot password?
                 </button>
               </div>
-            </div>
 
-            {/* Remember Me */}
-            <div className="pm-form-options">
-              <label className="pm-remember-label">
-                <input
-                  type="checkbox"
-                  checked={rememberMe}
-                  onChange={(e) =>
-                    setRememberMe(e.target.checked)
-                  }
-                  disabled={loading}
-                />
-
-                <span>Remember me</span>
-              </label>
+              {error && (
+                <div
+                  className="pm-error-message"
+                  role="alert"
+                  aria-live="polite"
+                >
+                  {error}
+                </div>
+              )}
 
               <button
-                type="button"
-                className="pm-forgot"
+                type="submit"
+                className="pm-signin-button"
+                disabled={loading}
               >
-                Forgot password?
+                {loading ? (
+                  <>
+                    <span className="pm-spinner"></span>
+                    Signing in...
+                  </>
+                ) : (
+                  <>
+                    Sign In
+                    <span aria-hidden="true">→</span>
+                  </>
+                )}
               </button>
+            </form>
+
+            <div className="pm-or">
+              <span></span>
+              <span className="pm-or-text">SECURE WORKSPACE</span>
+              <span></span>
             </div>
 
-            {/* Error */}
-            {error && (
-              <div
-                className="pm-error-message"
-                role="alert"
-                aria-live="polite"
-              >
-                {error}
-              </div>
-            )}
+            <div className="pm-secure">
+              <span aria-hidden="true">◆</span>
+              Secure Project Manager Access
+            </div>
 
-            {/* Sign In */}
-            <button
-              type="submit"
-              className="pm-signin-button"
-              disabled={loading}
-            >
-              {loading ? (
-                <>
-                  <span
-                    className="pm-spinner"
-                    aria-hidden="true"
-                  ></span>
-                  Signing in...
-                </>
-              ) : (
-                "Sign In →"
-              )}
-            </button>
-          </form>
+            <p className="pm-workspace-text">
+              Your projects, your people, one workspace.
+            </p>
 
-          {/* Divider */}
-          <div className="pm-or">
-            <span></span>
-            or
-            <span></span>
+            <footer className="pm-footer">
+              © 2026 TechFlow ERP. All rights reserved.
+            </footer>
+
           </div>
-
-          {/* Secure Access */}
-          <div className="pm-secure">
-            <span aria-hidden="true">⬟</span>
-            Secure Access
-          </div>
-
-          <p className="pm-workspace-text">
-            Your projects, all in one place.
-          </p>
-
-          {/* Footer */}
-          <footer className="pm-footer">
-            © 2026 TechFlow ERP. All rights reserved.
-          </footer>
         </section>
       </div>
     </main>
@@ -375,3 +422,4 @@ function Projectmanagerlogin() {
 }
 
 export default Projectmanagerlogin;
+

@@ -1,55 +1,31 @@
 
+
 /* =========================================
-   1. GLOBAL RESET
+   TECHFLOW ERP
+   PROJECT MANAGER LOGIN
+   Premium Sage + Cream Design
 ========================================= */
 
 * {
-  margin: 0;
-  padding: 0;
   box-sizing: border-box;
 }
 
-html,
-body,
-#root {
-  width: 100%;
-  min-height: 100%;
-}
-
-body {
-  font-family: "Inter", "Segoe UI", Arial, sans-serif;
-  -webkit-font-smoothing: antialiased;
-}
-
-button,
-input {
-  font: inherit;
-}
-
-button {
-  -webkit-tap-highlight-color: transparent;
-}
-
-button:focus-visible,
-input:focus-visible {
-  outline: 2px solid #64a5ff;
-  outline-offset: 3px;
-}
-
-
-/* =========================================
-   2. MAIN PAGE
-========================================= */
-
 .pm-login-page {
-  --blue: #3984ff;
-  --primary: #2864ef;
+  --pm-primary: #08785b;
+  --pm-primary-dark: #075b48;
+  --pm-accent: #159675;
+  --pm-sage: #e6ebdd;
+  --pm-soft-sage: #f0f2e9;
+  --pm-cream: #f6f4ed;
+  --pm-card: #fffcf6;
+  --pm-border: #e9e5d9;
+  --pm-text: #192923;
+  --pm-muted: #78867d;
 
-  width: 100%;
   min-height: 100vh;
   min-height: 100svh;
-
-  padding: 16px;
+  width: 100%;
+  padding: 24px;
 
   display: flex;
   align-items: center;
@@ -57,68 +33,73 @@ input:focus-visible {
 
   background:
     radial-gradient(
-      circle at 10% 10%,
-      rgba(22, 75, 165, 0.35),
-      transparent 35%
+      circle at 8% 8%,
+      rgba(8, 120, 91, 0.10),
+      transparent 30%
     ),
     radial-gradient(
-      circle at 90% 90%,
-      rgba(20, 65, 145, 0.25),
-      transparent 35%
+      circle at 95% 90%,
+      rgba(159, 180, 145, 0.18),
+      transparent 32%
     ),
-    linear-gradient(
-      135deg,
-      #020b20,
-      #071936,
-      #020b20
-    );
+    #f6f4ed;
 
-  color: #fff;
+  color: var(--pm-text);
+  font-family: "Inter", "Segoe UI", Arial, sans-serif;
+  -webkit-font-smoothing: antialiased;
 
   transition: background 0.3s ease, color 0.3s ease;
 }
 
+.pm-login-page button,
+.pm-login-page input {
+  font: inherit;
+}
+
+.pm-login-page button {
+  -webkit-tap-highlight-color: transparent;
+}
 
 /* =========================================
-   3. MAIN CONTAINER
+   MAIN CONTAINER
 ========================================= */
 
 .pm-login-container {
   position: relative;
 
   width: 100%;
-  max-width: 1400px;
-  min-height: 760px;
+  max-width: 1500px;
+  min-height: 790px;
 
   display: grid;
-  grid-template-columns: minmax(0, 1.65fr) minmax(380px, 1fr);
-
-  align-items: stretch;
+  grid-template-columns:
+    minmax(0, 1.35fr)
+    minmax(420px, 0.85fr);
 
   overflow: hidden;
 
-  border: 1px solid rgba(74, 132, 255, 0.4);
-  border-radius: 25px;
+  border: 1px solid rgba(8, 120, 91, 0.13);
+  border-radius: 30px;
 
-  background: #07152f;
+  background: var(--pm-card);
 
   box-shadow:
-    0 25px 80px rgba(0, 0, 0, 0.45),
-    0 0 35px rgba(24, 91, 220, 0.08);
+    0 28px 80px rgba(34, 57, 43, 0.10),
+    0 4px 16px rgba(34, 57, 43, 0.04);
 }
 
-
 /* =========================================
-   4. LEFT HERO SECTION
+   LEFT HERO SECTION
 ========================================= */
 
 .pm-hero-section {
   position: relative;
+  isolation: isolate;
 
   min-width: 0;
-  min-height: 760px;
+  min-height: 790px;
 
-  padding: 35px 38px 70px;
+  padding: 38px 42px 80px;
 
   display: flex;
   flex-direction: column;
@@ -127,37 +108,72 @@ input:focus-visible {
 
   background:
     radial-gradient(
-      circle at 85% 40%,
-      rgba(24, 95, 230, 0.28),
+      ellipse at 80% 0%,
+      rgba(124, 164, 132, 0.26),
       transparent 38%
     ),
+    radial-gradient(
+      circle at 5% 95%,
+      rgba(8, 120, 91, 0.12),
+      transparent 35%
+    ),
     linear-gradient(
-      135deg,
-      #06132e,
-      #071b40 65%,
-      #09265b
+      140deg,
+      #f5f4eb 0%,
+      #e9eee2 53%,
+      #dce8d9 100%
     );
 
-  border-right: 1px solid rgba(86, 139, 255, 0.2);
+  border-right: 1px solid var(--pm-border);
 }
 
+.pm-hero-section::before {
+  content: "";
+  position: absolute;
+  z-index: -1;
+
+  width: 570px;
+  height: 300px;
+
+  top: -190px;
+  right: -80px;
+
+  border-radius: 0 0 50% 50%;
+
+  background: rgba(8, 120, 91, 0.10);
+  transform: rotate(-10deg);
+}
+
+.pm-hero-section::after {
+  content: "";
+  position: absolute;
+  z-index: -1;
+
+  width: 280px;
+  height: 280px;
+
+  bottom: -190px;
+  left: -100px;
+
+  border-radius: 50%;
+  background: rgba(8, 120, 91, 0.08);
+}
 
 /* =========================================
-   5. BRAND LOGO
+   BRAND
 ========================================= */
 
 .pm-brand,
 .pm-form-brand {
   display: flex;
   align-items: center;
-  gap: 12px;
-
+  gap: 13px;
   flex-shrink: 0;
 }
 
 .pm-logo {
-  width: 48px;
-  height: 50px;
+  width: 49px;
+  height: 49px;
 
   flex-shrink: 0;
 
@@ -165,47 +181,44 @@ input:focus-visible {
   align-items: center;
   justify-content: center;
 
-  color: #fff;
-
-  font-size: 40px;
-  font-weight: 900;
-  font-style: italic;
+  border-radius: 15px;
 
   background: linear-gradient(
-    135deg,
-    #42a5ff,
-    #0755ff
+    145deg,
+    #159675,
+    #075b48
   );
 
-  clip-path: polygon(
-    0 0,
-    100% 0,
-    100% 22%,
-    65% 22%,
-    65% 100%,
-    35% 100%,
-    35% 22%,
-    0 22%
-  );
+  color: #fff;
+
+  font-size: 29px;
+  font-weight: 850;
+  letter-spacing: -2px;
+
+  box-shadow:
+    0 8px 18px rgba(8, 120, 91, 0.18);
 }
 
 .pm-brand h2,
 .pm-form-brand h2 {
-  color: #fff;
+  margin: 0;
+
+  color: var(--pm-text);
 
   font-size: 23px;
-  font-weight: 750;
-  letter-spacing: -0.7px;
+  font-weight: 800;
+  letter-spacing: -0.8px;
 }
 
 .pm-brand h2 span,
 .pm-form-brand h2 span {
-  color: #3983ff;
+  color: var(--pm-primary);
+  font-size: 12px;
+  font-weight: 850;
 }
 
-
 /* =========================================
-   6. PORTAL BADGE
+   PORTAL BADGE
 ========================================= */
 
 .pm-portal-badge {
@@ -215,24 +228,28 @@ input:focus-visible {
   align-items: center;
   gap: 9px;
 
-  margin-top: 27px;
-  padding: 12px 18px;
+  margin-top: 38px;
+  padding: 11px 17px;
 
-  border: 1px solid rgba(48, 116, 255, 0.3);
+  border: 1px solid rgba(8, 120, 91, 0.15);
   border-radius: 30px;
 
-  background: rgba(37, 102, 225, 0.15);
+  background: rgba(255, 252, 246, 0.76);
+  backdrop-filter: blur(12px);
 
-  color: #74aaff;
+  color: var(--pm-primary);
 
-  font-size: 11px;
-  font-weight: 700;
-  letter-spacing: 1.1px;
+  font-size: 10px;
+  font-weight: 800;
+  letter-spacing: 1.5px;
 }
 
+.pm-portal-badge span {
+  font-size: 15px;
+}
 
 /* =========================================
-   7. HERO CONTENT
+   HERO CONTENT
 ========================================= */
 
 .pm-hero-content {
@@ -242,53 +259,60 @@ input:focus-visible {
   min-height: 0;
 
   display: grid;
-
-  /* More space for the project image */
-  grid-template-columns: minmax(0, 0.88fr) minmax(0, 1.12fr);
+  grid-template-columns:
+    minmax(0, 0.82fr)
+    minmax(0, 1.18fr);
 
   align-items: center;
+  gap: 12px;
 
-  gap: 8px;
-
-  margin-top: 22px;
+  margin-top: 25px;
 }
 
 .pm-hero-text {
   position: relative;
   z-index: 2;
-
   min-width: 0;
 }
 
-.pm-hero-text h1 {
+.pm-hero-eyebrow {
+  display: inline-block;
   margin-bottom: 18px;
 
-  color: #fff;
+  color: var(--pm-primary);
 
-  font-size: clamp(34px, 3.1vw, 47px);
+  font-size: 10px;
   font-weight: 850;
-  line-height: 1.13;
-  letter-spacing: -1.7px;
+  letter-spacing: 2px;
+}
+
+.pm-hero-text h1 {
+  margin: 0 0 20px;
+
+  color: #192923;
+
+  font-size: clamp(43px, 4.5vw, 65px);
+  font-weight: 850;
+  line-height: 1.04;
+  letter-spacing: -3px;
 }
 
 .pm-hero-text h1 span {
-  color: #3984ff;
+  color: #159675;
 }
 
 .pm-hero-text > p {
-  max-width: 340px;
+  max-width: 390px;
+  margin: 0 0 29px;
 
-  margin-bottom: 25px;
-
-  color: #a8bfeb;
+  color: #68776c;
 
   font-size: 14px;
-  line-height: 1.8;
+  line-height: 1.85;
 }
 
-
 /* =========================================
-   8. FEATURES
+   FEATURES
 ========================================= */
 
 .pm-features {
@@ -300,17 +324,17 @@ input:focus-visible {
 .pm-feature {
   display: flex;
   align-items: center;
-  gap: 13px;
+  gap: 12px;
 
-  color: #dce9ff;
+  color: #34483b;
 
   font-size: 13px;
-  font-weight: 600;
+  font-weight: 700;
 }
 
 .pm-feature-icon {
-  width: 42px;
-  height: 42px;
+  width: 39px;
+  height: 39px;
 
   flex-shrink: 0;
 
@@ -318,123 +342,437 @@ input:focus-visible {
   align-items: center;
   justify-content: center;
 
-  border: 1px solid rgba(74, 143, 255, 0.35);
-  border-radius: 12px;
+  border: 1px solid rgba(8, 120, 91, 0.10);
+  border-radius: 13px;
 
-  background: linear-gradient(
-    145deg,
-    #174ba6,
-    #0b2c66
-  );
+  background: rgba(255, 252, 246, 0.90);
+  color: var(--pm-primary);
 
-  color: #fff;
-  font-size: 19px;
+  font-size: 17px;
 
-  box-shadow: 0 5px 15px rgba(0, 0, 0, 0.15);
+  box-shadow: 0 5px 14px rgba(43, 74, 49, 0.06);
 
   transition: transform 0.25s ease, background 0.25s ease;
 }
 
 .pm-feature:hover .pm-feature-icon {
   transform: translateY(-3px);
-
-  background: linear-gradient(
-    145deg,
-    #2369d8,
-    #10418e
-  );
+  background: #fff;
 }
 
-
 /* =========================================
-   9. WORKSPACE IMAGE
-   Slightly bigger, not excessively zoomed
+   PROJECT PREVIEW
 ========================================= */
 
 .pm-workspace {
   position: relative;
+  isolation: isolate;
 
   width: 100%;
   min-width: 0;
+  height: 480px;
 
-  height: clamp(330px, 35vw, 440px);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.pm-orbit {
+  position: absolute;
+  z-index: -1;
+
+  border: 1px solid rgba(8, 120, 91, 0.13);
+  border-radius: 50%;
+
+  pointer-events: none;
+}
+
+.pm-orbit-one {
+  width: 390px;
+  height: 390px;
+}
+
+.pm-orbit-two {
+  width: 300px;
+  height: 300px;
+  border-style: dashed;
+  opacity: 0.65;
+}
+
+.pm-decoration-dot {
+  position: absolute;
+
+  top: 50px;
+  right: 42px;
+
+  width: 11px;
+  height: 11px;
+
+  border-radius: 50%;
+  background: var(--pm-accent);
+
+  box-shadow: 0 0 0 8px rgba(21, 150, 117, 0.10);
+}
+
+.pm-preview-card {
+  position: absolute;
+
+  border: 1px solid rgba(8, 120, 91, 0.11);
+  border-radius: 19px;
+
+  background: rgba(255, 252, 246, 0.94);
+
+  box-shadow:
+    0 20px 50px rgba(43, 74, 49, 0.12),
+    0 4px 12px rgba(43, 74, 49, 0.04);
+
+  backdrop-filter: blur(14px);
+  -webkit-backdrop-filter: blur(14px);
+}
+
+.pm-project-card {
+  z-index: 2;
+
+  width: min(100%, 350px);
+  padding: 23px;
+
+  transform: translate(0, 5px) rotate(-2deg);
+
+  transition: transform 0.35s ease, box-shadow 0.35s ease;
+}
+
+.pm-project-card:hover {
+  transform: translateY(-5px) rotate(0deg);
+
+  box-shadow:
+    0 27px 60px rgba(43, 74, 49, 0.17);
+}
+
+.pm-preview-card-top {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.pm-preview-label {
+  display: block;
+
+  color: #879287;
+
+  font-size: 9px;
+  font-weight: 800;
+  letter-spacing: 1.2px;
+}
+
+.pm-preview-card h3 {
+  margin: 8px 0 0;
+
+  color: var(--pm-text);
+
+  font-size: 17px;
+  font-weight: 800;
+  letter-spacing: -0.5px;
+}
+
+.pm-preview-menu {
+  color: #879287;
+  font-weight: 800;
+  letter-spacing: 2px;
+}
+
+.pm-preview-project-meta {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+
+  margin-top: 20px;
+}
+
+.pm-preview-status {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+
+  padding: 7px 10px;
+
+  border-radius: 20px;
+
+  background: #e7f1e6;
+  color: #08785b;
+
+  font-size: 10px;
+  font-weight: 750;
+}
+
+.pm-preview-status i {
+  width: 7px;
+  height: 7px;
+
+  border-radius: 50%;
+  background: #159675;
+}
+
+.pm-preview-date {
+  color: var(--pm-muted);
+  font-size: 10px;
+  font-weight: 600;
+}
+
+.pm-preview-progress-heading {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+
+  margin-top: 23px;
+
+  color: #738075;
+  font-size: 11px;
+}
+
+.pm-preview-progress-heading strong {
+  color: var(--pm-primary);
+  font-size: 13px;
+}
+
+.pm-preview-progress {
+  height: 8px;
+  margin-top: 10px;
+
+  overflow: hidden;
+
+  border-radius: 20px;
+  background: #e9ede5;
+}
+
+.pm-preview-progress span {
+  display: block;
+
+  width: 75%;
+  height: 100%;
+
+  border-radius: inherit;
+
+  background: linear-gradient(
+    90deg,
+    #159675,
+    #72ae82
+  );
+}
+
+.pm-preview-card-footer {
+  display: flex;
+  align-items: center;
+
+  margin-top: 22px;
+  padding-top: 17px;
+
+  border-top: 1px solid #edf0e8;
+}
+
+.pm-avatar-stack {
+  display: flex;
+  align-items: center;
+}
+
+.pm-avatar-stack span {
+  width: 29px;
+  height: 29px;
 
   display: flex;
   align-items: center;
   justify-content: center;
 
-  overflow: visible;
+  margin-left: -7px;
+
+  border: 2px solid var(--pm-card);
+  border-radius: 50%;
+
+  background: #dcebdd;
+  color: #075b48;
+
+  font-size: 9px;
+  font-weight: 800;
 }
 
-.pm-workspace-image {
-  display: block;
-
-  width: 112%;
-  max-width: 570px;
-
-  height: 112%;
-  max-height: 490px;
-
-  object-fit: contain;
-  object-position: center;
-
-  border-radius: 14px;
-
-  filter: drop-shadow(
-    0 18px 30px rgba(0, 0, 0, 0.3)
-  );
-
-  transform: scale(1.03);
-
-  transition: transform 0.35s ease;
+.pm-avatar-stack span:first-child {
+  margin-left: 0;
+  background: #cde3d3;
 }
 
-.pm-workspace-image:hover {
-  transform: scale(1.06);
+.pm-avatar-stack span:nth-child(2) {
+  background: #f0dfc8;
+  color: #765b38;
 }
 
+.pm-avatar-stack span:nth-child(3) {
+  background: #d9e4d3;
+}
+
+.pm-avatar-stack span:last-child {
+  background: #e9eee5;
+  color: #68776c;
+}
+
+.pm-preview-team-text {
+  margin-left: 10px;
+
+  color: #78867d;
+  font-size: 10px;
+  font-weight: 650;
+}
 
 /* =========================================
-   10. BOTTOM TAGLINE
+   FLOATING TASK CARD
+========================================= */
+
+.pm-task-card {
+  z-index: 3;
+
+  top: 34px;
+  right: -2px;
+
+  width: 205px;
+
+  display: flex;
+  align-items: center;
+  gap: 12px;
+
+  padding: 15px;
+
+  transform: rotate(4deg);
+  animation: pm-float 5s ease-in-out infinite;
+}
+
+.pm-floating-icon {
+  width: 36px;
+  height: 36px;
+
+  flex-shrink: 0;
+
+  display: flex;
+  align-items: center;
+  justify-content: center;
+
+  border-radius: 12px;
+
+  background: #e3efe2;
+  color: var(--pm-primary);
+
+  font-size: 17px;
+  font-weight: 800;
+}
+
+.pm-task-card h4,
+.pm-deadline-card h4 {
+  margin: 5px 0 0;
+
+  color: var(--pm-text);
+
+  font-size: 11px;
+  font-weight: 800;
+}
+
+.pm-task-card p,
+.pm-deadline-card p {
+  margin: 4px 0 0;
+
+  color: #879287;
+  font-size: 9px;
+}
+
+/* =========================================
+   FLOATING DEADLINE CARD
+========================================= */
+
+.pm-deadline-card {
+  z-index: 3;
+
+  bottom: 35px;
+  left: -5px;
+
+  width: 220px;
+
+  display: flex;
+  align-items: center;
+  gap: 12px;
+
+  padding: 16px;
+
+  transform: rotate(-4deg);
+  animation: pm-float 6s ease-in-out infinite reverse;
+}
+
+.pm-deadline-icon {
+  width: 38px;
+  height: 38px;
+
+  flex-shrink: 0;
+
+  display: flex;
+  align-items: center;
+  justify-content: center;
+
+  border-radius: 12px;
+
+  background: #f5ead8;
+  color: #9b7135;
+
+  font-size: 18px;
+}
+
+@keyframes pm-float {
+  0%,
+  100% {
+    translate: 0 0;
+  }
+
+  50% {
+    translate: 0 -9px;
+  }
+}
+
+/* =========================================
+   BOTTOM TAGLINE
 ========================================= */
 
 .pm-tagline {
   position: absolute;
 
-  bottom: 27px;
-  left: 38px;
+  bottom: 29px;
+  left: 42px;
 
   display: flex;
   align-items: center;
   gap: 10px;
 
-  color: #b3caff;
+  color: #718174;
 
-  font-size: 10px;
-  font-weight: 700;
+  font-size: 9px;
+  font-weight: 800;
   letter-spacing: 1.8px;
 }
 
 .pm-tagline span {
-  color: #3984ff;
+  color: var(--pm-primary);
 }
 
 .pm-tagline div {
-  width: 65px;
+  width: 55px;
   height: 2px;
 
   margin-left: 5px;
 
   background: linear-gradient(
     90deg,
-    #2864ef,
+    var(--pm-primary),
     transparent
   );
 }
 
-
 /* =========================================
-   11. RIGHT LOGIN SECTION
+   RIGHT LOGIN SECTION
 ========================================= */
 
 .pm-form-section {
@@ -442,55 +780,47 @@ input:focus-visible {
 
   min-width: 0;
 
-  padding: 85px clamp(28px, 3vw, 44px) 30px;
+  padding: 75px clamp(30px, 4vw, 58px) 30px;
 
   display: flex;
   flex-direction: column;
   justify-content: center;
-  align-items: stretch;
+  align-items: center;
 
-  background:
-    radial-gradient(
-      circle at 100% 0%,
-      rgba(37, 94, 185, 0.15),
-      transparent 35%
-    ),
-    linear-gradient(
-      145deg,
-      #132440,
-      #0a1730
-    );
+  background: #fffcf6;
 }
 
+.pm-form-content {
+  width: 100%;
+  max-width: 470px;
+}
 
 /* =========================================
-   12. THEME TOGGLE
+   THEME TOGGLE
 ========================================= */
 
 .pm-theme-toggle {
   position: absolute;
 
-  top: 20px;
-  right: 22px;
+  top: 23px;
+  right: 25px;
 
   z-index: 5;
 
-  display: inline-flex;
+  width: 43px;
+  height: 43px;
+
+  display: flex;
   align-items: center;
   justify-content: center;
-  gap: 9px;
 
-  padding: 10px 15px;
+  border: 1px solid var(--pm-border);
+  border-radius: 50%;
 
-  border: 1px solid #354f78;
-  border-radius: 30px;
+  background: #f4f5ed;
+  color: var(--pm-primary-dark);
 
-  background: rgba(40, 100, 239, 0.12);
-
-  color: #dce9ff;
-
-  font-size: 12px;
-  font-weight: 650;
+  font-size: 19px;
 
   cursor: pointer;
 
@@ -498,40 +828,34 @@ input:focus-visible {
 }
 
 .pm-theme-toggle:hover {
-  border-color: #3984ff;
-  background: rgba(40, 100, 239, 0.25);
-
-  transform: translateY(-2px);
+  border-color: rgba(8, 120, 91, 0.35);
+  background: var(--pm-sage);
+  transform: rotate(12deg);
 }
-
-.pm-theme-toggle span {
-  font-size: 17px;
-}
-
 
 /* =========================================
-   13. LOGIN BRAND
+   LOGIN BRAND
 ========================================= */
 
 .pm-form-brand {
   justify-content: center;
-  margin-bottom: 25px;
+  margin-bottom: 24px;
 }
 
 .pm-form-brand .pm-logo {
-  width: 42px;
-  height: 44px;
+  width: 43px;
+  height: 43px;
 
-  font-size: 35px;
+  border-radius: 13px;
+  font-size: 25px;
 }
 
 .pm-form-brand h2 {
   font-size: 21px;
 }
 
-
 /* =========================================
-   14. WELCOME SECTION
+   WELCOME SECTION
 ========================================= */
 
 .pm-welcome {
@@ -539,39 +863,57 @@ input:focus-visible {
   text-align: center;
 }
 
+.pm-welcome-icon {
+  width: 65px;
+  height: 65px;
+
+  display: flex;
+  align-items: center;
+  justify-content: center;
+
+  margin: 0 auto 17px;
+
+  border-radius: 50%;
+
+  background: #e6ebdd;
+  color: #08785b;
+
+  font-size: 27px;
+
+  box-shadow: 0 7px 20px rgba(8, 120, 91, 0.08);
+}
+
 .pm-welcome > span {
-  color: #679eff;
+  color: var(--pm-primary);
 
   font-size: 10px;
-  font-weight: 800;
-  letter-spacing: 3px;
+  font-weight: 850;
+  letter-spacing: 2.2px;
 }
 
 .pm-welcome h1 {
-  margin: 17px 0 9px;
+  margin: 12px 0 9px;
 
-  color: #fff;
+  color: var(--pm-text);
 
-  font-size: clamp(24px, 2.1vw, 31px);
-  font-weight: 800;
+  font-size: clamp(25px, 2.3vw, 33px);
+  font-weight: 850;
   line-height: 1.2;
-  letter-spacing: -0.8px;
+  letter-spacing: -1.2px;
 }
 
 .pm-welcome p {
-  max-width: 370px;
-
+  max-width: 360px;
   margin: 0 auto;
 
-  color: #a8bfeb;
+  color: var(--pm-muted);
 
   font-size: 13px;
   line-height: 1.7;
 }
 
-
 /* =========================================
-   15. LOGIN FORM
+   LOGIN FORM
 ========================================= */
 
 .pm-login-form {
@@ -579,32 +921,31 @@ input:focus-visible {
 }
 
 .pm-input-group {
-  margin-bottom: 21px;
+  margin-bottom: 20px;
 }
 
 .pm-input-group label {
   display: block;
+  margin-bottom: 9px;
 
-  margin-bottom: 10px;
+  color: #35483c;
 
-  color: #f0f5ff;
-
-  font-size: 13px;
-  font-weight: 700;
+  font-size: 12px;
+  font-weight: 750;
 }
 
 .pm-input-box {
-  height: 56px;
+  height: 55px;
 
   display: flex;
   align-items: center;
 
   overflow: hidden;
 
-  border: 1px solid #354d73;
-  border-radius: 11px;
+  border: 1px solid #e5e4d9;
+  border-radius: 14px;
 
-  background: #192d4d;
+  background: #f9f8f1;
 
   transition:
     border-color 0.25s ease,
@@ -613,18 +954,20 @@ input:focus-visible {
 }
 
 .pm-input-box:hover {
-  border-color: #5274a7;
+  border-color: #c7d6c7;
 }
 
 .pm-input-box:focus-within {
-  border-color: #3984ff;
-  background: #1c3254;
+  border-color: var(--pm-primary);
 
-  box-shadow: 0 0 0 3px rgba(40, 100, 239, 0.15);
+  background: #fff;
+
+  box-shadow:
+    0 0 0 4px rgba(8, 120, 91, 0.09);
 }
 
 .pm-input-box > span {
-  width: 54px;
+  width: 49px;
   height: 100%;
 
   flex-shrink: 0;
@@ -633,11 +976,8 @@ input:focus-visible {
   align-items: center;
   justify-content: center;
 
-  color: #b5c9eb;
-
-  font-size: 19px;
-
-  background: rgba(7, 20, 43, 0.2);
+  color: #718477;
+  font-size: 17px;
 }
 
 .pm-input-box input {
@@ -651,26 +991,37 @@ input:focus-visible {
   border: none;
   outline: none;
 
-  background: transparent;
+  background: transparent !important;
 
-  color: #fff;
+  color: var(--pm-text) !important;
 
   font-family: inherit;
   font-size: 13px;
+
+  box-shadow: none !important;
 }
 
 .pm-input-box input::placeholder {
-  color: #a5b9db;
+  color: #a0a99e;
 }
 
 .pm-input-box input:disabled {
-  opacity: 0.7;
+  opacity: 0.65;
   cursor: not-allowed;
 }
 
+/* Chrome autofill override */
+
+.pm-input-box input:-webkit-autofill,
+.pm-input-box input:-webkit-autofill:hover,
+.pm-input-box input:-webkit-autofill:focus {
+  -webkit-text-fill-color: var(--pm-text);
+  -webkit-box-shadow: 0 0 0 1000px #f9f8f1 inset;
+  transition: background-color 9999s ease-in-out 0s;
+}
 
 /* =========================================
-   16. SHOW PASSWORD
+   SHOW PASSWORD
 ========================================= */
 
 .pm-show-password {
@@ -682,45 +1033,47 @@ input:focus-visible {
 
   border: none;
 
-  background: #1d3558;
+  background: transparent;
 
-  color: #3984ff;
+  color: var(--pm-primary);
 
-  font-size: 12px;
-  font-weight: 700;
+  font-size: 11px;
+  font-weight: 800;
 
   cursor: pointer;
 
-  transition: color 0.25s ease, background 0.25s ease;
+  transition: color 0.25s ease;
 }
 
 .pm-show-password:hover {
-  color: #fff;
-  background: #24446e;
+  color: var(--pm-primary-dark);
 }
 
+.pm-show-password:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
 
 /* =========================================
-   17. REMEMBER ME / FORGOT PASSWORD
+   REMEMBER ME / FORGOT PASSWORD
 ========================================= */
 
 .pm-form-options {
   display: flex;
   justify-content: space-between;
   align-items: center;
-
   flex-wrap: wrap;
-  gap: 12px;
 
-  margin: 5px 0 25px;
+  gap: 12px;
+  margin: 4px 0 22px;
 }
 
 .pm-remember-label {
-  display: flex;
+  display: inline-flex;
   align-items: center;
   gap: 9px;
 
-  color: #d0def4;
+  color: #657368;
 
   font-size: 12px;
   cursor: pointer;
@@ -730,7 +1083,7 @@ input:focus-visible {
   width: 16px;
   height: 16px;
 
-  accent-color: #2864ef;
+  accent-color: var(--pm-primary);
   cursor: pointer;
 }
 
@@ -740,69 +1093,69 @@ input:focus-visible {
   border: none;
   background: transparent;
 
-  color: #4389ff;
+  color: var(--pm-primary);
 
   font-size: 12px;
-  font-weight: 700;
+  font-weight: 750;
 
   cursor: pointer;
 }
 
 .pm-forgot:hover {
-  color: #80b2ff;
+  color: var(--pm-primary-dark);
+  text-decoration: underline;
 }
 
-
 /* =========================================
-   18. ERROR MESSAGE
+   ERROR MESSAGE
 ========================================= */
 
 .pm-error-message {
+  margin: 0 0 17px;
   padding: 12px 14px;
-  margin-bottom: 17px;
 
-  border: 1px solid rgba(255, 60, 60, 0.3);
-  border-radius: 9px;
+  border: 1px solid #f0caca;
+  border-radius: 11px;
 
-  background: rgba(255, 60, 60, 0.1);
-
-  color: #ff8585;
+  background: #fff1ef;
+  color: #b93832;
 
   font-size: 12px;
-  line-height: 1.6;
+  line-height: 1.5;
 }
 
-
 /* =========================================
-   19. SIGN IN BUTTON
+   SIGN IN BUTTON
 ========================================= */
 
 .pm-signin-button {
   width: 100%;
-  min-height: 57px;
+  min-height: 55px;
 
   display: flex;
   align-items: center;
   justify-content: center;
-  gap: 10px;
+  gap: 13px;
 
   border: none;
-  border-radius: 12px;
+  border-radius: 30px;
 
   background: linear-gradient(
-    100deg,
-    #287aff,
-    #2155ed
+    110deg,
+    #159675,
+    #08785b 55%,
+    #075b48
   );
 
   color: #fff;
 
-  font-size: 15px;
-  font-weight: 750;
+  font-size: 14px;
+  font-weight: 800;
 
   cursor: pointer;
 
-  box-shadow: 0 10px 25px rgba(24, 93, 240, 0.25);
+  box-shadow:
+    0 10px 22px rgba(8, 120, 91, 0.17);
 
   transition:
     transform 0.25s ease,
@@ -812,9 +1165,11 @@ input:focus-visible {
 
 .pm-signin-button:hover:not(:disabled) {
   transform: translateY(-2px);
-  filter: brightness(1.08);
 
-  box-shadow: 0 14px 30px rgba(24, 93, 240, 0.4);
+  box-shadow:
+    0 14px 27px rgba(8, 120, 91, 0.24);
+
+  filter: brightness(1.04);
 }
 
 .pm-signin-button:active:not(:disabled) {
@@ -825,6 +1180,10 @@ input:focus-visible {
   opacity: 0.7;
   cursor: not-allowed;
 }
+
+/* =========================================
+   LOADING SPINNER
+========================================= */
 
 .pm-spinner {
   width: 17px;
@@ -844,9 +1203,8 @@ input:focus-visible {
   }
 }
 
-
 /* =========================================
-   20. DIVIDER
+   SECURE DIVIDER
 ========================================= */
 
 .pm-or {
@@ -854,338 +1212,297 @@ input:focus-visible {
   align-items: center;
   justify-content: center;
 
-  gap: 14px;
+  gap: 13px;
+  margin: 23px 0 17px;
 
-  margin: 23px 0 19px;
-
-  color: #9cb1d4;
-  font-size: 12px;
+  color: #8c978d;
+  font-size: 10px;
+  font-weight: 800;
+  letter-spacing: 1.2px;
 }
 
-.pm-or span {
+.pm-or > span:first-child,
+.pm-or > span:last-child {
   flex: 1;
   height: 1px;
-  background: #304566;
+  background: #e9e7dd;
 }
 
-
 /* =========================================
-   21. SECURE ACCESS
+   SECURE ACCESS
 ========================================= */
 
 .pm-secure {
+  width: fit-content;
   align-self: center;
 
-  padding: 11px 24px;
+  padding: 10px 20px;
 
-  border: 1px solid #354f78;
+  border: 1px solid #e2e8dc;
   border-radius: 30px;
 
-  color: #d9e7ff;
+  background: #f4f6ef;
+  color: #456b56;
 
-  font-size: 12px;
-  font-weight: 650;
+  font-size: 11px;
+  font-weight: 700;
 
-  transition: border-color 0.25s ease, background 0.25s ease;
+  transition: all 0.25s ease;
 }
 
 .pm-secure:hover {
-  border-color: #3984ff;
-  background: rgba(40, 100, 239, 0.08);
+  border-color: #b9d2bd;
+  background: #eaf1e7;
 }
 
 .pm-secure span {
   margin-right: 7px;
-  color: #3984ff;
+  color: var(--pm-primary);
 }
 
-
-/* =========================================
-   22. FOOTER
-========================================= */
-
 .pm-workspace-text {
-  margin: 16px 0;
+  margin: 13px 0;
 
-  color: #9bb1d4;
+  color: #89948b;
   text-align: center;
   font-size: 11px;
 }
 
+/* =========================================
+   FOOTER
+========================================= */
+
 .pm-footer {
   padding-top: 14px;
 
-  border-top: 1px solid #263c5d;
+  border-top: 1px solid #eeece3;
 
-  color: #8ea5ca;
+  color: #9aa298;
   text-align: center;
   font-size: 10px;
 }
 
-
 /* =========================================
-   23. LIGHT THEME
+   DARK THEME
 ========================================= */
 
-.pm-theme-light {
+.pm-theme-dark {
+  --pm-primary: #77b99b;
+  --pm-primary-dark: #a4d2b8;
+  --pm-accent: #8bc9a8;
+  --pm-sage: #263d32;
+  --pm-soft-sage: #1d3028;
+  --pm-cream: #101d17;
+  --pm-card: #17271f;
+  --pm-border: #2b4034;
+  --pm-text: #edf4ed;
+  --pm-muted: #a6b5a8;
+
   background:
     radial-gradient(
-      circle at 10% 10%,
-      rgba(90, 150, 255, 0.13),
-      transparent 35%
-    ),
-    radial-gradient(
-      circle at 90% 90%,
-      rgba(90, 150, 255, 0.12),
-      transparent 35%
+      circle at 8% 10%,
+      rgba(55, 125, 91, 0.22),
+      transparent 32%
     ),
     linear-gradient(
       135deg,
-      #edf3fc,
-      #f8faff,
-      #eaf1fc
+      #101d17,
+      #17271f,
+      #101d17
     );
 
-  color: #172b4d;
+  color: var(--pm-text);
 }
 
-.pm-theme-light .pm-login-container {
-  background: #fff;
-  border-color: #d7e3f5;
+.pm-theme-dark .pm-login-container {
+  border-color: #30483a;
+  background: var(--pm-card);
 
   box-shadow:
-    0 25px 70px rgba(35, 70, 120, 0.12),
-    0 0 25px rgba(40, 100, 239, 0.05);
+    0 28px 80px rgba(0, 0, 0, 0.28);
 }
 
-.pm-theme-light .pm-hero-section {
+.pm-theme-dark .pm-hero-section {
   background:
     radial-gradient(
-      circle at 85% 40%,
-      rgba(65, 130, 255, 0.13),
-      transparent 38%
-    ),
-    linear-gradient(
-      135deg,
-      #f0f5ff,
-      #e7efff 65%,
-      #dce9ff
-    );
-
-  border-right-color: #d5e2f5;
-}
-
-.pm-theme-light .pm-brand h2,
-.pm-theme-light .pm-form-brand h2 {
-  color: #172b4d;
-}
-
-.pm-theme-light .pm-hero-text h1 {
-  color: #172b4d;
-}
-
-.pm-theme-light .pm-hero-text h1 span {
-  color: #2869e8;
-}
-
-.pm-theme-light .pm-hero-text > p {
-  color: #536987;
-}
-
-.pm-theme-light .pm-portal-badge {
-  background: #e3edff;
-  border-color: #c4d8fb;
-  color: #2864c9;
-}
-
-.pm-theme-light .pm-feature {
-  color: #304765;
-}
-
-.pm-theme-light .pm-feature-icon {
-  background: linear-gradient(145deg, #397be8, #2055bd);
-  border-color: #83aef4;
-}
-
-.pm-theme-light .pm-tagline {
-  color: #536b91;
-}
-
-.pm-theme-light .pm-form-section {
-  background:
-    radial-gradient(
-      circle at 100% 0%,
-      rgba(75, 135, 235, 0.08),
+      circle at 78% 43%,
+      rgba(119, 185, 155, 0.12),
       transparent 35%
     ),
     linear-gradient(
-      145deg,
-      #fff,
-      #f6f9ff
+      140deg,
+      #1d3027,
+      #192b22,
+      #20392d
     );
+
+  border-right-color: #344b3c;
 }
 
-.pm-theme-light .pm-theme-toggle {
-  background: #eaf1ff;
-  border-color: #cbdaf1;
-  color: #2856a0;
+.pm-theme-dark .pm-hero-text h1,
+.pm-theme-dark .pm-brand h2,
+.pm-theme-dark .pm-form-brand h2,
+.pm-theme-dark .pm-welcome h1,
+.pm-theme-dark .pm-preview-card h3,
+.pm-theme-dark .pm-task-card h4,
+.pm-theme-dark .pm-deadline-card h4 {
+  color: #edf4ed;
 }
 
-.pm-theme-light .pm-theme-toggle:hover {
-  background: #dce9ff;
-  border-color: #3984ff;
+.pm-theme-dark .pm-hero-text > p,
+.pm-theme-dark .pm-feature,
+.pm-theme-dark .pm-tagline {
+  color: #b8c8bb;
 }
 
-.pm-theme-light .pm-welcome h1 {
-  color: #172b4d;
+.pm-theme-dark .pm-portal-badge,
+.pm-theme-dark .pm-feature-icon {
+  background: rgba(255, 255, 255, 0.07);
+  border-color: #3b5946;
+  color: #a7d5b8;
 }
 
-.pm-theme-light .pm-welcome p {
-  color: #647894;
+.pm-theme-dark .pm-preview-card {
+  background: rgba(34, 53, 42, 0.96);
+  border-color: #3b5946;
 }
 
-.pm-theme-light .pm-welcome > span {
-  color: #2869d9;
+.pm-theme-dark .pm-preview-label,
+.pm-theme-dark .pm-preview-date,
+.pm-theme-dark .pm-preview-team-text,
+.pm-theme-dark .pm-task-card p,
+.pm-theme-dark .pm-deadline-card p {
+  color: #a8b9aa;
 }
 
-.pm-theme-light .pm-input-group label {
-  color: #263d5d;
+.pm-theme-dark .pm-preview-progress {
+  background: #3b4d40;
 }
 
-.pm-theme-light .pm-input-box {
-  background: #f1f5fc;
-  border-color: #d5e0ef;
+.pm-theme-dark .pm-preview-card-footer {
+  border-top-color: #3b5042;
 }
 
-.pm-theme-light .pm-input-box:hover {
-  border-color: #9bb7e4;
+.pm-theme-dark .pm-form-section {
+  background: #17271f;
 }
 
-.pm-theme-light .pm-input-box:focus-within {
-  background: #fff;
-  border-color: #3984ff;
-
-  box-shadow: 0 0 0 3px rgba(40, 100, 239, 0.12);
+.pm-theme-dark .pm-theme-toggle {
+  background: #263b2e;
+  border-color: #405a48;
+  color: #d6eadb;
 }
 
-.pm-theme-light .pm-input-box > span {
-  background: #e7eef9;
-  color: #52739f;
+.pm-theme-dark .pm-welcome-icon {
+  background: #263d32;
+  color: #a7d5b8;
 }
 
-.pm-theme-light .pm-input-box input {
-  color: #172b4d;
+.pm-theme-dark .pm-input-group label {
+  color: #d9e7dc;
 }
 
-.pm-theme-light .pm-input-box input::placeholder {
-  color: #8496b0;
+.pm-theme-dark .pm-input-box {
+  background: #203329;
+  border-color: #405a48;
 }
 
-.pm-theme-light .pm-show-password {
-  background: #e4edfc;
-  color: #2869d9;
+.pm-theme-dark .pm-input-box:focus-within {
+  background: #263d30;
+  border-color: #77b99b;
+  box-shadow: 0 0 0 4px rgba(119, 185, 155, 0.10);
 }
 
-.pm-theme-light .pm-show-password:hover {
-  background: #d2e2fc;
-  color: #174da9;
+.pm-theme-dark .pm-input-box input {
+  color: #f1f6f0 !important;
 }
 
-.pm-theme-light .pm-remember-label {
-  color: #455b79;
+.pm-theme-dark .pm-input-box input::placeholder {
+  color: #9eafa1;
 }
 
-.pm-theme-light .pm-forgot {
-  color: #2869d9;
+.pm-theme-dark .pm-input-box input:-webkit-autofill,
+.pm-theme-dark .pm-input-box input:-webkit-autofill:hover,
+.pm-theme-dark .pm-input-box input:-webkit-autofill:focus {
+  -webkit-text-fill-color: #f1f6f0;
+  -webkit-box-shadow: 0 0 0 1000px #203329 inset;
 }
 
-.pm-theme-light .pm-forgot:hover {
-  color: #174da9;
+.pm-theme-dark .pm-remember-label,
+.pm-theme-dark .pm-workspace-text {
+  color: #aebcaf;
 }
 
-.pm-theme-light .pm-or {
-  color: #71839c;
+.pm-theme-dark .pm-remember-label input {
+  accent-color: #77b99b;
 }
 
-.pm-theme-light .pm-or span {
-  background: #d8e1ee;
+.pm-theme-dark .pm-or > span:first-child,
+.pm-theme-dark .pm-or > span:last-child {
+  background: #3b5042;
 }
 
-.pm-theme-light .pm-secure {
-  color: #345276;
-  border-color: #cbd9ed;
+.pm-theme-dark .pm-secure {
+  background: #203329;
+  border-color: #405a48;
+  color: #c4ddca;
 }
 
-.pm-theme-light .pm-secure:hover {
-  background: #eaf1ff;
-  border-color: #3984ff;
+.pm-theme-dark .pm-footer {
+  border-top-color: #354a3b;
+  color: #9eafa1;
 }
-
-.pm-theme-light .pm-workspace-text {
-  color: #71839c;
-}
-
-.pm-theme-light .pm-footer {
-  border-top-color: #dce5f0;
-  color: #8493a9;
-}
-
-.pm-theme-light .pm-error-message {
-  background: #fff0f0;
-  border-color: #f2caca;
-  color: #d43838;
-}
-
 
 /* =========================================
-   24. TABLET
+   TABLET
 ========================================= */
 
 @media (max-width: 1100px) and (min-width: 751px) {
   .pm-login-container {
-    grid-template-columns: minmax(0, 1.2fr) minmax(350px, 1fr);
+    grid-template-columns:
+      minmax(0, 1.1fr)
+      minmax(360px, 0.9fr);
   }
 
   .pm-hero-section {
-    padding: 30px 25px 65px;
-  }
-
-  .pm-form-section {
-    padding-left: 24px;
-    padding-right: 24px;
+    padding-left: 30px;
+    padding-right: 30px;
   }
 
   .pm-hero-content {
     grid-template-columns: 1fr;
-    gap: 10px;
+    gap: 0;
   }
 
   .pm-hero-text h1 {
-    font-size: 36px;
-  }
-
-  .pm-hero-text > p {
-    max-width: 400px;
+    font-size: clamp(38px, 4.5vw, 52px);
   }
 
   .pm-workspace {
-    height: 270px;
+    height: 360px;
+    margin-top: 5px;
   }
 
-  .pm-workspace-image {
-    width: 100%;
-    height: 110%;
-    max-width: 420px;
+  .pm-project-card {
+    width: min(80%, 340px);
   }
 
-  .pm-tagline {
-    left: 25px;
+  .pm-task-card {
+    right: 0;
+  }
+
+  .pm-deadline-card {
+    left: 0;
+  }
+
+  .pm-form-section {
+    padding-left: 25px;
+    padding-right: 25px;
   }
 }
 
-
 /* =========================================
-   25. MOBILE
+   MOBILE / SMALL TABLET
 ========================================= */
 
 @media (max-width: 750px) {
@@ -1195,61 +1512,86 @@ input:focus-visible {
   }
 
   .pm-login-container {
-    display: flex;
-    flex-direction: column;
-
+    max-width: 560px;
     min-height: auto;
-    border-radius: 20px;
+
+    grid-template-columns: 1fr;
+
+    border-radius: 22px;
   }
 
   .pm-hero-section {
     min-height: auto;
-    padding: 30px 25px 70px;
+
+    padding: 27px 25px 55px;
 
     border-right: none;
-    border-bottom: 1px solid rgba(86, 139, 255, 0.2);
+    border-bottom: 1px solid var(--pm-border);
+  }
+
+  .pm-portal-badge {
+    margin-top: 25px;
   }
 
   .pm-hero-content {
-    display: flex;
-    flex-direction: column;
-    align-items: stretch;
-
-    gap: 15px;
+    grid-template-columns: 1fr;
+    margin-top: 25px;
   }
 
   .pm-hero-text h1 {
-    font-size: 40px;
+    font-size: clamp(38px, 8vw, 49px);
   }
 
   .pm-hero-text > p {
-    max-width: 450px;
+    max-width: 480px;
+  }
+
+  .pm-features {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 8px;
+  }
+
+  .pm-feature {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 7px;
+
+    font-size: 10px;
   }
 
   .pm-workspace {
-    width: 100%;
-    height: 340px;
-    margin: 0;
+    height: 390px;
+    margin-top: 8px;
   }
 
-  .pm-workspace-image {
-    width: 108%;
-    height: 108%;
-    max-width: 500px;
-    transform: scale(1.02);
+  .pm-project-card {
+    width: min(85%, 350px);
   }
 
-  .pm-workspace-image:hover {
-    transform: scale(1.05);
+  .pm-task-card {
+    right: 2%;
   }
 
-  .pm-form-section {
-    padding: 90px 30px 35px;
+  .pm-deadline-card {
+    left: 1%;
   }
 
   .pm-tagline {
-    bottom: 23px;
+    bottom: 18px;
     left: 25px;
+  }
+
+  .pm-form-section {
+    padding: 88px 30px 30px;
+  }
+
+  .pm-form-content {
+    max-width: 480px;
+  }
+
+  .pm-form-brand {
+    margin-bottom: 20px;
   }
 
   .pm-welcome h1 {
@@ -1257,9 +1599,8 @@ input:focus-visible {
   }
 }
 
-
 /* =========================================
-   26. SMALL MOBILE
+   SMALL MOBILE
 ========================================= */
 
 @media (max-width: 420px) {
@@ -1268,25 +1609,30 @@ input:focus-visible {
   }
 
   .pm-login-container {
-    border-radius: 17px;
+    border-radius: 18px;
   }
 
   .pm-hero-section {
-    padding: 25px 18px 65px;
+    padding: 23px 18px 48px;
+  }
+
+  .pm-logo {
+    width: 43px;
+    height: 43px;
+    font-size: 25px;
   }
 
   .pm-brand h2 {
     font-size: 20px;
   }
 
-  .pm-logo {
-    width: 42px;
-    height: 44px;
-    font-size: 35px;
+  .pm-portal-badge {
+    padding: 9px 12px;
+    font-size: 9px;
   }
 
   .pm-hero-text h1 {
-    font-size: 34px;
+    font-size: 39px;
   }
 
   .pm-hero-text > p {
@@ -1294,16 +1640,30 @@ input:focus-visible {
   }
 
   .pm-workspace {
-    height: 270px;
+    height: 330px;
   }
 
-  .pm-workspace-image {
-    width: 110%;
-    height: 110%;
+  .pm-project-card {
+    width: 92%;
+    padding: 17px;
+  }
+
+  .pm-task-card {
+    top: 8px;
+    right: -2px;
+    width: 175px;
+    padding: 11px;
+  }
+
+  .pm-deadline-card {
+    bottom: 8px;
+    left: -2px;
+    width: 190px;
+    padding: 12px;
   }
 
   .pm-form-section {
-    padding: 85px 18px 30px;
+    padding: 82px 19px 25px;
   }
 
   .pm-form-brand h2 {
@@ -1311,76 +1671,73 @@ input:focus-visible {
   }
 
   .pm-welcome h1 {
-    font-size: 24px;
+    font-size: 25px;
   }
 
   .pm-welcome p {
     font-size: 12px;
   }
 
-  .pm-form-options {
-    gap: 14px;
-  }
-
-  .pm-tagline {
-    font-size: 8px;
-    gap: 7px;
-  }
-
   .pm-input-box {
-    height: 51px;
+    height: 52px;
   }
 
   .pm-show-password {
     padding: 0 12px;
   }
 
+  .pm-form-options {
+    gap: 12px;
+  }
+
   .pm-theme-toggle {
-    top: 12px;
-    right: 12px;
-    padding: 7px 10px;
+    top: 13px;
+    right: 13px;
+    width: 38px;
+    height: 38px;
+  }
+
+  .pm-tagline {
+    left: 18px;
+    font-size: 8px;
+    gap: 7px;
   }
 }
 
-
 /* =========================================
-   27. SHORT DESKTOP SCREEN
+   SHORT DESKTOP SCREENS
 ========================================= */
 
-@media (min-width: 751px) and (max-height: 820px) {
+@media (min-width: 751px) and (max-height: 850px) {
   .pm-login-container {
     min-height: 720px;
   }
 
   .pm-hero-section {
     min-height: 720px;
-    padding-top: 25px;
-    padding-bottom: 60px;
+    padding-top: 27px;
+    padding-bottom: 65px;
   }
 
   .pm-hero-content {
-    margin-top: 18px;
+    margin-top: 15px;
   }
 
   .pm-workspace {
-    height: clamp(300px, 35vh, 400px);
+    height: 390px;
   }
 
   .pm-form-section {
     padding-top: 75px;
-    padding-bottom: 20px;
+    padding-bottom: 22px;
   }
 
   .pm-form-brand {
-    margin-bottom: 17px;
+    margin-bottom: 18px;
   }
 
   .pm-welcome {
     margin-bottom: 21px;
-  }
-
-  .pm-welcome h1 {
-    margin-top: 12px;
   }
 
   .pm-input-group {
@@ -1388,12 +1745,12 @@ input:focus-visible {
   }
 
   .pm-form-options {
-    margin-bottom: 19px;
+    margin-bottom: 18px;
   }
 
   .pm-or {
     margin-top: 17px;
-    margin-bottom: 14px;
+    margin-bottom: 13px;
   }
 
   .pm-workspace-text {
@@ -1401,18 +1758,19 @@ input:focus-visible {
   }
 }
 
-
 /* =========================================
-   28. ACCESSIBILITY
+   ACCESSIBILITY
 ========================================= */
 
 @media (prefers-reduced-motion: reduce) {
-  *,
-  *::before,
-  *::after {
-    scroll-behavior: auto !important;
+  .pm-login-page *,
+  .pm-login-page *::before,
+  .pm-login-page *::after {
     animation-duration: 0.01ms !important;
     animation-iteration-count: 1 !important;
+    scroll-behavior: auto !important;
     transition-duration: 0.01ms !important;
   }
 }
+
+
