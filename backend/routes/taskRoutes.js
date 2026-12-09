@@ -16,10 +16,26 @@ router.get(
   authorize("admin", "project_manager"),
   async (req, res) => {
     try {
-      const tasks = await Task.find()
-        .populate("project", "projectName projectCode")
-.populate("assignedTo", "name email designation")
-        .sort({ createdAt: -1 });
+      
+
+      let filter = {};
+
+if (req.user.role === "project_manager") {
+  const projects = await Project.find({
+    projectManager: req.user.userId,
+  }).select("_id");
+
+  const projectIds = projects.map((project) => project._id);
+
+  filter = {
+    project: { $in: projectIds },
+  };
+}
+
+const tasks = await Task.find(filter)
+  .populate("project", "projectName projectCode")
+  .populate("assignedTo", "name email designation")
+  .sort({ createdAt: -1 });
 
       res.status(200).json({
         success: true,
@@ -79,9 +95,10 @@ router.get(
       // 5. Calculate individual employee performance
       const teamPerformance = employees.map((employee) => {
         const employeeTasks = tasks.filter(
-          (task) =>
-            task.assignedTo.toString() === employee._id.toString()
-        );
+  (task) =>
+    task.assignedTo &&
+    task.assignedTo.toString() === employee._id.toString()
+);
 
         const assigned = employeeTasks.length;
 

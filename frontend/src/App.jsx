@@ -36,6 +36,7 @@ import AdminAttendance from "./pages/AdminAttendance";
 import AdminMonthlyReport from "./pages/AdminMonthlyReport";
 import AdminProjects from "./pages/AdminProjects";
 import AdminProjectDetails from "./pages/AdminProjectDetails";
+import Projectmanagerreports from "./pages/Projectmanagerreports";
 
 function App() {
   return (
@@ -114,6 +115,8 @@ function App() {
 />
 
 
+ 
+
           <Route
             path="/projects/:id"
             element={<AdminProjectDetails />}
@@ -155,6 +158,13 @@ function App() {
             path="/project-manager/tasks/create"
             element={<CreateTask />}
           />
+
+          {/* Project Manager Reports */}
+  <Route
+    path="/project-manager/reports"
+    element={<Projectmanagerreports />}
+  />
+
 
         </Route>
 

@@ -1,9 +1,11 @@
+
 import React, { useEffect, useState } from "react";
 import { useNavigate, useParams } from "react-router-dom";
 import Swal from "sweetalert2";
 import "./AdminProjectDetails.css";
 
 const API_URL = "http://localhost:5000/api/projects";
+const ASSIGNMENT_URL = `${API_URL}/assignment-options`;
 
 function AdminProjectDetails() {
   const navigate = useNavigate();
@@ -12,6 +14,9 @@ function AdminProjectDetails() {
   const [project, setProject] = useState(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
+
+  const [employees, setEmployees] = useState([]);
+  const [employeesLoading, setEmployeesLoading] = useState(false);
 
   const [showEditModal, setShowEditModal] = useState(false);
   const [saving, setSaving] = useState(false);
@@ -25,6 +30,7 @@ function AdminProjectDetails() {
     priority: "Medium",
     status: "Planning",
     progress: 0,
+    teamMembers: [],
   });
 
   const getToken = () =>
@@ -66,8 +72,46 @@ function AdminProjectDetails() {
     }
   };
 
+  // FETCH ACTIVE EMPLOYEES
+  const fetchEmployees = async () => {
+    try {
+      setEmployeesLoading(true);
+
+      const token = getToken();
+
+      if (!token) return;
+
+      const response = await fetch(ASSIGNMENT_URL, {
+        method: "GET",
+        headers: {
+          Authorization: `Bearer ${token}`,
+        },
+      });
+
+      const data = await response.json();
+
+      if (!response.ok) {
+        throw new Error(data.message || "Failed to fetch employees");
+      }
+
+      setEmployees(Array.isArray(data.employees) ? data.employees : []);
+    } catch (err) {
+      console.error("Fetch Employees Error:", err);
+
+      Swal.fire({
+        icon: "error",
+        title: "Employees Could Not Load",
+        text: err.message || "Unable to load employee list.",
+        confirmButtonColor: "#237a57",
+      });
+    } finally {
+      setEmployeesLoading(false);
+    }
+  };
+
   useEffect(() => {
     fetchProjectDetails();
+    fetchEmployees();
   }, [id]);
 
   // FORMAT DATE FOR INPUT
@@ -85,6 +129,13 @@ function AdminProjectDetails() {
   const handleEdit = () => {
     if (!project) return;
 
+    const assignedMemberIds = (project.teamMembers || [])
+      .map((member) =>
+        typeof member === "object" ? member._id : member
+      )
+      .filter(Boolean)
+      .map(String);
+
     setFormData({
       projectName: project.projectName || "",
       projectCode: project.projectCode || "",
@@ -94,6 +145,7 @@ function AdminProjectDetails() {
       priority: project.priority || "Medium",
       status: project.status || "Planning",
       progress: project.progress ?? 0,
+      teamMembers: assignedMemberIds,
     });
 
     setShowEditModal(true);
@@ -107,6 +159,20 @@ function AdminProjectDetails() {
       ...previous,
       [name]: name === "progress" ? Number(value) : value,
     }));
+  };
+
+  // ADD OR REMOVE TEAM MEMBERS
+  const handleTeamMemberChange = (employeeId) => {
+    setFormData((previous) => {
+      const alreadySelected = previous.teamMembers.includes(employeeId);
+
+      return {
+        ...previous,
+        teamMembers: alreadySelected
+          ? previous.teamMembers.filter((memberId) => memberId !== employeeId)
+          : [...previous.teamMembers, employeeId],
+      };
+    });
   };
 
   // UPDATE PROJECT
@@ -142,6 +208,11 @@ function AdminProjectDetails() {
 
       const token = getToken();
 
+      if (!token) {
+        navigate("/");
+        return;
+      }
+
       const response = await fetch(`${API_URL}/${id}`, {
         method: "PUT",
         headers: {
@@ -164,7 +235,7 @@ function AdminProjectDetails() {
       Swal.fire({
         icon: "success",
         title: "Project Updated!",
-        text: "Project details have been updated successfully.",
+        text: "Project details and team members have been updated successfully.",
         confirmButtonColor: "#237a57",
       });
     } catch (err) {
@@ -303,10 +374,7 @@ function AdminProjectDetails() {
             Try Again
           </button>
 
-          <button
-            onClick={() => navigate("/projects")}
-            className="back-btn"
-          >
+          <button onClick={() => navigate("/projects")} className="back-btn">
             Back to Projects
           </button>
         </div>
@@ -322,12 +390,10 @@ function AdminProjectDetails() {
 
   return (
     <div className="admin-project-details">
-
       {/* SIDEBAR */}
       <aside className="project-details-sidebar">
         <div className="project-details-brand">
           <div className="project-brand-symbol">T</div>
-
           <div>
             <h2>TechFlow</h2>
             <span>ENTERPRISE</span>
@@ -357,10 +423,7 @@ function AdminProjectDetails() {
             Attendance
           </button>
 
-          <button
-            className="active"
-            onClick={() => navigate("/projects")}
-          >
+          <button className="active" onClick={() => navigate("/projects")}>
             <span>▤</span>
             Projects
             <i className="project-active-indicator"></i>
@@ -370,17 +433,13 @@ function AdminProjectDetails() {
         <div className="project-sidebar-bottom">
           <div className="project-sidebar-help">
             <div className="project-help-icon">✦</div>
-
             <div>
               <h4>Need assistance?</h4>
               <p>Manage your workspace efficiently.</p>
             </div>
           </div>
 
-          <button
-            className="project-sidebar-logout"
-            onClick={handleLogout}
-          >
+          <button className="project-sidebar-logout" onClick={handleLogout}>
             <span>↪</span>
             Sign out
           </button>
@@ -389,33 +448,24 @@ function AdminProjectDetails() {
 
       {/* MAIN CONTENT */}
       <main className="project-details-main">
-
         <header className="project-details-header">
           <div>
             <p className="project-breadcrumb">
               Workspace / Projects / Project Details
             </p>
-
             <h1>Project Details</h1>
-
             <p className="project-header-description">
               View and manage your project information.
             </p>
           </div>
 
           <div className="project-header-actions">
-            <button
-              className="project-edit-btn"
-              onClick={handleEdit}
-            >
+            <button className="project-edit-btn" onClick={handleEdit}>
               <span>✎</span>
               Edit Project
             </button>
 
-            <button
-              className="project-delete-btn"
-              onClick={handleDelete}
-            >
+            <button className="project-delete-btn" onClick={handleDelete}>
               <span>⌫</span>
               Delete
             </button>
@@ -426,22 +476,12 @@ function AdminProjectDetails() {
         <section className="project-overview-card">
           <div className="project-overview-top">
             <div>
-              <span className="project-code-label">
-                PROJECT CODE
-              </span>
-
+              <span className="project-code-label">PROJECT CODE</span>
               <h2>{project.projectName}</h2>
-
-              <p className="project-code">
-                {project.projectCode}
-              </p>
+              <p className="project-code">{project.projectCode}</p>
             </div>
 
-            <span
-              className={`project-status-badge ${getStatusClass(
-                project.status
-              )}`}
-            >
+            <span className={`project-status-badge ${getStatusClass(project.status)}`}>
               {project.status}
             </span>
           </div>
@@ -451,12 +491,7 @@ function AdminProjectDetails() {
           <div className="project-overview-stats">
             <div className="project-stat">
               <span>Priority</span>
-
-              <strong
-                className={`project-priority ${getPriorityClass(
-                  project.priority
-                )}`}
-              >
+              <strong className={`project-priority ${getPriorityClass(project.priority)}`}>
                 {project.priority}
               </strong>
             </div>
@@ -482,12 +517,9 @@ function AdminProjectDetails() {
         <section className="project-details-card">
           <div className="project-section-heading">
             <div>
-              <span className="project-section-eyebrow">
-                PERFORMANCE
-              </span>
+              <span className="project-section-eyebrow">PERFORMANCE</span>
               <h3>Project Progress</h3>
             </div>
-
             <strong className="project-progress-number">
               {project.progress || 0}%
             </strong>
@@ -497,10 +529,7 @@ function AdminProjectDetails() {
             <div
               className="project-progress-fill"
               style={{
-                width: `${Math.min(
-                  100,
-                  Math.max(0, Number(project.progress) || 0)
-                )}%`,
+                width: `${Math.min(100, Math.max(0, Number(project.progress) || 0))}%`,
               }}
             ></div>
           </div>
@@ -514,9 +543,7 @@ function AdminProjectDetails() {
         <section className="project-details-card">
           <div className="project-section-heading">
             <div>
-              <span className="project-section-eyebrow">
-                OVERVIEW
-              </span>
+              <span className="project-section-eyebrow">OVERVIEW</span>
               <h3>Project Description</h3>
             </div>
           </div>
@@ -530,9 +557,7 @@ function AdminProjectDetails() {
         <section className="project-details-card">
           <div className="project-section-heading">
             <div>
-              <span className="project-section-eyebrow">
-                LEADERSHIP
-              </span>
+              <span className="project-section-eyebrow">LEADERSHIP</span>
               <h3>Project Manager</h3>
             </div>
           </div>
@@ -542,7 +567,6 @@ function AdminProjectDetails() {
               <div className="project-person-avatar">
                 {manager.name?.charAt(0)?.toUpperCase() || "M"}
               </div>
-
               <div>
                 <h4>{manager.name || "Unknown Manager"}</h4>
                 <p>{manager.email || "No email available"}</p>
@@ -559,12 +583,9 @@ function AdminProjectDetails() {
         <section className="project-details-card">
           <div className="project-section-heading">
             <div>
-              <span className="project-section-eyebrow">
-                COLLABORATION
-              </span>
+              <span className="project-section-eyebrow">COLLABORATION</span>
               <h3>Team Members</h3>
             </div>
-
             <span className="team-count-badge">
               {teamMembers.length} Members
             </span>
@@ -574,19 +595,15 @@ function AdminProjectDetails() {
             <div className="project-team-list">
               {teamMembers.map((member, index) => {
                 const memberName =
-                  typeof member === "object"
-                    ? member.name
-                    : "Team Member";
+                  typeof member === "object" ? member.name : "Team Member";
 
                 const memberEmail =
-                  typeof member === "object"
-                    ? member.email
-                    : "";
+                  typeof member === "object" ? member.email : "";
 
                 return (
                   <div
                     className="project-team-member"
-                    key={member._id || member || index}
+                    key={member?._id || member || index}
                   >
                     <div className="project-person-avatar">
                       {memberName?.charAt(0)?.toUpperCase() || "T"}
@@ -623,7 +640,6 @@ function AdminProjectDetails() {
           }}
         >
           <div className="project-edit-modal">
-
             <div className="project-modal-header">
               <div>
                 <span>PROJECT SETTINGS</span>
@@ -643,10 +659,8 @@ function AdminProjectDetails() {
 
             <form onSubmit={handleUpdate}>
               <div className="project-form-grid">
-
                 <div className="project-form-group">
                   <label>Project Name *</label>
-
                   <input
                     type="text"
                     name="projectName"
@@ -659,7 +673,6 @@ function AdminProjectDetails() {
 
                 <div className="project-form-group">
                   <label>Project Code *</label>
-
                   <input
                     type="text"
                     name="projectCode"
@@ -672,7 +685,6 @@ function AdminProjectDetails() {
 
                 <div className="project-form-group project-form-full">
                   <label>Description</label>
-
                   <textarea
                     name="description"
                     value={formData.description}
@@ -684,7 +696,6 @@ function AdminProjectDetails() {
 
                 <div className="project-form-group">
                   <label>Start Date *</label>
-
                   <input
                     type="date"
                     name="startDate"
@@ -696,7 +707,6 @@ function AdminProjectDetails() {
 
                 <div className="project-form-group">
                   <label>Deadline *</label>
-
                   <input
                     type="date"
                     name="deadline"
@@ -709,7 +719,6 @@ function AdminProjectDetails() {
 
                 <div className="project-form-group">
                   <label>Priority</label>
-
                   <select
                     name="priority"
                     value={formData.priority}
@@ -723,7 +732,6 @@ function AdminProjectDetails() {
 
                 <div className="project-form-group">
                   <label>Status</label>
-
                   <select
                     name="status"
                     value={formData.status}
@@ -736,6 +744,67 @@ function AdminProjectDetails() {
                   </select>
                 </div>
 
+                {/* TEAM MEMBER SELECTION */}
+                <div className="project-form-group project-form-full">
+                  <div className="project-team-select-heading">
+                    <label>Team Members</label>
+                    <span>{formData.teamMembers.length} selected</span>
+                  </div>
+
+                  <p className="project-team-select-help">
+                    Select employees to assign to this project. Uncheck an
+                    employee to remove them.
+                  </p>
+
+                  <div className="project-team-select-list">
+                    {employeesLoading ? (
+                      <p className="project-empty-text">
+                        Loading employees...
+                      </p>
+                    ) : employees.length > 0 ? (
+                      employees.map((employee) => {
+                        const employeeId = String(employee._id);
+                        const checked =
+                          formData.teamMembers.includes(employeeId);
+
+                        return (
+                          <label
+                            className={`project-team-select-item ${
+                              checked ? "selected" : ""
+                            }`}
+                            key={employeeId}
+                          >
+                            <input
+                              type="checkbox"
+                              checked={checked}
+                              onChange={() =>
+                                handleTeamMemberChange(employeeId)
+                              }
+                              disabled={saving}
+                            />
+
+                            <span className="project-team-select-avatar">
+                              {employee.name?.charAt(0)?.toUpperCase() || "E"}
+                            </span>
+
+                            <span className="project-team-select-info">
+                              <strong>{employee.name || "Unnamed Employee"}</strong>
+                              <small>
+                                {employee.designation || employee.department || employee.email || "Employee"}
+                              </small>
+                            </span>
+                          </label>
+                        );
+                      })
+                    ) : (
+                      <p className="project-empty-text">
+                        No active employees available.
+                      </p>
+                    )}
+                  </div>
+                </div>
+
+                {/* PROGRESS */}
                 <div className="project-form-group project-form-full">
                   <div className="project-progress-label-row">
                     <label>Progress</label>
@@ -752,7 +821,6 @@ function AdminProjectDetails() {
                     onChange={handleChange}
                   />
                 </div>
-
               </div>
 
               <div className="project-modal-actions">
@@ -768,7 +836,7 @@ function AdminProjectDetails() {
                 <button
                   type="submit"
                   className="project-modal-save"
-                  disabled={saving}
+                  disabled={saving || employeesLoading}
                 >
                   {saving ? "Saving..." : "Save Changes"}
                 </button>
@@ -777,7 +845,6 @@ function AdminProjectDetails() {
           </div>
         </div>
       )}
-
     </div>
   );
 }

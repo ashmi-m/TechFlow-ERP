@@ -1,12 +1,12 @@
 
+/* =====================================================
+   TECHFLOW ERP — PROJECT MANAGER LOGIN
+   Premium Apple-Inspired Enterprise Design
+===================================================== */
 
-/* =========================================
-   TECHFLOW ERP
-   PROJECT MANAGER LOGIN
-   Premium Sage + Cream Design
-========================================= */
-
-* {
+*,
+*::before,
+*::after {
   box-sizing: border-box;
 }
 
@@ -17,24 +17,26 @@
   --pm-sage: #e6ebdd;
   --pm-soft-sage: #f0f2e9;
   --pm-cream: #f6f4ed;
-  --pm-card: #fffcf6;
-  --pm-border: #e9e5d9;
+  --pm-card: #fffdf8;
+  --pm-border: #e8e7dc;
   --pm-text: #192923;
   --pm-muted: #78867d;
 
   min-height: 100vh;
   min-height: 100svh;
   width: 100%;
-  padding: 24px;
+  padding: 20px;
 
   display: flex;
   align-items: center;
   justify-content: center;
 
+  overflow-x: hidden;
+
   background:
     radial-gradient(
       circle at 8% 8%,
-      rgba(8, 120, 91, 0.10),
+      rgba(8, 120, 91, 0.11),
       transparent 30%
     ),
     radial-gradient(
@@ -46,9 +48,12 @@
 
   color: var(--pm-text);
   font-family: "Inter", "Segoe UI", Arial, sans-serif;
+
   -webkit-font-smoothing: antialiased;
 
-  transition: background 0.3s ease, color 0.3s ease;
+  transition:
+    background 0.3s ease,
+    color 0.3s ease;
 }
 
 .pm-login-page button,
@@ -60,21 +65,21 @@
   -webkit-tap-highlight-color: transparent;
 }
 
-/* =========================================
+/* =====================================================
    MAIN CONTAINER
-========================================= */
+===================================================== */
 
 .pm-login-container {
   position: relative;
 
   width: 100%;
-  max-width: 1500px;
-  min-height: 790px;
+  max-width: 1540px;
+  min-height: min(850px, calc(100svh - 40px));
 
   display: grid;
   grid-template-columns:
-    minmax(0, 1.35fr)
-    minmax(420px, 0.85fr);
+    minmax(0, 1.32fr)
+    minmax(420px, 0.88fr);
 
   overflow: hidden;
 
@@ -84,22 +89,36 @@
   background: var(--pm-card);
 
   box-shadow:
-    0 28px 80px rgba(34, 57, 43, 0.10),
-    0 4px 16px rgba(34, 57, 43, 0.04);
+    0 35px 90px rgba(34, 57, 43, 0.10),
+    0 8px 25px rgba(34, 57, 43, 0.04);
+
+  animation: pm-container-enter 0.7s ease both;
 }
 
-/* =========================================
+@keyframes pm-container-enter {
+  from {
+    opacity: 0;
+    transform: translateY(14px);
+  }
+
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+/* =====================================================
    LEFT HERO SECTION
-========================================= */
+===================================================== */
 
 .pm-hero-section {
   position: relative;
   isolation: isolate;
 
   min-width: 0;
-  min-height: 790px;
+  min-height: 0;
 
-  padding: 38px 42px 80px;
+  padding: 34px 42px 70px;
 
   display: flex;
   flex-direction: column;
@@ -108,20 +127,20 @@
 
   background:
     radial-gradient(
-      ellipse at 80% 0%,
-      rgba(124, 164, 132, 0.26),
-      transparent 38%
+      ellipse at 78% 5%,
+      rgba(124, 164, 132, 0.27),
+      transparent 39%
     ),
     radial-gradient(
-      circle at 5% 95%,
-      rgba(8, 120, 91, 0.12),
-      transparent 35%
+      circle at 0% 100%,
+      rgba(8, 120, 91, 0.13),
+      transparent 37%
     ),
     linear-gradient(
       140deg,
-      #f5f4eb 0%,
-      #e9eee2 53%,
-      #dce8d9 100%
+      #f7f6ef 0%,
+      #edf0e5 49%,
+      #dce9dc 100%
     );
 
   border-right: 1px solid var(--pm-border);
@@ -129,51 +148,56 @@
 
 .pm-hero-section::before {
   content: "";
+
   position: absolute;
   z-index: -1;
 
-  width: 570px;
-  height: 300px;
+  width: 620px;
+  height: 320px;
 
-  top: -190px;
-  right: -80px;
+  top: -205px;
+  right: -90px;
 
   border-radius: 0 0 50% 50%;
 
-  background: rgba(8, 120, 91, 0.10);
+  background: rgba(8, 120, 91, 0.09);
+
   transform: rotate(-10deg);
 }
 
 .pm-hero-section::after {
   content: "";
+
   position: absolute;
   z-index: -1;
 
-  width: 280px;
-  height: 280px;
+  width: 350px;
+  height: 350px;
 
-  bottom: -190px;
-  left: -100px;
+  bottom: -245px;
+  left: -130px;
 
   border-radius: 50%;
+
   background: rgba(8, 120, 91, 0.08);
 }
 
-/* =========================================
+/* =====================================================
    BRAND
-========================================= */
+===================================================== */
 
 .pm-brand,
 .pm-form-brand {
   display: flex;
   align-items: center;
   gap: 13px;
+
   flex-shrink: 0;
 }
 
 .pm-logo {
-  width: 49px;
-  height: 49px;
+  width: 51px;
+  height: 51px;
 
   flex-shrink: 0;
 
@@ -181,22 +205,24 @@
   align-items: center;
   justify-content: center;
 
-  border-radius: 15px;
+  border-radius: 16px;
 
   background: linear-gradient(
     145deg,
     #159675,
+    #08785b 55%,
     #075b48
   );
 
-  color: #fff;
+  color: #ffffff;
 
   font-size: 29px;
   font-weight: 850;
   letter-spacing: -2px;
 
   box-shadow:
-    0 8px 18px rgba(8, 120, 91, 0.18);
+    0 9px 22px rgba(8, 120, 91, 0.19),
+    inset 0 1px 0 rgba(255, 255, 255, 0.24);
 }
 
 .pm-brand h2,
@@ -206,51 +232,55 @@
   color: var(--pm-text);
 
   font-size: 23px;
-  font-weight: 800;
-  letter-spacing: -0.8px;
+  font-weight: 850;
+  letter-spacing: -0.9px;
 }
 
 .pm-brand h2 span,
 .pm-form-brand h2 span {
   color: var(--pm-primary);
+
   font-size: 12px;
   font-weight: 850;
+  letter-spacing: 0;
 }
 
-/* =========================================
+/* =====================================================
    PORTAL BADGE
-========================================= */
+===================================================== */
 
 .pm-portal-badge {
   width: fit-content;
 
   display: inline-flex;
   align-items: center;
-  gap: 9px;
+  gap: 10px;
 
-  margin-top: 38px;
-  padding: 11px 17px;
+  margin-top: 32px;
+  padding: 12px 18px;
 
   border: 1px solid rgba(8, 120, 91, 0.15);
-  border-radius: 30px;
+  border-radius: 40px;
 
-  background: rgba(255, 252, 246, 0.76);
-  backdrop-filter: blur(12px);
+  background: rgba(255, 253, 248, 0.78);
+
+  backdrop-filter: blur(14px);
+  -webkit-backdrop-filter: blur(14px);
 
   color: var(--pm-primary);
 
   font-size: 10px;
-  font-weight: 800;
-  letter-spacing: 1.5px;
+  font-weight: 850;
+  letter-spacing: 1.6px;
 }
 
 .pm-portal-badge span {
   font-size: 15px;
 }
 
-/* =========================================
+/* =====================================================
    HERO CONTENT
-========================================= */
+===================================================== */
 
 .pm-hero-content {
   flex: 1;
@@ -260,24 +290,26 @@
 
   display: grid;
   grid-template-columns:
-    minmax(0, 0.82fr)
-    minmax(0, 1.18fr);
+    minmax(0, 0.84fr)
+    minmax(0, 1.16fr);
 
   align-items: center;
-  gap: 12px;
+  gap: 8px;
 
-  margin-top: 25px;
+  margin-top: 18px;
 }
 
 .pm-hero-text {
   position: relative;
   z-index: 2;
+
   min-width: 0;
 }
 
 .pm-hero-eyebrow {
   display: inline-block;
-  margin-bottom: 18px;
+
+  margin-bottom: 17px;
 
   color: var(--pm-primary);
 
@@ -291,10 +323,10 @@
 
   color: #192923;
 
-  font-size: clamp(43px, 4.5vw, 65px);
-  font-weight: 850;
-  line-height: 1.04;
-  letter-spacing: -3px;
+  font-size: clamp(44px, 4.5vw, 68px);
+  font-weight: 900;
+  line-height: 1.03;
+  letter-spacing: -3.5px;
 }
 
 .pm-hero-text h1 span {
@@ -303,7 +335,8 @@
 
 .pm-hero-text > p {
   max-width: 390px;
-  margin: 0 0 29px;
+
+  margin: 0 0 27px;
 
   color: #68776c;
 
@@ -311,14 +344,14 @@
   line-height: 1.85;
 }
 
-/* =========================================
+/* =====================================================
    FEATURES
-========================================= */
+===================================================== */
 
 .pm-features {
   display: flex;
   flex-direction: column;
-  gap: 13px;
+  gap: 12px;
 }
 
 .pm-feature {
@@ -329,12 +362,18 @@
   color: #34483b;
 
   font-size: 13px;
-  font-weight: 700;
+  font-weight: 750;
+
+  transition: transform 0.25s ease;
+}
+
+.pm-feature:hover {
+  transform: translateX(4px);
 }
 
 .pm-feature-icon {
-  width: 39px;
-  height: 39px;
+  width: 40px;
+  height: 40px;
 
   flex-shrink: 0;
 
@@ -342,27 +381,31 @@
   align-items: center;
   justify-content: center;
 
-  border: 1px solid rgba(8, 120, 91, 0.10);
+  border: 1px solid rgba(8, 120, 91, 0.11);
   border-radius: 13px;
 
-  background: rgba(255, 252, 246, 0.90);
+  background: rgba(255, 253, 248, 0.93);
+
   color: var(--pm-primary);
 
   font-size: 17px;
 
-  box-shadow: 0 5px 14px rgba(43, 74, 49, 0.06);
+  box-shadow:
+    0 5px 15px rgba(43, 74, 49, 0.06);
 
-  transition: transform 0.25s ease, background 0.25s ease;
+  transition:
+    transform 0.25s ease,
+    background 0.25s ease;
 }
 
 .pm-feature:hover .pm-feature-icon {
   transform: translateY(-3px);
-  background: #fff;
+  background: #ffffff;
 }
 
-/* =========================================
-   PROJECT PREVIEW
-========================================= */
+/* =====================================================
+   PROJECT WORKSPACE
+===================================================== */
 
 .pm-workspace {
   position: relative;
@@ -370,7 +413,7 @@
 
   width: 100%;
   min-width: 0;
-  height: 480px;
+  height: 450px;
 
   display: flex;
   align-items: center;
@@ -381,71 +424,90 @@
   position: absolute;
   z-index: -1;
 
-  border: 1px solid rgba(8, 120, 91, 0.13);
+  border: 1px solid rgba(8, 120, 91, 0.15);
   border-radius: 50%;
 
   pointer-events: none;
 }
 
 .pm-orbit-one {
-  width: 390px;
-  height: 390px;
+  width: min(390px, 95%);
+  aspect-ratio: 1;
 }
 
 .pm-orbit-two {
-  width: 300px;
-  height: 300px;
+  width: min(295px, 75%);
+  aspect-ratio: 1;
+
   border-style: dashed;
   opacity: 0.65;
+
+  animation: pm-orbit-rotate 35s linear infinite;
+}
+
+@keyframes pm-orbit-rotate {
+  to {
+    transform: rotate(360deg);
+  }
 }
 
 .pm-decoration-dot {
   position: absolute;
 
-  top: 50px;
-  right: 42px;
+  top: 42px;
+  right: 40px;
 
   width: 11px;
   height: 11px;
 
   border-radius: 50%;
+
   background: var(--pm-accent);
 
-  box-shadow: 0 0 0 8px rgba(21, 150, 117, 0.10);
+  box-shadow:
+    0 0 0 8px rgba(21, 150, 117, 0.10),
+    0 0 24px rgba(21, 150, 117, 0.20);
 }
+
+/* =====================================================
+   PREVIEW CARDS
+===================================================== */
 
 .pm-preview-card {
   position: absolute;
 
-  border: 1px solid rgba(8, 120, 91, 0.11);
-  border-radius: 19px;
+  border: 1px solid rgba(8, 120, 91, 0.12);
+  border-radius: 20px;
 
-  background: rgba(255, 252, 246, 0.94);
+  background: rgba(255, 253, 248, 0.96);
 
   box-shadow:
-    0 20px 50px rgba(43, 74, 49, 0.12),
-    0 4px 12px rgba(43, 74, 49, 0.04);
+    0 22px 55px rgba(43, 74, 49, 0.12),
+    0 4px 14px rgba(43, 74, 49, 0.04);
 
-  backdrop-filter: blur(14px);
-  -webkit-backdrop-filter: blur(14px);
+  backdrop-filter: blur(16px);
+  -webkit-backdrop-filter: blur(16px);
 }
 
 .pm-project-card {
   z-index: 2;
 
   width: min(100%, 350px);
+
   padding: 23px;
 
   transform: translate(0, 5px) rotate(-2deg);
 
-  transition: transform 0.35s ease, box-shadow 0.35s ease;
+  transition:
+    transform 0.35s ease,
+    box-shadow 0.35s ease;
 }
 
 .pm-project-card:hover {
-  transform: translateY(-5px) rotate(0deg);
+  transform: translateY(-7px) rotate(0deg);
 
   box-shadow:
-    0 27px 60px rgba(43, 74, 49, 0.17);
+    0 30px 65px rgba(43, 74, 49, 0.17);
 }
 
 .pm-preview-card-top {
@@ -461,7 +523,7 @@
   color: #879287;
 
   font-size: 9px;
-  font-weight: 800;
+  font-weight: 850;
   letter-spacing: 1.2px;
 }
 
@@ -471,13 +533,14 @@
   color: var(--pm-text);
 
   font-size: 17px;
-  font-weight: 800;
+  font-weight: 850;
   letter-spacing: -0.5px;
 }
 
 .pm-preview-menu {
   color: #879287;
-  font-weight: 800;
+
+  font-weight: 850;
   letter-spacing: 2px;
 }
 
@@ -495,15 +558,15 @@
   align-items: center;
   gap: 7px;
 
-  padding: 7px 10px;
+  padding: 7px 11px;
 
-  border-radius: 20px;
+  border-radius: 30px;
 
   background: #e7f1e6;
   color: #08785b;
 
   font-size: 10px;
-  font-weight: 750;
+  font-weight: 800;
 }
 
 .pm-preview-status i {
@@ -511,13 +574,15 @@
   height: 7px;
 
   border-radius: 50%;
+
   background: #159675;
 }
 
 .pm-preview-date {
   color: var(--pm-muted);
+
   font-size: 10px;
-  font-weight: 600;
+  font-weight: 650;
 }
 
 .pm-preview-progress-heading {
@@ -528,21 +593,25 @@
   margin-top: 23px;
 
   color: #738075;
+
   font-size: 11px;
 }
 
 .pm-preview-progress-heading strong {
   color: var(--pm-primary);
+
   font-size: 13px;
 }
 
 .pm-preview-progress {
   height: 8px;
+
   margin-top: 10px;
 
   overflow: hidden;
 
   border-radius: 20px;
+
   background: #e9ede5;
 }
 
@@ -593,7 +662,7 @@
   color: #075b48;
 
   font-size: 9px;
-  font-weight: 800;
+  font-weight: 850;
 }
 
 .pm-avatar-stack span:first-child {
@@ -619,18 +688,19 @@
   margin-left: 10px;
 
   color: #78867d;
+
   font-size: 10px;
-  font-weight: 650;
+  font-weight: 700;
 }
 
-/* =========================================
+/* =====================================================
    FLOATING TASK CARD
-========================================= */
+===================================================== */
 
 .pm-task-card {
   z-index: 3;
 
-  top: 34px;
+  top: 30px;
   right: -2px;
 
   width: 205px;
@@ -642,12 +712,13 @@
   padding: 15px;
 
   transform: rotate(4deg);
+
   animation: pm-float 5s ease-in-out infinite;
 }
 
 .pm-floating-icon {
-  width: 36px;
-  height: 36px;
+  width: 37px;
+  height: 37px;
 
   flex-shrink: 0;
 
@@ -661,7 +732,7 @@
   color: var(--pm-primary);
 
   font-size: 17px;
-  font-weight: 800;
+  font-weight: 850;
 }
 
 .pm-task-card h4,
@@ -671,7 +742,7 @@
   color: var(--pm-text);
 
   font-size: 11px;
-  font-weight: 800;
+  font-weight: 850;
 }
 
 .pm-task-card p,
@@ -679,17 +750,18 @@
   margin: 4px 0 0;
 
   color: #879287;
+
   font-size: 9px;
 }
 
-/* =========================================
+/* =====================================================
    FLOATING DEADLINE CARD
-========================================= */
+===================================================== */
 
 .pm-deadline-card {
   z-index: 3;
 
-  bottom: 35px;
+  bottom: 30px;
   left: -5px;
 
   width: 220px;
@@ -701,6 +773,7 @@
   padding: 16px;
 
   transform: rotate(-4deg);
+
   animation: pm-float 6s ease-in-out infinite reverse;
 }
 
@@ -733,14 +806,14 @@
   }
 }
 
-/* =========================================
+/* =====================================================
    BOTTOM TAGLINE
-========================================= */
+===================================================== */
 
 .pm-tagline {
   position: absolute;
 
-  bottom: 29px;
+  bottom: 25px;
   left: 42px;
 
   display: flex;
@@ -750,7 +823,7 @@
   color: #718174;
 
   font-size: 9px;
-  font-weight: 800;
+  font-weight: 850;
   letter-spacing: 1.8px;
 }
 
@@ -771,23 +844,24 @@
   );
 }
 
-/* =========================================
+/* =====================================================
    RIGHT LOGIN SECTION
-========================================= */
+===================================================== */
 
 .pm-form-section {
   position: relative;
 
   min-width: 0;
+  min-height: 0;
 
-  padding: 75px clamp(30px, 4vw, 58px) 30px;
+  padding: 65px clamp(30px, 4vw, 58px) 26px;
 
   display: flex;
   flex-direction: column;
   justify-content: center;
   align-items: center;
 
-  background: #fffcf6;
+  background: #fffdf8;
 }
 
 .pm-form-content {
@@ -795,9 +869,9 @@
   max-width: 470px;
 }
 
-/* =========================================
+/* =====================================================
    THEME TOGGLE
-========================================= */
+===================================================== */
 
 .pm-theme-toggle {
   position: absolute;
@@ -829,24 +903,28 @@
 
 .pm-theme-toggle:hover {
   border-color: rgba(8, 120, 91, 0.35);
+
   background: var(--pm-sage);
+
   transform: rotate(12deg);
 }
 
-/* =========================================
-   LOGIN BRAND
-========================================= */
+/* =====================================================
+   FORM BRAND
+===================================================== */
 
 .pm-form-brand {
   justify-content: center;
-  margin-bottom: 24px;
+
+  margin-bottom: 20px;
 }
 
 .pm-form-brand .pm-logo {
-  width: 43px;
-  height: 43px;
+  width: 44px;
+  height: 44px;
 
   border-radius: 13px;
+
   font-size: 25px;
 }
 
@@ -854,12 +932,13 @@
   font-size: 21px;
 }
 
-/* =========================================
+/* =====================================================
    WELCOME SECTION
-========================================= */
+===================================================== */
 
 .pm-welcome {
-  margin-bottom: 30px;
+  margin-bottom: 27px;
+
   text-align: center;
 }
 
@@ -871,16 +950,18 @@
   align-items: center;
   justify-content: center;
 
-  margin: 0 auto 17px;
+  margin: 0 auto 16px;
 
+  border: 1px solid rgba(8, 120, 91, 0.07);
   border-radius: 50%;
 
-  background: #e6ebdd;
+  background: #e9eee2;
   color: #08785b;
 
   font-size: 27px;
 
-  box-shadow: 0 7px 20px rgba(8, 120, 91, 0.08);
+  box-shadow:
+    0 8px 22px rgba(8, 120, 91, 0.09);
 }
 
 .pm-welcome > span {
@@ -897,13 +978,14 @@
   color: var(--pm-text);
 
   font-size: clamp(25px, 2.3vw, 33px);
-  font-weight: 850;
+  font-weight: 900;
   line-height: 1.2;
-  letter-spacing: -1.2px;
+  letter-spacing: -1.3px;
 }
 
 .pm-welcome p {
   max-width: 360px;
+
   margin: 0 auto;
 
   color: var(--pm-muted);
@@ -912,30 +994,31 @@
   line-height: 1.7;
 }
 
-/* =========================================
+/* =====================================================
    LOGIN FORM
-========================================= */
+===================================================== */
 
 .pm-login-form {
   width: 100%;
 }
 
 .pm-input-group {
-  margin-bottom: 20px;
+  margin-bottom: 19px;
 }
 
 .pm-input-group label {
   display: block;
+
   margin-bottom: 9px;
 
   color: #35483c;
 
   font-size: 12px;
-  font-weight: 750;
+  font-weight: 800;
 }
 
 .pm-input-box {
-  height: 55px;
+  height: 56px;
 
   display: flex;
   align-items: center;
@@ -943,14 +1026,15 @@
   overflow: hidden;
 
   border: 1px solid #e5e4d9;
-  border-radius: 14px;
+  border-radius: 15px;
 
-  background: #f9f8f1;
+  background: #f9f8f2;
 
   transition:
     border-color 0.25s ease,
     box-shadow 0.25s ease,
-    background 0.25s ease;
+    background 0.25s ease,
+    transform 0.25s ease;
 }
 
 .pm-input-box:hover {
@@ -960,10 +1044,12 @@
 .pm-input-box:focus-within {
   border-color: var(--pm-primary);
 
-  background: #fff;
+  background: #ffffff;
 
   box-shadow:
     0 0 0 4px rgba(8, 120, 91, 0.09);
+
+  transform: translateY(-1px);
 }
 
 .pm-input-box > span {
@@ -977,6 +1063,7 @@
   justify-content: center;
 
   color: #718477;
+
   font-size: 17px;
 }
 
@@ -988,8 +1075,8 @@
 
   padding: 0 10px;
 
-  border: none;
-  outline: none;
+  border: none !important;
+  outline: none !important;
 
   background: transparent !important;
 
@@ -1010,19 +1097,22 @@
   cursor: not-allowed;
 }
 
-/* Chrome autofill override */
+/* Chrome autofill */
 
 .pm-input-box input:-webkit-autofill,
 .pm-input-box input:-webkit-autofill:hover,
 .pm-input-box input:-webkit-autofill:focus {
   -webkit-text-fill-color: var(--pm-text);
-  -webkit-box-shadow: 0 0 0 1000px #f9f8f1 inset;
+
+  -webkit-box-shadow:
+    0 0 0 1000px #f9f8f2 inset;
+
   transition: background-color 9999s ease-in-out 0s;
 }
 
-/* =========================================
+/* =====================================================
    SHOW PASSWORD
-========================================= */
+===================================================== */
 
 .pm-show-password {
   height: 100%;
@@ -1031,14 +1121,14 @@
 
   padding: 0 16px;
 
-  border: none;
+  border: none !important;
 
-  background: transparent;
+  background: transparent !important;
 
   color: var(--pm-primary);
 
   font-size: 11px;
-  font-weight: 800;
+  font-weight: 850;
 
   cursor: pointer;
 
@@ -1054,9 +1144,9 @@
   cursor: not-allowed;
 }
 
-/* =========================================
+/* =====================================================
    REMEMBER ME / FORGOT PASSWORD
-========================================= */
+===================================================== */
 
 .pm-form-options {
   display: flex;
@@ -1065,7 +1155,8 @@
   flex-wrap: wrap;
 
   gap: 12px;
-  margin: 4px 0 22px;
+
+  margin: 4px 0 21px;
 }
 
 .pm-remember-label {
@@ -1076,6 +1167,7 @@
   color: #657368;
 
   font-size: 12px;
+
   cursor: pointer;
 }
 
@@ -1084,19 +1176,21 @@
   height: 16px;
 
   accent-color: var(--pm-primary);
+
   cursor: pointer;
 }
 
 .pm-forgot {
   padding: 0;
 
-  border: none;
-  background: transparent;
+  border: none !important;
+
+  background: transparent !important;
 
   color: var(--pm-primary);
 
   font-size: 12px;
-  font-weight: 750;
+  font-weight: 800;
 
   cursor: pointer;
 }
@@ -1106,39 +1200,53 @@
   text-decoration: underline;
 }
 
-/* =========================================
+/* =====================================================
    ERROR MESSAGE
-========================================= */
+===================================================== */
 
 .pm-error-message {
   margin: 0 0 17px;
   padding: 12px 14px;
 
   border: 1px solid #f0caca;
-  border-radius: 11px;
+  border-radius: 12px;
 
   background: #fff1ef;
   color: #b93832;
 
   font-size: 12px;
   line-height: 1.5;
+
+  animation: pm-error-enter 0.25s ease both;
 }
 
-/* =========================================
+@keyframes pm-error-enter {
+  from {
+    opacity: 0;
+    transform: translateY(-5px);
+  }
+
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+/* =====================================================
    SIGN IN BUTTON
-========================================= */
+===================================================== */
 
 .pm-signin-button {
   width: 100%;
-  min-height: 55px;
+  min-height: 56px;
 
   display: flex;
   align-items: center;
   justify-content: center;
   gap: 13px;
 
-  border: none;
-  border-radius: 30px;
+  border: none !important;
+  border-radius: 35px;
 
   background: linear-gradient(
     110deg,
@@ -1147,15 +1255,16 @@
     #075b48
   );
 
-  color: #fff;
+  color: #ffffff;
 
   font-size: 14px;
-  font-weight: 800;
+  font-weight: 850;
 
   cursor: pointer;
 
   box-shadow:
-    0 10px 22px rgba(8, 120, 91, 0.17);
+    0 11px 25px rgba(8, 120, 91, 0.19),
+    inset 0 1px 0 rgba(255, 255, 255, 0.18);
 
   transition:
     transform 0.25s ease,
@@ -1164,16 +1273,17 @@
 }
 
 .pm-signin-button:hover:not(:disabled) {
-  transform: translateY(-2px);
+  transform: translateY(-3px);
 
   box-shadow:
-    0 14px 27px rgba(8, 120, 91, 0.24);
+    0 16px 32px rgba(8, 120, 91, 0.25),
+    inset 0 1px 0 rgba(255, 255, 255, 0.18);
 
-  filter: brightness(1.04);
+  filter: brightness(1.05);
 }
 
 .pm-signin-button:active:not(:disabled) {
-  transform: translateY(0);
+  transform: translateY(-1px);
 }
 
 .pm-signin-button:disabled {
@@ -1181,16 +1291,24 @@
   cursor: not-allowed;
 }
 
-/* =========================================
+.pm-signin-button > span:last-child {
+  transition: transform 0.25s ease;
+}
+
+.pm-signin-button:hover:not(:disabled) > span:last-child {
+  transform: translateX(4px);
+}
+
+/* =====================================================
    LOADING SPINNER
-========================================= */
+===================================================== */
 
 .pm-spinner {
   width: 17px;
   height: 17px;
 
   border: 2px solid rgba(255, 255, 255, 0.35);
-  border-top-color: #fff;
+  border-top-color: #ffffff;
 
   border-radius: 50%;
 
@@ -1203,9 +1321,9 @@
   }
 }
 
-/* =========================================
+/* =====================================================
    SECURE DIVIDER
-========================================= */
+===================================================== */
 
 .pm-or {
   display: flex;
@@ -1213,27 +1331,32 @@
   justify-content: center;
 
   gap: 13px;
-  margin: 23px 0 17px;
+
+  margin: 21px 0 16px;
 
   color: #8c978d;
+
   font-size: 10px;
-  font-weight: 800;
+  font-weight: 850;
   letter-spacing: 1.2px;
 }
 
 .pm-or > span:first-child,
 .pm-or > span:last-child {
   flex: 1;
+
   height: 1px;
+
   background: #e9e7dd;
 }
 
-/* =========================================
+/* =====================================================
    SECURE ACCESS
-========================================= */
+===================================================== */
 
 .pm-secure {
   width: fit-content;
+
   align-self: center;
 
   padding: 10px 20px;
@@ -1245,7 +1368,7 @@
   color: #456b56;
 
   font-size: 11px;
-  font-weight: 700;
+  font-weight: 750;
 
   transition: all 0.25s ease;
 }
@@ -1257,6 +1380,7 @@
 
 .pm-secure span {
   margin-right: 7px;
+
   color: var(--pm-primary);
 }
 
@@ -1264,13 +1388,15 @@
   margin: 13px 0;
 
   color: #89948b;
+
   text-align: center;
+
   font-size: 11px;
 }
 
-/* =========================================
+/* =====================================================
    FOOTER
-========================================= */
+===================================================== */
 
 .pm-footer {
   padding-top: 14px;
@@ -1278,13 +1404,15 @@
   border-top: 1px solid #eeece3;
 
   color: #9aa298;
+
   text-align: center;
+
   font-size: 10px;
 }
 
-/* =========================================
+/* =====================================================
    DARK THEME
-========================================= */
+===================================================== */
 
 .pm-theme-dark {
   --pm-primary: #77b99b;
@@ -1339,6 +1467,11 @@
   border-right-color: #344b3c;
 }
 
+.pm-theme-dark .pm-hero-section::before,
+.pm-theme-dark .pm-hero-section::after {
+  background: rgba(119, 185, 155, 0.07);
+}
+
 .pm-theme-dark .pm-hero-text h1,
 .pm-theme-dark .pm-brand h2,
 .pm-theme-dark .pm-form-brand h2,
@@ -1347,6 +1480,10 @@
 .pm-theme-dark .pm-task-card h4,
 .pm-theme-dark .pm-deadline-card h4 {
   color: #edf4ed;
+}
+
+.pm-theme-dark .pm-hero-text h1 span {
+  color: #77b99b;
 }
 
 .pm-theme-dark .pm-hero-text > p,
@@ -1363,7 +1500,7 @@
 }
 
 .pm-theme-dark .pm-preview-card {
-  background: rgba(34, 53, 42, 0.96);
+  background: rgba(34, 53, 42, 0.97);
   border-color: #3b5946;
 }
 
@@ -1375,12 +1512,21 @@
   color: #a8b9aa;
 }
 
+.pm-theme-dark .pm-preview-status {
+  background: #2b4938;
+  color: #a7d5b8;
+}
+
 .pm-theme-dark .pm-preview-progress {
   background: #3b4d40;
 }
 
 .pm-theme-dark .pm-preview-card-footer {
   border-top-color: #3b5042;
+}
+
+.pm-theme-dark .pm-avatar-stack span {
+  border-color: #22352a;
 }
 
 .pm-theme-dark .pm-form-section {
@@ -1410,7 +1556,9 @@
 .pm-theme-dark .pm-input-box:focus-within {
   background: #263d30;
   border-color: #77b99b;
-  box-shadow: 0 0 0 4px rgba(119, 185, 155, 0.10);
+
+  box-shadow:
+    0 0 0 4px rgba(119, 185, 155, 0.10);
 }
 
 .pm-theme-dark .pm-input-box input {
@@ -1425,7 +1573,9 @@
 .pm-theme-dark .pm-input-box input:-webkit-autofill:hover,
 .pm-theme-dark .pm-input-box input:-webkit-autofill:focus {
   -webkit-text-fill-color: #f1f6f0;
-  -webkit-box-shadow: 0 0 0 1000px #203329 inset;
+
+  -webkit-box-shadow:
+    0 0 0 1000px #203329 inset;
 }
 
 .pm-theme-dark .pm-remember-label,
@@ -1453,9 +1603,15 @@
   color: #9eafa1;
 }
 
-/* =========================================
+.pm-theme-dark .pm-error-message {
+  background: #3b2422;
+  border-color: #71413d;
+  color: #ffaaa2;
+}
+
+/* =====================================================
    TABLET
-========================================= */
+===================================================== */
 
 @media (max-width: 1100px) and (min-width: 751px) {
   .pm-login-container {
@@ -1479,7 +1635,7 @@
   }
 
   .pm-workspace {
-    height: 360px;
+    height: 340px;
     margin-top: 5px;
   }
 
@@ -1501,13 +1657,14 @@
   }
 }
 
-/* =========================================
+/* =====================================================
    MOBILE / SMALL TABLET
-========================================= */
+===================================================== */
 
 @media (max-width: 750px) {
   .pm-login-page {
     padding: 12px;
+
     align-items: flex-start;
   }
 
@@ -1517,7 +1674,7 @@
 
     grid-template-columns: 1fr;
 
-    border-radius: 22px;
+    border-radius: 23px;
   }
 
   .pm-hero-section {
@@ -1535,6 +1692,7 @@
 
   .pm-hero-content {
     grid-template-columns: 1fr;
+
     margin-top: 25px;
   }
 
@@ -1561,7 +1719,7 @@
   }
 
   .pm-workspace {
-    height: 390px;
+    height: 380px;
     margin-top: 8px;
   }
 
@@ -1578,12 +1736,12 @@
   }
 
   .pm-tagline {
-    bottom: 18px;
+    bottom: 17px;
     left: 25px;
   }
 
   .pm-form-section {
-    padding: 88px 30px 30px;
+    padding: 85px 30px 30px;
   }
 
   .pm-form-content {
@@ -1599,9 +1757,9 @@
   }
 }
 
-/* =========================================
+/* =====================================================
    SMALL MOBILE
-========================================= */
+===================================================== */
 
 @media (max-width: 420px) {
   .pm-login-page {
@@ -1609,7 +1767,7 @@
   }
 
   .pm-login-container {
-    border-radius: 18px;
+    border-radius: 19px;
   }
 
   .pm-hero-section {
@@ -1619,6 +1777,7 @@
   .pm-logo {
     width: 43px;
     height: 43px;
+
     font-size: 25px;
   }
 
@@ -1628,6 +1787,7 @@
 
   .pm-portal-badge {
     padding: 9px 12px;
+
     font-size: 9px;
   }
 
@@ -1651,6 +1811,7 @@
   .pm-task-card {
     top: 8px;
     right: -2px;
+
     width: 175px;
     padding: 11px;
   }
@@ -1658,6 +1819,7 @@
   .pm-deadline-card {
     bottom: 8px;
     left: -2px;
+
     width: 190px;
     padding: 12px;
   }
@@ -1693,20 +1855,22 @@
   .pm-theme-toggle {
     top: 13px;
     right: 13px;
+
     width: 38px;
     height: 38px;
   }
 
   .pm-tagline {
     left: 18px;
+
     font-size: 8px;
     gap: 7px;
   }
 }
 
-/* =========================================
+/* =====================================================
    SHORT DESKTOP SCREENS
-========================================= */
+===================================================== */
 
 @media (min-width: 751px) and (max-height: 850px) {
   .pm-login-container {
@@ -1715,6 +1879,7 @@
 
   .pm-hero-section {
     min-height: 720px;
+
     padding-top: 27px;
     padding-bottom: 65px;
   }
@@ -1728,39 +1893,115 @@
   }
 
   .pm-form-section {
-    padding-top: 75px;
+    padding-top: 65px;
     padding-bottom: 22px;
   }
 
   .pm-form-brand {
-    margin-bottom: 18px;
+    margin-bottom: 17px;
   }
 
   .pm-welcome {
-    margin-bottom: 21px;
+    margin-bottom: 20px;
   }
 
   .pm-input-group {
-    margin-bottom: 16px;
+    margin-bottom: 15px;
   }
 
   .pm-form-options {
-    margin-bottom: 18px;
+    margin-bottom: 17px;
   }
 
   .pm-or {
-    margin-top: 17px;
-    margin-bottom: 13px;
+    margin-top: 16px;
+    margin-bottom: 12px;
   }
 
   .pm-workspace-text {
-    margin: 12px 0;
+    margin: 10px 0;
   }
 }
 
-/* =========================================
+/* =====================================================
+   VERY SHORT DESKTOP
+===================================================== */
+
+@media (min-width: 751px) and (max-height: 700px) {
+  .pm-login-page {
+    padding: 10px;
+  }
+
+  .pm-login-container {
+    min-height: 680px;
+  }
+
+  .pm-hero-section {
+    min-height: 680px;
+    padding-top: 20px;
+    padding-bottom: 55px;
+  }
+
+  .pm-workspace {
+    height: 330px;
+  }
+
+  .pm-hero-text h1 {
+    font-size: clamp(38px, 4vw, 53px);
+  }
+
+  .pm-form-section {
+    padding-top: 60px;
+    padding-bottom: 15px;
+  }
+
+  .pm-welcome-icon {
+    width: 53px;
+    height: 53px;
+    margin-bottom: 11px;
+  }
+
+  .pm-welcome {
+    margin-bottom: 16px;
+  }
+
+  .pm-input-box {
+    height: 49px;
+  }
+
+  .pm-input-group {
+    margin-bottom: 12px;
+  }
+
+  .pm-signin-button {
+    min-height: 49px;
+  }
+
+  .pm-or {
+    margin: 13px 0 10px;
+  }
+
+  .pm-secure {
+    padding: 8px 16px;
+  }
+
+  .pm-workspace-text {
+    margin: 8px 0;
+  }
+
+  .pm-footer {
+    padding-top: 9px;
+  }
+}
+
+/* =====================================================
    ACCESSIBILITY
-========================================= */
+===================================================== */
+
+.pm-login-page button:focus-visible {
+  outline: 3px solid rgba(21, 150, 117, 0.35);
+  outline-offset: 3px;
+}
 
 @media (prefers-reduced-motion: reduce) {
   .pm-login-page *,
@@ -1772,5 +2013,3 @@
     transition-duration: 0.01ms !important;
   }
 }
-
-

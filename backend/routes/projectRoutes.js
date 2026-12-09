@@ -312,20 +312,141 @@ router.put('/:id', authorize('admin', 'project_manager'), async (req, res) => {
 
     const filter = { _id: req.params.id };
 
-    if (req.user.role !== 'admin') {
+    // Project Managers can update only their own projects.
+    if (req.user.role === 'project_manager') {
       filter.projectManager = req.user.userId;
     }
 
-    const updateData = { ...req.body };
+    const {
+      projectName,
+      projectCode,
+      description,
+      teamMembers,
+      startDate,
+      deadline,
+      priority,
+      status,
+      progress,
+    } = req.body;
 
-    if (req.user.role === 'project_manager') {
-      delete updateData.projectManager;
+    // Validate required project details.
+    if (
+      projectName !== undefined &&
+      !projectName.trim()
+    ) {
+      return res.status(400).json({
+        success: false,
+        message: 'Project name is required',
+      });
     }
 
-    const project = await Project.findOneAndUpdate(filter, updateData, {
-      new: true,
-      runValidators: true,
-    });
+    if (
+      projectCode !== undefined &&
+      !projectCode.trim()
+    ) {
+      return res.status(400).json({
+        success: false,
+        message: 'Project code is required',
+      });
+    }
+
+    // Validate dates when both are supplied.
+    if (
+      startDate &&
+      deadline &&
+      new Date(deadline) < new Date(startDate)
+    ) {
+      return res.status(400).json({
+        success: false,
+        message: 'Deadline cannot be earlier than start date',
+      });
+    }
+
+    const updateData = {};
+
+    if (projectName !== undefined) {
+      updateData.projectName = projectName.trim();
+    }
+
+    if (projectCode !== undefined) {
+      updateData.projectCode = projectCode.trim().toUpperCase();
+    }
+
+    if (description !== undefined) {
+      updateData.description = description;
+    }
+
+    if (startDate !== undefined) {
+      updateData.startDate = startDate;
+    }
+
+    if (deadline !== undefined) {
+      updateData.deadline = deadline;
+    }
+
+    if (priority !== undefined) {
+      updateData.priority = priority;
+    }
+
+    if (status !== undefined) {
+      updateData.status = status;
+    }
+
+    if (progress !== undefined) {
+      updateData.progress = progress;
+    }
+
+    // Validate and update team members.
+    if (teamMembers !== undefined) {
+      if (!Array.isArray(teamMembers)) {
+        return res.status(400).json({
+          success: false,
+          message: 'Team members must be an array',
+        });
+      }
+
+      const uniqueTeamMembers = [...new Set(teamMembers)];
+
+      const invalidIds = uniqueTeamMembers.some(
+        (id) =>
+          typeof id !== 'string' ||
+          !/^[0-9a-fA-F]{24}$/.test(id)
+      );
+
+      if (invalidIds) {
+        return res.status(400).json({
+          success: false,
+          message: 'One or more team member IDs are invalid',
+        });
+      }
+
+      if (uniqueTeamMembers.length > 0) {
+        const validEmployees = await Employee.find({
+          _id: { $in: uniqueTeamMembers },
+          status: 'Active',
+        }).select('_id');
+
+        if (validEmployees.length !== uniqueTeamMembers.length) {
+          return res.status(400).json({
+            success: false,
+            message: 'One or more selected employees are unavailable',
+          });
+        }
+      }
+
+      updateData.teamMembers = uniqueTeamMembers;
+    }
+
+    const project = await Project.findOneAndUpdate(
+      filter,
+      { $set: updateData },
+      {
+        new: true,
+        runValidators: true,
+      }
+    )
+      .populate('projectManager', 'name email')
+      .populate('teamMembers', 'name email employeeId designation status');
 
     if (!project) {
       return res.status(404).json({
@@ -340,12 +461,18 @@ router.put('/:id', authorize('admin', 'project_manager'), async (req, res) => {
       project,
     });
   } catch (error) {
-    res.status(400).json({
+    console.error('Update Project Error:', error);
+
+    res.status(error.code === 11000 ? 409 : 400).json({
       success: false,
-      message: error.message,
+      message:
+        error.code === 11000
+          ? 'Project code already exists'
+          : error.message,
     });
   }
 });
+
 
 // DELETE: Delete a project (Admin / PM)
 router.delete('/:id', authorize('admin', 'project_manager'), async (req, res) => {
