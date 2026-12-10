@@ -20,6 +20,7 @@ const AdminMonthlyReport = () => {
   const today = new Date();
 
   const [month, setMonth] = useState(today.getMonth() + 1);
+
   const [year, setYear] = useState(today.getFullYear());
 
   const [report, setReport] = useState([]);
@@ -86,7 +87,8 @@ const AdminMonthlyReport = () => {
         }
       );
 
-      const data = await response.json();
+     const data = await response.json();
+
 
       if (!response.ok) {
         throw new Error(
@@ -109,7 +111,7 @@ const AdminMonthlyReport = () => {
 
       setEmployeeCount(Number(data.employeeCount || 0));
     } catch (error) {
-      console.error("Monthly report error:", error);
+
 
       Swal.fire({
         icon: "error",

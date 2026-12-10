@@ -563,6 +563,8 @@ router.delete("/admin/delete/:id", async (req, res) => {
 // ADMIN: MONTHLY ATTENDANCE REPORT
 // =====================================
 router.get("/admin/monthly-report", async (req, res) => {
+  console.log("MONTHLY REPORT ROUTE CALLED");
+  
   try {
     // Verify admin account
     const user = await User.findById(req.user.userId);
@@ -573,7 +575,13 @@ router.get("/admin/monthly-report", async (req, res) => {
         message: "Access denied. Admin only.",
       });
     }
+const adidev = await Employee.findOne({ name: "Adidev" });
 
+const adidevRecords = await Attendance.find({
+  employee: adidev?._id,
+});
+
+console.log("ADIDEV DATABASE RECORDS:", adidevRecords);
     // Get month and year from query parameters
     const { month, year } = req.query;
 
