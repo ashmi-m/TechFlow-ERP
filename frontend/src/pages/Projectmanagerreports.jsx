@@ -49,14 +49,48 @@ function ProjectManagerReports() {
         throw new Error("Unable to load report data. Please login again.");
       }
 
-      const projectData = await projectResponse.json();
-      const taskData = await taskResponse.json();
+    
+const projectData = await projectResponse.json();
+const taskData = await taskResponse.json();
 
-      console.log("PROJECT DATA:", projectData.projects);
-console.log("TASK DATA:", taskData.tasks);
+const projectList = projectData.projects || [];
+const taskList = taskData.tasks || [];
 
-      const projectList = projectData.projects || [];
-      const taskList = taskData.tasks || [];
+console.log("PROJECT DATA:", projectList);
+console.log("TASK DATA:", taskList);
+
+console.log(
+  "PROJECT DETAILS:",
+  JSON.stringify(
+    projectList.map((project) => ({
+      id: project._id,
+      projectName: project.projectName,
+      teamMembers: project.teamMembers?.map((employee) => ({
+        id: employee._id,
+        name: employee.name,
+      })),
+    })),
+    null,
+    2
+  )
+);
+
+console.log(
+  "TASK ASSIGNMENTS:",
+  JSON.stringify(
+    taskList.map((task) => ({
+      taskName: task.taskName,
+      assignedToId: task.assignedTo?._id,
+      assignedToName: task.assignedTo?.name,
+      projectId: task.project?._id,
+    })),
+    null,
+    2
+  )
+);
+
+
+
 
       // Only tasks belonging to this Project Manager's projects
       const projectIds = new Set(
