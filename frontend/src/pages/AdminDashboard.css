@@ -1429,3 +1429,384 @@
     gap: 5px;
   }
 }
+.admin-layout .status-pill.on-hold {
+  background: #F7F0DF;
+  color: #A47B38;
+}
+
+
+
+/* =========================================
+   TECHFLOW ERP - PREMIUM UI ENHANCEMENTS
+   Append this section at the bottom
+========================================= */
+
+/* Consistent box sizing */
+.admin-layout,
+.admin-layout * {
+  box-sizing: border-box;
+}
+
+/* Smooth dashboard experience */
+.admin-layout {
+  -webkit-font-smoothing: antialiased;
+  text-rendering: optimizeLegibility;
+}
+
+.admin-layout button,
+.admin-layout input,
+.admin-layout select {
+  font-family: inherit;
+}
+
+/* Sidebar refinement */
+.admin-layout .admin-sidebar {
+  position: sticky;
+  top: 0;
+  height: 100vh;
+  overflow-y: auto;
+  scrollbar-width: thin;
+  scrollbar-color: rgba(255,255,255,.25) transparent;
+}
+
+.admin-layout .brand-mark {
+  box-shadow: 0 4px 12px rgba(0,0,0,.08);
+}
+
+.admin-layout .nav-item {
+  min-height: 44px;
+  letter-spacing: .1px;
+}
+
+.admin-layout .nav-item:focus-visible,
+.admin-layout .logout-button:focus-visible {
+  outline: 2px solid #D5EBDD;
+  outline-offset: 3px;
+}
+
+/* Topbar refinement */
+.admin-layout .topbar {
+  box-shadow: 0 5px 20px rgba(30, 55, 43, .035);
+}
+
+.admin-layout .search-box {
+  transition: border-color .2s ease, box-shadow .2s ease;
+}
+
+.admin-layout .search-box:focus-within {
+  border-color: var(--tf-accent);
+  box-shadow: 0 0 0 3px rgba(21, 150, 117, .10);
+}
+
+.admin-layout .search-box input:focus {
+  outline: none;
+}
+
+.admin-layout .notification-button,
+.admin-layout .profile-button {
+  transition: background .2s ease, transform .2s ease;
+}
+
+.admin-layout .notification-button:hover {
+  transform: translateY(-1px);
+}
+
+.admin-layout .profile-button:hover .avatar {
+  background: #D5E8D9;
+}
+
+/* Dropdown refinement */
+.admin-layout .profile-menu {
+  animation: tfDropdown .18s ease-out;
+  transform-origin: top right;
+}
+
+.admin-layout .profile-menu button {
+  transition: background .2s ease, color .2s ease;
+}
+
+.admin-layout .profile-menu button:hover {
+  background: #DCEBDD;
+  color: #075B48;
+}
+
+@keyframes tfDropdown {
+  from {
+    opacity: 0;
+    transform: translateY(-5px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+/* Welcome section */
+.admin-layout .welcome-row h1 {
+  line-height: 1.3;
+}
+
+.admin-layout .date-chip {
+  box-shadow: 0 3px 10px rgba(30, 55, 43, .025);
+}
+
+/* Premium stat cards */
+.admin-layout .stat-card {
+  overflow: hidden;
+  transition:
+    transform .22s ease,
+    box-shadow .22s ease,
+    border-color .22s ease;
+}
+
+.admin-layout .stat-card:hover {
+  transform: translateY(-4px);
+  border-color: #D5E4D8;
+  box-shadow: 0 12px 28px rgba(20, 75, 53, .075);
+}
+
+.admin-layout .stat-icon {
+  transition: transform .22s ease;
+}
+
+.admin-layout .stat-card:hover .stat-icon {
+  transform: scale(1.06);
+}
+
+/* Panel refinement */
+.admin-layout .panel {
+  box-shadow: 0 5px 18px rgba(30, 55, 43, .035);
+  transition: box-shadow .2s ease, border-color .2s ease;
+}
+
+.admin-layout .panel:hover {
+  border-color: #DFE6D9;
+  box-shadow: 0 9px 24px rgba(30, 55, 43, .055);
+}
+
+.admin-layout .section-title h2 {
+  letter-spacing: -.15px;
+}
+
+.admin-layout .text-action {
+  transition: color .2s ease;
+}
+
+/* Chart refinement */
+.admin-layout .progress-donut,
+.admin-layout .employee-donut {
+  box-shadow: inset 0 0 0 1px rgba(255,255,255,.25);
+}
+
+.admin-layout .progress-legend > div,
+.admin-layout .department-legend > div {
+  min-height: 20px;
+}
+
+/* Activity list */
+.admin-layout .activity-item {
+  padding: 3px 0;
+}
+
+.admin-layout .activity-icon {
+  transition: transform .2s ease;
+}
+
+.admin-layout .activity-item:hover .activity-icon {
+  transform: scale(1.08);
+}
+
+/* Deadline badges */
+.admin-layout .priority,
+.admin-layout .status-pill {
+  white-space: nowrap;
+  letter-spacing: .1px;
+}
+
+/* Add missing On Hold status */
+.admin-layout .status-pill.on-hold {
+  background: #F7F0DF;
+  color: #98702F;
+}
+
+/* Support inactive status if used in project tables */
+.admin-layout .status-pill.inactive {
+  background: #F3E9E6;
+  color: #A76559;
+}
+
+/* Table refinement */
+.admin-layout .projects-table {
+  min-width: 650px;
+}
+
+.admin-layout .projects-table th {
+  background: #F8F8F1;
+  letter-spacing: .35px;
+  text-transform: uppercase;
+  font-size: 9px;
+}
+
+.admin-layout .projects-table th:first-child {
+  border-radius: 7px 0 0 7px;
+}
+
+.admin-layout .projects-table th:last-child {
+  border-radius: 0 7px 7px 0;
+}
+
+.admin-layout .projects-table tbody tr {
+  transition: background .18s ease;
+}
+
+.admin-layout .projects-table td {
+  vertical-align: middle;
+}
+
+.admin-layout .projects-table tbody tr:last-child td {
+  border-bottom: 0;
+}
+
+/* Progress bars */
+.admin-layout .table-progress-track {
+  background: #E9EDE5;
+}
+
+.admin-layout .table-progress-track span {
+  transition: width .35s ease;
+}
+
+/* Pagination */
+.admin-layout .page-button,
+.admin-layout .page-size-label select {
+  transition: all .18s ease;
+}
+
+.admin-layout .page-button:focus-visible,
+.admin-layout .page-size-label select:focus-visible {
+  outline: 2px solid var(--tf-accent);
+  outline-offset: 2px;
+}
+
+/* Employee status cards */
+.admin-layout .employee-status {
+  transition: transform .2s ease, background .2s ease;
+}
+
+.admin-layout .employee-status:hover {
+  transform: translateY(-2px);
+  background: #E8EFE4;
+}
+
+/* Empty and error states */
+.admin-layout .empty-state {
+  line-height: 1.7;
+  font-size: 12px;
+}
+
+/* Accessible keyboard focus */
+.admin-layout button:focus-visible {
+  outline: 2px solid var(--tf-accent);
+  outline-offset: 3px;
+}
+
+.admin-layout button:focus:not(:focus-visible) {
+  outline: none;
+}
+
+/* Scrollbars */
+.admin-layout .table-scroll {
+  scrollbar-width: thin;
+  scrollbar-color: #C7D5C7 transparent;
+}
+
+.admin-layout .table-scroll::-webkit-scrollbar {
+  height: 6px;
+}
+
+.admin-layout .table-scroll::-webkit-scrollbar-thumb {
+  background: #C7D5C7;
+  border-radius: 10px;
+}
+
+/* Tablet and smaller laptop refinement */
+@media (max-width: 1150px) {
+  .admin-layout .admin-sidebar {
+    position: relative;
+    top: auto;
+    height: auto;
+  }
+
+  .admin-layout .progress-content,
+  .admin-layout .employee-chart-row {
+    justify-content: center;
+  }
+}
+
+/* Mobile refinement */
+@media (max-width: 600px) {
+  .admin-layout .admin-sidebar {
+    position: relative;
+    height: auto;
+    overflow: visible;
+  }
+
+  .admin-layout .topbar {
+    flex-wrap: wrap;
+    gap: 10px;
+  }
+
+  .admin-layout .search-box {
+    flex: 1;
+    min-width: 0;
+  }
+
+  .admin-layout .topbar-actions {
+    flex-shrink: 0;
+  }
+
+  .admin-layout .date-chip {
+    padding: 10px 12px;
+  }
+
+  .admin-layout .progress-content {
+    gap: 20px;
+  }
+
+  .admin-layout .progress-donut {
+    width: 140px;
+    height: 140px;
+  }
+
+  .admin-layout .progress-donut::before {
+    width: 102px;
+    height: 102px;
+  }
+
+  .admin-layout .employee-donut {
+    width: 135px;
+    height: 135px;
+    min-width: 135px;
+  }
+
+  .admin-layout .employee-donut::before {
+    width: 98px;
+    height: 98px;
+  }
+
+  .admin-layout .section-title {
+    flex-wrap: wrap;
+  }
+}
+
+/* Respect reduced motion preferences */
+@media (prefers-reduced-motion: reduce) {
+  .admin-layout *,
+  .admin-layout *::before,
+  .admin-layout *::after {
+    scroll-behavior: auto !important;
+    animation-duration: .01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: .01ms !important;
+  }
+}

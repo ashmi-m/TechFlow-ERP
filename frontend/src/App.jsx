@@ -37,6 +37,8 @@ import AdminMonthlyReport from "./pages/AdminMonthlyReport";
 import AdminProjects from "./pages/AdminProjects";
 import AdminProjectDetails from "./pages/AdminProjectDetails";
 import Projectmanagerreports from "./pages/Projectmanagerreports";
+import ProjectManagerManagement from "./pages/ProjectManagerManagement";
+import AdminReports from "./pages/AdminReports";
 
 function App() {
   return (
@@ -65,6 +67,11 @@ function App() {
             path="/dashboard"
             element={<AdminDashboard />}
           />
+          <Route
+  path="/reports"
+  element={<AdminReports />}
+/>
+
 
           {/* Employee Management */}
           <Route
@@ -92,6 +99,13 @@ function App() {
             path="/departments"
             element={<DepartmentManagement />}
           />
+
+          {/* Project Manager Management */}
+<Route
+  path="/project-managers"
+  element={<ProjectManagerManagement />}
+/>
+
 
           {/* Attendance */}
           <Route

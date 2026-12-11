@@ -1,92 +1,14 @@
-import React, { useEffect, useMemo, useState } from "react";
-import { useNavigate } from "react-router-dom"
 
+import React, { useEffect, useMemo, useState } from "react";
+import { useNavigate } from "react-router-dom";
 import "./AdminDashboard.css";
 
-const initialProjects = [
-  { id: 1, name: "E-commerce Website", manager: "Rahul S.", deadline: "30 Oct 2026", status: "In Progress", progress: 60, color: "blue" },
-  { id: 2, name: "CRM Application", manager: "Anjali P.", deadline: "05 Nov 2026", status: "Planning", progress: 20, color: "teal" },
-  { id: 3, name: "ERP Dashboard", manager: "Arjun M.", deadline: "20 Nov 2026", status: "Completed", progress: 100, color: "green" },
-  { id: 4, name: "Mobile App", manager: "Sneha K.", deadline: "10 Dec 2026", status: "In Progress", progress: 45, color: "blue" },
-  { id: 5, name: "Website Redesign", manager: "Vishnu R.", deadline: "25 Dec 2026", status: "Not Started", progress: 0, color: "purple" },
-  { id: 6, name: "Analytics Portal", manager: "Meera T.", deadline: "04 Jan 2027", status: "Planning", progress: 15, color: "teal" },
-  { id: 7, name: "HR Management", manager: "Nikhil D.", deadline: "12 Jan 2027", status: "In Progress", progress: 72, color: "blue" },
-  { id: 8, name: "Inventory System", manager: "Asha V.", deadline: "22 Jan 2027", status: "Completed", progress: 100, color: "green" },
-];
-
-const activities = [
-  {
-    icon: "+",
-    tone: "mint",
-    title: "New employee added",
-    detail: "Rahul S. joined as Frontend Developer",
-    time: "2h ago",
-  },
-  {
-    icon: "▣",
-    tone: "lavender",
-    title: "Project updated",
-    detail: "E-commerce Website moved to In Progress",
-    time: "4h ago",
-  },
-  {
-    icon: "▤",
-    tone: "sky",
-    title: "Department created",
-    detail: "Design department was added",
-    time: "6h ago",
-  },
-  {
-    icon: "↗",
-    tone: "pink",
-    title: "New project assigned",
-    detail: "CRM Application assigned to Anjali P.",
-    time: "8h ago",
-  },
-  {
-    icon: "✓",
-    tone: "mint",
-    title: "Task completed",
-    detail: "Login page completed by John D.",
-    time: "Yesterday",
-  },
-];
-
-const deadlines = [
-  {
-    title: "API Integration",
-    detail: "E-Commerce Website",
-    date: "28 Oct 2026",
-    priority: "High",
-    tone: "purple",
-  },
-  {
-    title: "UI Design",
-    detail: "CRM Application",
-    date: "30 Oct 2026",
-    priority: "Medium",
-    tone: "orange",
-  },
-  {
-    title: "Testing",
-    detail: "Mobile App",
-    date: "02 Nov 2026",
-    priority: "Medium",
-    tone: "orange",
-  },
-  {
-    title: "Deployment",
-    detail: "ERP Dashboard",
-    date: "05 Nov 2026",
-    priority: "Low",
-    tone: "green",
-  },
-];
+const API_BASE = "http://localhost:5000/api";
 
 const menuItems = [
   ["⌂", "Dashboard"],
   ["♙", "Employees"],
-   ["◷", "Attendance"],
+  ["◷", "Attendance"],
   ["▦", "Departments"],
   ["▱", "Projects"],
   ["♧", "Project Managers"],
@@ -124,17 +46,61 @@ function SectionTitle({ icon, children, action }) {
 }
 
 function StatusPill({ status }) {
-  const className = status.toLowerCase().replaceAll(" ", "-");
+  const safeStatus = status || "Planning";
+  const className = safeStatus.toLowerCase().replaceAll(" ", "-");
 
   return (
     <span className={`status-pill ${className}`}>
-      {status}
+      {safeStatus}
     </span>
   );
 }
 
+function formatDate(date) {
+  if (!date) return "Not set";
+
+  const parsedDate = new Date(date);
+
+  if (Number.isNaN(parsedDate.getTime())) {
+    return "Not set";
+  }
+
+  return parsedDate.toLocaleDateString("en-IN", {
+    day: "2-digit",
+    month: "short",
+    year: "numeric",
+  });
+}
+
+function getProjectColor(status) {
+  switch (status) {
+    case "Completed":
+      return "green";
+    case "On Hold":
+      return "orange";
+    case "Planning":
+      return "teal";
+    case "In Progress":
+      return "blue";
+    default:
+      return "teal";
+  }
+}
+
+function getInitials(name) {
+  if (!name) return "NA";
+
+  return name
+    .trim()
+    .split(/\s+/)
+    .slice(0, 2)
+    .map((part) => part.charAt(0).toUpperCase())
+    .join("");
+}
+
 export default function AdminDashboard() {
   const navigate = useNavigate();
+
   const [activeMenu, setActiveMenu] = useState("Dashboard");
   const [search, setSearch] = useState("");
   const [projectPage, setProjectPage] = useState(1);
@@ -142,60 +108,14 @@ export default function AdminDashboard() {
   const [profileOpen, setProfileOpen] = useState(false);
   const [notice, setNotice] = useState("");
 
+  const [employees, setEmployees] = useState([]);
+  const [projects, setProjects] = useState([]);
 
-    const [employees, setEmployees] = useState([]);
   const [loadingEmployees, setLoadingEmployees] = useState(true);
+  const [loadingProjects, setLoadingProjects] = useState(true);
+
   const [employeeError, setEmployeeError] = useState("");
-useEffect(() => {
-  const fetchEmployees = async () => {
-    try {
-      const token =
-        localStorage.getItem("token") ||
-        sessionStorage.getItem("token");
-
-      if (!token) {
-        throw new Error("Authentication token not found.");
-      }
-
-      const response = await fetch(
-        "http://localhost:5000/api/employees",
-        {
-          headers: {
-            Authorization: `Bearer ${token}`,
-          },
-        }
-      );
-
-      const data = await response.json();
-
-      if (!response.ok || !data.success) {
-        throw new Error(data.message || "Failed to fetch employees");
-      }
-
-      setEmployees(data.employees);
-    } catch (error) {
-      setEmployeeError(error.message);
-    } finally {
-      setLoadingEmployees(false);
-    }
-  };
-
-  fetchEmployees();
-}, []);
-
-  const totalEmployees = employees.length;
-
-const activeEmployees = employees.filter(
-  (employee) => employee.status === "Active"
-).length;
-
-const onLeaveEmployees = employees.filter(
-  (employee) => employee.status === "On Leave"
-).length;
-
-const inactiveEmployees = employees.filter(
-  (employee) => employee.status === "Inactive"
-).length;
+  const [projectError, setProjectError] = useState("");
 
   const user = useMemo(() => {
     try {
@@ -209,25 +129,177 @@ const inactiveEmployees = employees.filter(
     }
   }, []);
 
+  // Fetch employees and projects from the backend.
+  useEffect(() => {
+    const controller = new AbortController();
+
+    const fetchDashboardData = async () => {
+      const token =
+        localStorage.getItem("token") ||
+        sessionStorage.getItem("token");
+
+      if (!token) {
+        setEmployeeError("Authentication token not found. Please log in again.");
+        setProjectError("Authentication token not found. Please log in again.");
+        setLoadingEmployees(false);
+        setLoadingProjects(false);
+        return;
+      }
+
+      const headers = {
+        Authorization: `Bearer ${token}`,
+      };
+
+      const fetchEmployees = async () => {
+        try {
+          const response = await fetch(`${API_BASE}/employees`, {
+            headers,
+            signal: controller.signal,
+          });
+
+          const data = await response.json();
+
+          if (!response.ok || !data.success) {
+            throw new Error(data.message || "Unable to load employees.");
+          }
+
+          setEmployees(Array.isArray(data.employees) ? data.employees : []);
+          setEmployeeError("");
+        } catch (error) {
+          if (error.name !== "AbortError") {
+            setEmployeeError(error.message || "Unable to load employees.");
+          }
+        } finally {
+          if (!controller.signal.aborted) {
+            setLoadingEmployees(false);
+          }
+        }
+      };
+
+      const fetchProjects = async () => {
+        try {
+          const response = await fetch(`${API_BASE}/projects`, {
+            headers,
+            signal: controller.signal,
+          });
+
+          const data = await response.json();
+
+          if (!response.ok || !data.success) {
+            throw new Error(data.message || "Unable to load projects.");
+          }
+
+          setProjects(Array.isArray(data.projects) ? data.projects : []);
+          setProjectError("");
+        } catch (error) {
+          if (error.name !== "AbortError") {
+            setProjectError(error.message || "Unable to load projects.");
+          }
+        } finally {
+          if (!controller.signal.aborted) {
+            setLoadingProjects(false);
+          }
+        }
+      };
+
+      await Promise.all([fetchEmployees(), fetchProjects()]);
+    };
+
+    fetchDashboardData();
+
+    return () => controller.abort();
+  }, []);
+
+  // Employee statistics.
+  const totalEmployees = employees.length;
+
+  const activeEmployees = employees.filter(
+    (employee) => employee.status === "Active"
+  ).length;
+
+  const onLeaveEmployees = employees.filter(
+    (employee) => employee.status === "On Leave"
+  ).length;
+
+  const inactiveEmployees = employees.filter(
+    (employee) => employee.status === "Inactive"
+  ).length;
+
+  // Project statistics.
+  const totalProjects = projects.length;
+
+  const activeProjects = projects.filter(
+    (project) => project.status === "In Progress"
+  ).length;
+
+  const completedProjects = projects.filter(
+    (project) => project.status === "Completed"
+  ).length;
+
+  const planningProjects = projects.filter(
+    (project) => project.status === "Planning"
+  ).length;
+
+  const onHoldProjects = projects.filter(
+    (project) => project.status === "On Hold"
+  ).length;
+
+  const averageProgress = totalProjects
+    ? Math.round(
+        projects.reduce(
+          (total, project) => total + (Number(project.progress) || 0),
+          0
+        ) / totalProjects
+      )
+    : 0;
+
+  const getPercentage = (value, total) => {
+    return total ? Math.round((value / total) * 100) : 0;
+  };
+
+  const completedPercentage = getPercentage(
+    completedProjects,
+    totalProjects
+  );
+
+  const activePercentage = getPercentage(activeProjects, totalProjects);
+
+  const planningPercentage = getPercentage(
+    planningProjects,
+    totalProjects
+  );
+
+  const onHoldPercentage = getPercentage(onHoldProjects, totalProjects);
+
+  // Search projects using actual database records.
   const filteredProjects = useMemo(() => {
     const query = search.trim().toLowerCase();
 
-    return initialProjects.filter((project) => {
-      return (
-        !query ||
-        [
-          project.name,
-          project.manager,
-          project.status,
-        ].some((value) =>
-          value.toLowerCase().includes(query)
-        )
-      );
-    });
-  }, [search]);
+    return [...projects]
+      .filter((project) => {
+        const managerName =
+          typeof project.projectManager === "object"
+            ? project.projectManager?.name || ""
+            : "";
 
-  console.log("Search value:", search);
-console.log("Filtered projects:", filteredProjects);
+        return (
+          !query ||
+          [
+            project.projectName,
+            project.projectCode,
+            managerName,
+            project.status,
+            project.priority,
+          ].some((value) =>
+            String(value || "").toLowerCase().includes(query)
+          )
+        );
+      })
+      .sort(
+        (a, b) =>
+          new Date(b.createdAt || 0) - new Date(a.createdAt || 0)
+      );
+  }, [projects, search]);
 
   const totalPages = Math.max(
     1,
@@ -241,49 +313,139 @@ console.log("Filtered projects:", filteredProjects);
     safePage * pageSize
   );
 
+  // Department-wise employee statistics.
+  const departmentStats = useMemo(() => {
+    const counts = {};
+
+    employees.forEach((employee) => {
+      const department =
+        employee.department?.trim() || "Unassigned";
+
+      counts[department] = (counts[department] || 0) + 1;
+    });
+
+    return Object.entries(counts)
+      .map(([name, count]) => ({ name, count }))
+      .sort((a, b) => b.count - a.count);
+  }, [employees]);
+
+  const departmentColors = [
+    "#477F72",
+    "#8B83A9",
+    "#A6B78A",
+    "#D1A36F",
+    "#9AA49B",
+    "#6C91A2",
+  ];
+
+  const departmentGradient = useMemo(() => {
+    if (!totalEmployees || !departmentStats.length) {
+      return "conic-gradient(#E9E5D9 0% 100%)";
+    }
+
+    let currentPercentage = 0;
+
+    const gradientParts = departmentStats.map((department, index) => {
+      const start = currentPercentage;
+      currentPercentage += (department.count / totalEmployees) * 100;
+
+      return `${departmentColors[index % departmentColors.length]} ${start}% ${currentPercentage}%`;
+    });
+
+    return `conic-gradient(${gradientParts.join(", ")})`;
+  }, [departmentStats, totalEmployees]);
+
+  // Recent project activity is derived from actual project timestamps.
+  const activities = useMemo(() => {
+    return [...projects]
+      .filter((project) => project.updatedAt || project.createdAt)
+      .sort(
+        (a, b) =>
+          new Date(b.updatedAt || b.createdAt) -
+          new Date(a.updatedAt || a.createdAt)
+      )
+      .slice(0, 5)
+      .map((project) => {
+        const created = project.createdAt === project.updatedAt;
+
+        return {
+          icon: created ? "+" : "↗",
+          tone: created ? "mint" : "sky",
+          title: created ? "Project created" : "Project updated",
+          detail: `${project.projectName} • ${project.status}`,
+          time: formatDate(project.updatedAt || project.createdAt),
+        };
+      });
+  }, [projects]);
+
+  // Upcoming deadlines are derived from actual project deadlines.
+  const deadlines = useMemo(() => {
+    const today = new Date();
+    today.setHours(0, 0, 0, 0);
+
+    return [...projects]
+      .filter((project) => {
+        if (!project.deadline || project.status === "Completed") {
+          return false;
+        }
+
+        const deadline = new Date(project.deadline);
+        deadline.setHours(0, 0, 0, 0);
+
+        return !Number.isNaN(deadline.getTime());
+      })
+      .sort(
+        (a, b) =>
+          new Date(a.deadline) - new Date(b.deadline)
+      )
+      .slice(0, 4)
+      .map((project) => {
+        const deadline = new Date(project.deadline);
+        deadline.setHours(0, 0, 0, 0);
+
+        const isOverdue = deadline < today;
+
+        return {
+          title: project.projectName,
+          detail: project.projectCode || "Project deadline",
+          date: formatDate(project.deadline),
+          priority: project.priority || "Medium",
+          tone: isOverdue ? "orange" : getProjectColor(project.status),
+          isOverdue,
+        };
+      });
+  }, [projects]);
+
+ 
+
+
 function goToSection(label) {
   setActiveMenu(label);
   setNotice("");
 
-  if (label === "Dashboard") {
-    navigate("/dashboard");
+  // if (label === "Project Managers") {
+  //   navigate("/");
+  //   return;
+  // }
+
+  const routes = {
+    Dashboard: "/dashboard",
+    Employees: "/employees",
+    Attendance: "/attendance",
+    Departments: "/departments",
+    Projects: "/projects",
+    "Project Managers": "/project-managers",
+    Reports: "/reports",
+  };
+
+  if (routes[label]) {
+    navigate(routes[label]);
     return;
   }
 
-  if (label === "Employees") {
-    navigate("/employees");
-    return;
-  }
-
-  if (label === "Attendance") {
-    navigate("/attendance");
-    return;
-  }
-
-  if (label === "Departments") {
-    navigate("/departments");
-    return;
-  }
-
-  if (label === "Projects") {
-    navigate("/projects");
-    return;
-  }
-
-  if (label === "Project Managers") {
-    setNotice("Project Managers page is ready to connect.");
-    return;
-  }
-
-  if (label === "Reports") {
-    setNotice("Reports page is ready to connect.");
-    return;
-  }
-
-  if (label === "Settings") {
-    setNotice("Settings page is ready to connect.");
-  }
+  setNotice(`${label} page is not connected yet.`);
 }
+
 
   function logout() {
     localStorage.removeItem("token");
@@ -295,24 +457,21 @@ function goToSection(label) {
     window.location.assign("/");
   }
 
-  function showAllProjects() {
-    document
-      .getElementById("recent-projects")
-      ?.scrollIntoView({
-        behavior: "smooth",
-        block: "start",
-      });
+ function showAllProjects() {
+  navigate("/projects");
+}
 
-    setProjectPage(1);
-  }
+  const todayText = new Date().toLocaleDateString("en-IN", {
+    weekday: "long",
+    day: "2-digit",
+    month: "short",
+    year: "numeric",
+  });
 
   return (
     <div className="admin-layout">
-
       {/* SIDEBAR */}
-
       <aside className="admin-sidebar">
-
         <div className="brand">
           <div className="brand-mark">TF</div>
 
@@ -322,10 +481,7 @@ function goToSection(label) {
           </div>
         </div>
 
-        <nav
-          className="sidebar-nav"
-          aria-label="Main navigation"
-        >
+        <nav className="sidebar-nav" aria-label="Main navigation">
           {menuItems.map(([icon, label]) => (
             <button
               key={label}
@@ -357,17 +513,12 @@ function goToSection(label) {
             <span>Build Better Products</span>
           </div>
         </div>
-
       </aside>
 
       {/* MAIN CONTENT */}
-
       <main className="admin-main">
-
         {/* TOPBAR */}
-
         <header className="topbar">
-
           <label className="search-box">
             <span>⌕</span>
 
@@ -384,7 +535,10 @@ function goToSection(label) {
             {search && (
               <button
                 type="button"
-                onClick={() => setSearch("")}
+                onClick={() => {
+                  setSearch("");
+                  setProjectPage(1);
+                }}
                 aria-label="Clear search"
               >
                 ×
@@ -393,42 +547,34 @@ function goToSection(label) {
           </label>
 
           <div className="topbar-actions">
-
             <button
               className="notification-button"
               type="button"
-              aria-label="Notifications"
+              aria-label="Dashboard status"
               onClick={() =>
                 setNotice(
-                  "You are all caught up on notifications."
+                  "Your dashboard displays the latest data retrieved from your database."
                 )
               }
             >
               ♧
-              <span className="notification-dot">3</span>
+              <span className="notification-dot">✓</span>
             </button>
 
             <div className="profile-wrap">
-
               <button
                 className="profile-button"
                 type="button"
-                onClick={() =>
-                  setProfileOpen(!profileOpen)
-                }
+                onClick={() => setProfileOpen(!profileOpen)}
                 aria-expanded={profileOpen}
               >
                 <span className="avatar">
-                  {(user.name || "Admin")
-                    .slice(0, 1)
-                    .toUpperCase()}
+                  {getInitials(user.name || "Admin").slice(0, 1)}
                 </span>
 
                 <span className="profile-copy">
                   <strong>{user.name || "Admin"}</strong>
-                  <small>
-                    {user.role || "Administrator"}
-                  </small>
+                  <small>{user.role || "Administrator"}</small>
                 </span>
 
                 <span className="chevron">⌄</span>
@@ -437,32 +583,22 @@ function goToSection(label) {
               {profileOpen && (
                 <div className="profile-menu">
                   <strong>
-                    {user.email || "admin@techflow.com"}
+                    {user.email || "Administrator"}
                   </strong>
 
-                  <button
-                    type="button"
-                    onClick={logout}
-                  >
+                  <button type="button" onClick={logout}>
                     Sign out
                   </button>
                 </div>
               )}
-
             </div>
           </div>
-
         </header>
 
         {/* DASHBOARD */}
-
         <div className="dashboard-content">
-
           {notice && (
-            <div
-              className="notice-banner"
-              role="status"
-            >
+            <div className="notice-banner" role="status">
               <span>{notice}</span>
 
               <button
@@ -475,8 +611,17 @@ function goToSection(label) {
             </div>
           )}
 
-          {/* WELCOME */}
+          {(employeeError || projectError) && (
+            <div className="notice-banner" role="alert">
+              <span>
+                {employeeError && `Employee data: ${employeeError}`}
+                {employeeError && projectError && " | "}
+                {projectError && `Project data: ${projectError}`}
+              </span>
+            </div>
+          )}
 
+          {/* WELCOME */}
           <section className="welcome-row">
             <div>
               <h1>
@@ -485,38 +630,36 @@ function goToSection(label) {
               </h1>
 
               <p>
-                Here's what's happening with your
-                company today.
+                Here's what's happening with your company today.
               </p>
             </div>
 
-           <div className="date-chip">
-  <span>▦</span>
-  {new Date().toLocaleDateString("en-IN", {
-    weekday: "long",
-    day: "2-digit",
-    month: "short",
-    year: "numeric",
-  })}
-</div>
+            <div className="date-chip">
+              <span>▦</span>
+              {todayText}
+            </div>
           </section>
 
           {/* STATISTICS */}
-
           <section
             className="stats-grid"
             aria-label="Company statistics"
           >
-
             <article className="stat-card">
               <div className="stat-icon blue-bg">♟</div>
               <span className="stat-arrow blue-text">→</span>
               <p>Total Employees</p>
-<strong className="stat-number">
-  {loadingEmployees ? "..." : totalEmployees}
-</strong>
-              <small className="stat-change positive">
-                ↗ 12% <span>vs last month</span>
+
+              <strong className="stat-number">
+                {loadingEmployees ? "..." : totalEmployees}
+              </strong>
+
+              <small className="stat-change">
+                <span>
+                  {loadingEmployees
+                    ? "Loading employee data"
+                    : `${activeEmployees} active employees`}
+                </span>
               </small>
             </article>
 
@@ -524,9 +667,13 @@ function goToSection(label) {
               <div className="stat-icon purple-bg">▰</div>
               <span className="stat-arrow purple-text">→</span>
               <p>Total Projects</p>
-              <strong className="stat-number">12</strong>
-              <small className="stat-change positive">
-                ↗ 20% <span>vs last month</span>
+
+              <strong className="stat-number">
+                {loadingProjects ? "..." : totalProjects}
+              </strong>
+
+              <small className="stat-change">
+                <span>All registered projects</span>
               </small>
             </article>
 
@@ -534,9 +681,13 @@ function goToSection(label) {
               <div className="stat-icon teal-bg">◉</div>
               <span className="stat-arrow teal-text">→</span>
               <p>Active Projects</p>
-              <strong className="stat-number">7</strong>
-              <small className="stat-change positive">
-                ↗ 17% <span>vs last month</span>
+
+              <strong className="stat-number">
+                {loadingProjects ? "..." : activeProjects}
+              </strong>
+
+              <small className="stat-change">
+                <span>Currently in progress</span>
               </small>
             </article>
 
@@ -544,116 +695,141 @@ function goToSection(label) {
               <div className="stat-icon orange-bg">✓</div>
               <span className="stat-arrow orange-text">→</span>
               <p>Completed Projects</p>
-              <strong className="stat-number">5</strong>
-              <small className="stat-change positive">
-                ↗ 25% <span>vs last month</span>
+
+              <strong className="stat-number">
+                {loadingProjects ? "..." : completedProjects}
+              </strong>
+
+              <small className="stat-change">
+                <span>
+                  {loadingProjects
+                    ? "Loading project data"
+                    : `${completedPercentage}% of all projects`}
+                </span>
               </small>
             </article>
-
           </section>
 
           {/* MIDDLE SECTION */}
-
           <section className="middle-grid">
-
             {/* PROJECT PROGRESS */}
-
             <article className="panel progress-panel">
-
               <SectionTitle
                 icon="▥"
                 action={{
                   label: "View all",
-                  onClick: () => goToSection("Reports"),
+                  onClick: () => goToSection("Projects"),
                 }}
               >
                 Project Progress
               </SectionTitle>
 
               <div className="progress-content">
-
                 <div className="donut-wrap">
-                  <div className="progress-donut">
+                  <div
+                    className="progress-donut"
+                    style={{
+                      background: loadingProjects
+                        ? undefined
+                        : `conic-gradient(
+                            #477F72 0% ${completedPercentage}%,
+                            #6C91A2 ${completedPercentage}% ${completedPercentage + activePercentage}%,
+                            #D1A36F ${completedPercentage + activePercentage}% ${completedPercentage + activePercentage + onHoldPercentage}%,
+                            #B6C0B6 ${completedPercentage + activePercentage + onHoldPercentage}% 100%
+                          )`,
+                    }}
+                  >
                     <div>
-                      <strong>70%</strong>
-                      <span>Overall Progress</span>
+                      <strong>
+                        {loadingProjects ? "..." : `${averageProgress}%`}
+                      </strong>
+                      <span>Average Progress</span>
                     </div>
                   </div>
                 </div>
 
                 <div className="progress-legend">
-
                   <div>
                     <i className="legend-dot green-dot" />
                     <span>Completed</span>
-                    <strong>5 <small>42%</small></strong>
+                    <strong>
+                      {loadingProjects ? "..." : completedProjects}
+                      <small>{completedPercentage}%</small>
+                    </strong>
                   </div>
 
                   <div>
                     <i className="legend-dot blue-dot" />
                     <span>In Progress</span>
-                    <strong>7 <small>58%</small></strong>
+                    <strong>
+                      {loadingProjects ? "..." : activeProjects}
+                      <small>{activePercentage}%</small>
+                    </strong>
                   </div>
 
                   <div>
                     <i className="legend-dot orange-dot" />
                     <span>On Hold</span>
-                    <strong>0 <small>0%</small></strong>
+                    <strong>
+                      {loadingProjects ? "..." : onHoldProjects}
+                      <small>{onHoldPercentage}%</small>
+                    </strong>
                   </div>
 
                   <div>
-                    <i className="legend-dot red-dot" />
-                    <span>Not Started</span>
-                    <strong>0 <small>0%</small></strong>
+                    <i className="legend-dot gray-dot" />
+                    <span>Planning</span>
+                    <strong>
+                      {loadingProjects ? "..." : planningProjects}
+                      <small>{planningPercentage}%</small>
+                    </strong>
                   </div>
-
                 </div>
               </div>
-
             </article>
 
-            {/* RECENT ACTIVITIES */}
-
+            {/* RECENT PROJECT ACTIVITY */}
             <article className="panel activity-panel">
-
               <SectionTitle
                 icon="◷"
                 action={{
                   label: "View all",
-                  onClick: () => goToSection("Reports"),
+                  onClick: () => goToSection("Projects"),
                 }}
               >
-                Recent Activities
+                Recent Project Updates
               </SectionTitle>
 
               <div className="activity-list">
-                {activities.map((item) => (
-                  <div
-                    className="activity-item"
-                    key={item.title}
-                  >
-                    <span
-                      className={`activity-icon ${item.tone}`}
-                    >
-                      {item.icon}
-                    </span>
-
-                    <div className="activity-copy">
-                      <strong>{item.title}</strong>
-                      <p>{item.detail}</p>
-                    </div>
-
-                    <small>{item.time}</small>
+                {loadingProjects ? (
+                  <div className="empty-state">
+                    Loading project updates...
                   </div>
-                ))}
-              </div>
+                ) : activities.length > 0 ? (
+                  activities.map((item, index) => (
+                    <div className="activity-item" key={`${item.title}-${index}`}>
+                      <span className={`activity-icon ${item.tone}`}>
+                        {item.icon}
+                      </span>
 
+                      <div className="activity-copy">
+                        <strong>{item.title}</strong>
+                        <p>{item.detail}</p>
+                      </div>
+
+                      <small>{item.time}</small>
+                    </div>
+                  ))
+                ) : (
+                  <div className="empty-state">
+                    No project activity available yet.
+                  </div>
+                )}
+              </div>
             </article>
 
             {/* DEADLINES */}
-
             <article className="panel deadlines-panel">
-
               <SectionTitle
                 icon="▣"
                 action={{
@@ -665,48 +841,50 @@ function goToSection(label) {
               </SectionTitle>
 
               <div className="deadline-list">
-                {deadlines.map((item) => (
-                  <div
-                    className="deadline-item"
-                    key={item.title}
-                  >
-                    <i
-                      className={`deadline-dot ${item.tone}`}
-                    />
-
-                    <div className="deadline-copy">
-                      <strong>{item.title}</strong>
-                      <span>{item.detail}</span>
-                    </div>
-
-                    <div className="deadline-meta">
-                      <small>{item.date}</small>
-
-                      <span
-                        className={`priority ${item.priority.toLowerCase()}`}
-                      >
-                        {item.priority}
-                      </span>
-                    </div>
+                {loadingProjects ? (
+                  <div className="empty-state">
+                    Loading deadlines...
                   </div>
-                ))}
+                ) : deadlines.length > 0 ? (
+                  deadlines.map((item, index) => (
+                    <div
+                      className="deadline-item"
+                      key={`${item.title}-${index}`}
+                    >
+                      <i className={`deadline-dot ${item.tone}`} />
+
+                      <div className="deadline-copy">
+                        <strong>{item.title}</strong>
+                        <span>{item.detail}</span>
+                      </div>
+
+                      <div className="deadline-meta">
+                        <small>{item.date}</small>
+
+                        <span
+                          className={`priority ${item.priority.toLowerCase()}`}
+                        >
+                          {item.isOverdue ? "Overdue" : item.priority}
+                        </span>
+                      </div>
+                    </div>
+                  ))
+                ) : (
+                  <div className="empty-state">
+                    No upcoming project deadlines.
+                  </div>
+                )}
               </div>
-
             </article>
-
           </section>
 
           {/* BOTTOM SECTION */}
-
           <section className="bottom-grid">
-
             {/* RECENT PROJECTS */}
-
             <article
               className="panel projects-panel"
               id="recent-projects"
             >
-
               <SectionTitle
                 icon="▱"
                 action={{
@@ -718,9 +896,7 @@ function goToSection(label) {
               </SectionTitle>
 
               <div className="table-scroll">
-
                 <table className="projects-table">
-
                   <thead>
                     <tr>
                       <th>Project Name</th>
@@ -732,74 +908,81 @@ function goToSection(label) {
                   </thead>
 
                   <tbody>
-                    {visibleProjects.map((project) => (
-                      <tr key={project.id}>
-
-                        <td>
-                          <span
-                            className={`project-symbol ${project.color}`}
-                          >
-                            {project.name.slice(0, 1)}
-                          </span>
-
-                          <strong className="project-name">
-                            {project.name}
-                          </strong>
-                        </td>
-
-                        <td>
-                          <span className="manager-avatar">
-                            {project.manager.slice(0, 1)}
-                          </span>
-
-                          {project.manager}
-                        </td>
-
-                        <td>{project.deadline}</td>
-
-                        <td>
-                          <StatusPill status={project.status} />
-                        </td>
-
-                        <td>
-                          <div className="table-progress">
-                            <div className="table-progress-track">
-                              <span
-                                className={project.color}
-                                style={{
-                                  width: `${project.progress}%`,
-                                }}
-                              />
-                            </div>
-
-                            <small>{project.progress}%</small>
-                          </div>
-                        </td>
-
-                      </tr>
-                    ))}
-
-                    {visibleProjects.length === 0 && (
+                    {loadingProjects ? (
                       <tr>
-                        <td
-                          className="empty-state"
-                          colSpan="5"
-                        >
-                          No projects match "{search}".
+                        <td className="empty-state" colSpan="5">
+                          Loading projects from database...
+                        </td>
+                      </tr>
+                    ) : visibleProjects.length > 0 ? (
+                      visibleProjects.map((project) => {
+                        const manager =
+                          typeof project.projectManager === "object"
+                            ? project.projectManager?.name || "Not assigned"
+                            : "Not assigned";
+
+                        const color = getProjectColor(project.status);
+                        const progress = Math.min(
+                          100,
+                          Math.max(0, Number(project.progress) || 0)
+                        );
+
+                        return (
+                          <tr key={project._id}>
+                            <td>
+                              <span className={`project-symbol ${color}`}>
+                                {(project.projectName || "P").slice(0, 1)}
+                              </span>
+
+                              <strong className="project-name">
+                                {project.projectName}
+                              </strong>
+                            </td>
+
+                            <td>
+                              <span className="manager-avatar">
+                                {getInitials(manager).slice(0, 1)}
+                              </span>
+
+                              {manager}
+                            </td>
+
+                            <td>{formatDate(project.deadline)}</td>
+
+                            <td>
+                              <StatusPill status={project.status} />
+                            </td>
+
+                            <td>
+                              <div className="table-progress">
+                                <div className="table-progress-track">
+                                  <span
+                                    className={color}
+                                    style={{ width: `${progress}%` }}
+                                  />
+                                </div>
+
+                                <small>{progress}%</small>
+                              </div>
+                            </td>
+                          </tr>
+                        );
+                      })
+                    ) : (
+                      <tr>
+                        <td className="empty-state" colSpan="5">
+                          {search
+                            ? `No projects match "${search}".`
+                            : "No projects have been created yet."}
                         </td>
                       </tr>
                     )}
-
                   </tbody>
-
                 </table>
-
               </div>
 
               {/* PAGINATION */}
-
               <div className="pagination-bar">
-
                 <span>
                   Showing{" "}
                   <strong>
@@ -812,12 +995,10 @@ function goToSection(label) {
                       filteredProjects.length
                     )}
                   </strong>{" "}
-                  of <strong>{filteredProjects.length}</strong>{" "}
-                  projects
+                  of <strong>{filteredProjects.length}</strong> projects
                 </span>
 
                 <div className="pagination-controls">
-
                   <label className="page-size-label">
                     Rows
 
@@ -839,9 +1020,7 @@ function goToSection(label) {
                     type="button"
                     className="page-button"
                     disabled={safePage <= 1}
-                    onClick={() =>
-                      setProjectPage(safePage - 1)
-                    }
+                    onClick={() => setProjectPage(safePage - 1)}
                     aria-label="Previous page"
                   >
                     ‹
@@ -858,9 +1037,7 @@ function goToSection(label) {
                         safePage === page ? "selected" : ""
                       }`}
                       onClick={() => setProjectPage(page)}
-                      aria-current={
-                        safePage === page ? "page" : undefined
-                      }
+                      aria-current={safePage === page ? "page" : undefined}
                     >
                       {page}
                     </button>
@@ -870,23 +1047,17 @@ function goToSection(label) {
                     type="button"
                     className="page-button"
                     disabled={safePage >= totalPages}
-                    onClick={() =>
-                      setProjectPage(safePage + 1)
-                    }
+                    onClick={() => setProjectPage(safePage + 1)}
                     aria-label="Next page"
                   >
                     ›
                   </button>
-
                 </div>
               </div>
-
             </article>
 
             {/* EMPLOYEE OVERVIEW */}
-
             <article className="panel employee-panel">
-
               <SectionTitle
                 icon="♟"
                 action={{
@@ -898,86 +1069,86 @@ function goToSection(label) {
               </SectionTitle>
 
               <div className="employee-chart-row">
-
-                <div className="employee-donut">
+                <div
+                  className="employee-donut"
+                  style={{
+                    background: loadingEmployees
+                      ? undefined
+                      : departmentGradient,
+                  }}
+                >
                   <div>
                     <strong>
-  {loadingEmployees ? "..." : totalEmployees}
-</strong>
+                      {loadingEmployees ? "..." : totalEmployees}
+                    </strong>
                     <span>Total Employees</span>
                   </div>
                 </div>
 
                 <div className="department-legend">
+                  {loadingEmployees ? (
+                    <div className="empty-state">
+                      Loading departments...
+                    </div>
+                  ) : departmentStats.length > 0 ? (
+                    departmentStats.slice(0, 5).map((department, index) => (
+                      <div key={department.name}>
+                        <i
+                          className="legend-dot"
+                          style={{
+                            background:
+                              departmentColors[
+                                index % departmentColors.length
+                              ],
+                          }}
+                        />
 
-                  <div>
-                    <i className="legend-dot blue-dot" />
-                    <span>Development</span>
-                    <strong>22</strong>
-                  </div>
-
-                  <div>
-                    <i className="legend-dot purple-dot" />
-                    <span>Design</span>
-                    <strong>8</strong>
-                  </div>
-
-                  <div>
-                    <i className="legend-dot green-dot" />
-                    <span>QA</span>
-                    <strong>6</strong>
-                  </div>
-
-                  <div>
-                    <i className="legend-dot orange-dot" />
-                    <span>HR</span>
-                    <strong>5</strong>
-                  </div>
-
-                  <div>
-                    <i className="legend-dot gray-dot" />
-                    <span>Others</span>
-                    <strong>7</strong>
-                  </div>
-
+                        <span>{department.name}</span>
+                        <strong>{department.count}</strong>
+                      </div>
+                    ))
+                  ) : (
+                    <div className="empty-state">
+                      No department data available.
+                    </div>
+                  )}
                 </div>
               </div>
 
               <div className="employee-statuses">
-
                 <div className="employee-status active-status">
                   <span>✓</span>
                   <small>Active</small>
-                 <strong>{activeEmployees}</strong>
+                  <strong>
+                    {loadingEmployees ? "..." : activeEmployees}
+                  </strong>
                 </div>
 
                 <div className="employee-status leave-status">
                   <span>◷</span>
                   <small>On Leave</small>
-               <strong>{onLeaveEmployees}</strong>
+                  <strong>
+                    {loadingEmployees ? "..." : onLeaveEmployees}
+                  </strong>
                 </div>
 
                 <div className="employee-status inactive-status">
                   <span>×</span>
                   <small>Inactive</small>
-                <strong>{inactiveEmployees}</strong>
+                  <strong>
+                    {loadingEmployees ? "..." : inactiveEmployees}
+                  </strong>
                 </div>
-
               </div>
-
             </article>
-
           </section>
 
           <footer className="dashboard-footer">
             <span>© 2026 TechFlow ERP</span>
             <span>Built for better teamwork.</span>
           </footer>
-
         </div>
-
       </main>
-
     </div>
   );
 }
