@@ -2,19 +2,10 @@
 import React, { useEffect, useMemo, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import Swal from "sweetalert2";
+import Sidebar from "../components/Sidebar";
 import "./ProjectManagerManagement.css";
 
 const API_URL = "http://localhost:5000/api/project-managers";
-
-const navigationItems = [
-  { label: "Dashboard", icon: "⌂", path: "/dashboard" },
-  { label: "Employees", icon: "♙", path: "/employees" },
-  { label: "Departments", icon: "▦", path: "/departments" },
-  { label: "Attendance", icon: "◷", path: "/attendance" },
-  { label: "Projects", icon: "▧", path: "/projects" },
-  { label: "Project Managers", icon: "♧", path: "/project-managers" },
-  { label: "Reports", icon: "▤", path: "/reports" },
-];
 
 function ProjectManagerManagement() {
   const navigate = useNavigate();
@@ -94,9 +85,10 @@ function ProjectManagerManagement() {
   const filteredManagers = useMemo(() => {
     const value = search.trim().toLowerCase();
 
-    return managers.filter((manager) =>
-      (manager.name || "").toLowerCase().includes(value) ||
-      (manager.email || "").toLowerCase().includes(value)
+    return managers.filter(
+      (manager) =>
+        (manager.name || "").toLowerCase().includes(value) ||
+        (manager.email || "").toLowerCase().includes(value)
     );
   }, [managers, search]);
 
@@ -105,10 +97,6 @@ function ProjectManagerManagement() {
   ).length;
 
   const inactiveCount = managers.length - activeCount;
-
-  const handleNavigate = (path) => {
-    navigate(path);
-  };
 
   const handleLogout = async () => {
     const result = await Swal.fire({
@@ -133,7 +121,11 @@ function ProjectManagerManagement() {
 
   const handleAdd = () => {
     setEditingManager(null);
-    setFormData({ name: "", email: "", password: "" });
+    setFormData({
+      name: "",
+      email: "",
+      password: "",
+    });
     setShowForm(true);
   };
 
@@ -154,7 +146,11 @@ function ProjectManagerManagement() {
 
     setShowForm(false);
     setEditingManager(null);
-    setFormData({ name: "", email: "", password: "" });
+    setFormData({
+      name: "",
+      email: "",
+      password: "",
+    });
   };
 
   const handleChange = (event) => {
@@ -208,7 +204,11 @@ function ProjectManagerManagement() {
 
       setShowForm(false);
       setEditingManager(null);
-      setFormData({ name: "", email: "", password: "" });
+      setFormData({
+        name: "",
+        email: "",
+        password: "",
+      });
 
       await fetchManagers();
 
@@ -284,60 +284,12 @@ function ProjectManagerManagement() {
   return (
     <div className="pm-admin-layout">
 
-      {/* SIDEBAR */}
-      <aside className="pm-admin-sidebar">
-        <div>
-          <div className="pm-brand">
-            <div className="pm-brand-mark">T</div>
-            <div>
-              <strong>TechFlow ERP</strong>
-              <small>ENTERPRISE WORKSPACE</small>
-            </div>
-          </div>
-
-          <div className="pm-sidebar-label">WORKSPACE</div>
-
-
-
-<nav className="pm-sidebar-nav">
-  {navigationItems.map((item) => (
-    <button
-      key={item.path}
-      type="button"
-      className={`pm-nav-item ${
-        item.path === "/project-managers" ? "active" : ""
-      }`}
-      onClick={() => handleNavigate(item.path)}
-    >
-      <span className="pm-nav-icon">{item.icon}</span>
-      <span className="pm-nav-label">{item.label}</span>
-
-      {item.path === "/project-managers" && (
-        <span className="pm-nav-indicator" />
-      )}
-    </button>
-  ))}
-</nav>
-
-        </div>
-
-        <div className="pm-sidebar-bottom">
-          <div className="pm-sidebar-promo">
-            <div className="pm-promo-icon">✦</div>
-            <strong>Work smarter, together.</strong>
-            <span>Your workspace, beautifully organized.</span>
-          </div>
-
-          <button
-            type="button"
-            className="pm-logout-button"
-            onClick={handleLogout}
-          >
-            <span>↪</span>
-            Sign out
-          </button>
-        </div>
-      </aside>
+      {/* REUSABLE ADMIN SIDEBAR */}
+      <Sidebar
+        role="admin"
+        activeMenu="Project Managers"
+        onLogout={handleLogout}
+      />
 
       {/* MAIN AREA */}
       <main className="pm-admin-main">
@@ -361,11 +313,15 @@ function ProjectManagerManagement() {
                 className="pm-profile-button"
                 onClick={() => setProfileOpen((open) => !open)}
               >
-                <div className="pm-profile-avatar">{adminInitial}</div>
+                <div className="pm-profile-avatar">
+                  {adminInitial}
+                </div>
+
                 <div className="pm-profile-copy">
                   <strong>{adminName}</strong>
                   <small>Administrator</small>
                 </div>
+
                 <span className="pm-profile-chevron">⌄</span>
               </button>
 
@@ -373,7 +329,11 @@ function ProjectManagerManagement() {
                 <div className="pm-profile-menu">
                   <strong>{adminEmail}</strong>
                   <span>Administrator account</span>
-                  <button type="button" onClick={handleLogout}>
+
+                  <button
+                    type="button"
+                    onClick={handleLogout}
+                  >
                     Sign out
                   </button>
                 </div>
@@ -393,8 +353,12 @@ function ProjectManagerManagement() {
 
           <div className="pm-page-header">
             <div>
-              <span className="pm-eyebrow">TEAM & ACCESS CONTROL</span>
+              <span className="pm-eyebrow">
+                TEAM & ACCESS CONTROL
+              </span>
+
               <h1>Project Managers</h1>
+
               <p>
                 Manage your project leaders, account access and team ownership.
               </p>
@@ -412,8 +376,10 @@ function ProjectManagerManagement() {
 
           {/* STATISTICS */}
           <div className="pm-stats-grid">
+
             <div className="pm-stat-card">
               <div className="pm-stat-icon">♙</div>
+
               <div>
                 <span>Total Managers</span>
                 <h2>{managers.length}</h2>
@@ -423,6 +389,7 @@ function ProjectManagerManagement() {
 
             <div className="pm-stat-card">
               <div className="pm-stat-icon active-icon">✓</div>
+
               <div>
                 <span>Active Managers</span>
                 <h2>{activeCount}</h2>
@@ -432,31 +399,42 @@ function ProjectManagerManagement() {
 
             <div className="pm-stat-card">
               <div className="pm-stat-icon inactive-icon">◷</div>
+
               <div>
                 <span>Inactive Managers</span>
                 <h2>{inactiveCount}</h2>
                 <small>Access disabled</small>
               </div>
             </div>
+
           </div>
 
           {/* MANAGER TABLE */}
           <div className="pm-content-card">
+
             <div className="pm-content-heading">
               <div>
-                <span className="pm-section-kicker">DIRECTORY</span>
+                <span className="pm-section-kicker">
+                  DIRECTORY
+                </span>
+
                 <h2>All Project Managers</h2>
-                <p>View and manage your project management team.</p>
+
+                <p>
+                  View and manage your project management team.
+                </p>
               </div>
 
               <div className="pm-search-box">
                 <span>⌕</span>
+
                 <input
                   type="text"
                   placeholder="Search name or email..."
                   value={search}
                   onChange={(event) => setSearch(event.target.value)}
                 />
+
                 {search && (
                   <button
                     type="button"
@@ -471,6 +449,7 @@ function ProjectManagerManagement() {
 
             <div className="pm-table-wrapper">
               <table className="pm-table">
+
                 <thead>
                   <tr>
                     <th>PROJECT MANAGER</th>
@@ -501,16 +480,22 @@ function ProjectManagerManagement() {
                   ) : (
                     filteredManagers.map((manager) => (
                       <tr key={manager._id}>
+
                         <td>
                           <div className="pm-person-cell">
                             <div className="pm-avatar">
-                              {(manager.name || "P").charAt(0).toUpperCase()}
+                              {(manager.name || "P")
+                                .charAt(0)
+                                .toUpperCase()}
                             </div>
+
                             <strong>{manager.name}</strong>
                           </div>
                         </td>
 
-                        <td className="pm-email-cell">{manager.email}</td>
+                        <td className="pm-email-cell">
+                          {manager.email}
+                        </td>
 
                         <td>
                           <span className="pm-role-badge">
@@ -521,7 +506,9 @@ function ProjectManagerManagement() {
                         <td>
                           <span
                             className={`pm-status-badge ${
-                              manager.isActive ? "pm-active" : "pm-inactive"
+                              manager.isActive
+                                ? "pm-active"
+                                : "pm-inactive"
                             }`}
                           >
                             <span />
@@ -531,12 +518,15 @@ function ProjectManagerManagement() {
 
                         <td className="pm-date-cell">
                           {manager.createdAt
-                            ? new Date(manager.createdAt).toLocaleDateString()
+                            ? new Date(
+                                manager.createdAt
+                              ).toLocaleDateString()
                             : "—"}
                         </td>
 
                         <td>
                           <div className="pm-action-buttons">
+
                             <button
                               type="button"
                               className="pm-edit-btn"
@@ -552,16 +542,23 @@ function ProjectManagerManagement() {
                                   ? "pm-deactivate-btn"
                                   : "pm-activate-btn"
                               }
-                              onClick={() => handleStatusChange(manager)}
+                              onClick={() =>
+                                handleStatusChange(manager)
+                              }
                             >
-                              {manager.isActive ? "Deactivate" : "Activate"}
+                              {manager.isActive
+                                ? "Deactivate"
+                                : "Activate"}
                             </button>
+
                           </div>
                         </td>
+
                       </tr>
                     ))
                   )}
                 </tbody>
+
               </table>
             </div>
 
@@ -570,32 +567,46 @@ function ProjectManagerManagement() {
                 Showing <strong>{filteredManagers.length}</strong> of{" "}
                 <strong>{managers.length}</strong> managers
               </span>
+
               <span>TechFlow ERP · Team Directory</span>
             </div>
+
           </div>
 
           <footer className="pm-page-footer">
-            <span>© {new Date().getFullYear()} TechFlow ERP</span>
+            <span>
+              © {new Date().getFullYear()} TechFlow ERP
+            </span>
+
             <span>Built for better teamwork.</span>
           </footer>
+
         </section>
       </main>
 
       {/* ADD / EDIT MODAL */}
       {showForm && (
-        <div className="pm-modal-overlay" onClick={closeForm}>
+        <div
+          className="pm-modal-overlay"
+          onClick={closeForm}
+        >
           <div
             className="pm-modal"
             onClick={(event) => event.stopPropagation()}
           >
+
             <div className="pm-modal-header">
               <div>
-                <span className="pm-eyebrow">TEAM MANAGEMENT</span>
+                <span className="pm-eyebrow">
+                  TEAM MANAGEMENT
+                </span>
+
                 <h2>
                   {editingManager
                     ? "Edit Project Manager"
                     : "Add Project Manager"}
                 </h2>
+
                 <p>
                   {editingManager
                     ? "Update the manager's account information."
@@ -614,8 +625,10 @@ function ProjectManagerManagement() {
             </div>
 
             <form onSubmit={handleSubmit}>
+
               <div className="pm-form-group">
                 <label>Full Name</label>
+
                 <input
                   type="text"
                   name="name"
@@ -628,6 +641,7 @@ function ProjectManagerManagement() {
 
               <div className="pm-form-group">
                 <label>Email Address</label>
+
                 <input
                   type="email"
                   name="email"
@@ -642,9 +656,12 @@ function ProjectManagerManagement() {
                 <label>
                   Password{" "}
                   {editingManager && (
-                    <span>(Leave blank to keep current password)</span>
+                    <span>
+                      (Leave blank to keep current password)
+                    </span>
                   )}
                 </label>
+
                 <input
                   type="password"
                   name="password"
@@ -661,6 +678,7 @@ function ProjectManagerManagement() {
               </div>
 
               <div className="pm-modal-actions">
+
                 <button
                   type="button"
                   className="pm-cancel-btn"
@@ -681,6 +699,7 @@ function ProjectManagerManagement() {
                       ? "Save Changes"
                       : "Create Manager"}
                 </button>
+
               </div>
             </form>
           </div>

@@ -1,28 +1,12 @@
 
+import Sidebar from "../components/Sidebar";
+
 import React, { useEffect, useMemo, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import "./AdminDashboard.css";
 
 const API_BASE = "http://localhost:5000/api";
 
-const menuItems = [
-  ["⌂", "Dashboard"],
-  ["♙", "Employees"],
-  ["◷", "Attendance"],
-  ["▦", "Departments"],
-  ["▱", "Projects"],
-  ["♧", "Project Managers"],
-  ["▥", "Reports"],
-  ["⚙", "Settings"],
-];
-
-function Icon({ children }) {
-  return (
-    <span className="icon" aria-hidden="true">
-      {children}
-    </span>
-  );
-}
 
 function SectionTitle({ icon, children, action }) {
   return (
@@ -101,7 +85,7 @@ function getInitials(name) {
 export default function AdminDashboard() {
   const navigate = useNavigate();
 
-  const [activeMenu, setActiveMenu] = useState("Dashboard");
+
   const [search, setSearch] = useState("");
   const [projectPage, setProjectPage] = useState(1);
   const [pageSize, setPageSize] = useState(4);
@@ -470,50 +454,9 @@ function goToSection(label) {
 
   return (
     <div className="admin-layout">
-      {/* SIDEBAR */}
-      <aside className="admin-sidebar">
-        <div className="brand">
-          <div className="brand-mark">TF</div>
-
-          <div>
-            <strong>TechFlow ERP</strong>
-            <small>Manage • Build • Grow</small>
-          </div>
-        </div>
-
-        <nav className="sidebar-nav" aria-label="Main navigation">
-          {menuItems.map(([icon, label]) => (
-            <button
-              key={label}
-              type="button"
-              className={`nav-item ${
-                activeMenu === label ? "active" : ""
-              }`}
-              onClick={() => goToSection(label)}
-            >
-              <Icon>{icon}</Icon>
-              <span>{label}</span>
-            </button>
-          ))}
-        </nav>
-
-        <div className="sidebar-bottom">
-          <button
-            className="logout-button"
-            type="button"
-            onClick={logout}
-          >
-            <Icon>⇥</Icon>
-            <span>Logout</span>
-          </button>
-
-          <div className="sidebar-promo">
-            <div className="promo-mark">◆</div>
-            <strong>Better Teams</strong>
-            <span>Build Better Products</span>
-          </div>
-        </div>
-      </aside>
+{/* REUSABLE SIDEBAR */}
+<Sidebar activeMenu="Dashboard" />
+        
 
       {/* MAIN CONTENT */}
       <main className="admin-main">

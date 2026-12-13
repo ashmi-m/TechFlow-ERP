@@ -7,7 +7,7 @@ import React, {
 
 import { useNavigate } from "react-router-dom";
 import Swal from "sweetalert2";
-
+import Sidebar from "../components/Sidebar";
 import "./EmployeeMyProjects.css";
 
 const API_URL = "http://localhost:5000/api/projects/my-projects";
@@ -302,98 +302,11 @@ function EmployeeMyProjects() {
           SIDEBAR
       ================================= */}
 
-      <aside className="emp-project-sidebar">
-
-        {/* BRAND */}
-
-        <div className="emp-project-brand">
-
-          <div className="emp-project-brand-icon">
-            ✦
-          </div>
-
-          <div>
-            <h2>TechFlow ERP</h2>
-            <span>Manage • Build • Grow</span>
-          </div>
-
-        </div>
-
-        <div className="emp-project-menu-title">
-          WORKSPACE
-        </div>
-
-        {/* NAVIGATION */}
-
-        <nav className="emp-project-navigation">
-
-          <button
-            onClick={() => navigate("/employee/dashboard")}
-          >
-            <span>▦</span>
-            Dashboard
-          </button>
-
-          <button className="active">
-            <span>▱</span>
-            My Projects
-          </button>
-
-          <button
-            onClick={() => navigate("/employee/tasks")}
-          >
-            <span>☷</span>
-            My Tasks
-          </button>
-
-          <button
-            onClick={() => navigate("/employee/attendance")}
-          >
-            <span>◷</span>
-            My Attendance
-          </button>
-
-          <button
-            onClick={() => navigate("/employee/profile")}
-          >
-            <span>♙</span>
-            My Profile
-          </button>
-
-        </nav>
-
-        {/* SIDEBAR BOTTOM */}
-
-        <div className="emp-project-sidebar-bottom">
-
-          <div className="emp-project-help">
-
-            <span>✦</span>
-
-            <strong>Need help?</strong>
-
-            <p>
-              Contact your administrator for assistance.
-            </p>
-
-          </div>
-
-          <button
-            className="emp-project-logout"
-            onClick={handleLogout}
-          >
-            <span>↪</span>
-            Sign Out
-          </button>
-
-          <div className="emp-project-version">
-            TechFlow ERP
-            <span>● Online</span>
-          </div>
-
-        </div>
-
-      </aside>
+      <Sidebar
+  role="employee"
+  activeMenu="My Projects"
+  onLogout={handleLogout}
+/>
 
       {/* =================================
           MAIN CONTENT

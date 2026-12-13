@@ -29,29 +29,6 @@
   outline-offset: 2px;
 }
 
-/* ==========================================
-   SIDEBAR
-========================================== */
-
-.emp-project-sidebar {
-  width: 255px;
-  min-width: 255px;
-  min-height: 100vh;
-
-  background: #075C4B;
-  color: #ffffff;
-
-  display: flex;
-  flex-direction: column;
-
-  padding: 25px 17px 18px;
-
-  position: sticky;
-  top: 0;
-  height: 100vh;
-  overflow-y: auto;
-}
-
 .emp-project-brand {
   display: flex;
   align-items: center;
@@ -242,15 +219,19 @@
   color: #8DE2BC;
 }
 
+
 /* ==========================================
-   MAIN CONTENT
+   MAIN CONTENT - SIDEBAR SPACING FIX
 ========================================== */
 
 .emp-project-main {
   flex: 1;
   min-width: 0;
+  width: calc(100% - 258px);
+  margin-left: 258px;
   background: #F7F5EE;
 }
+
 
 /* ==========================================
    TOPBAR
@@ -1810,10 +1791,6 @@
 
 @media (max-width: 850px) {
 
-  .emp-project-sidebar {
-    width: 210px;
-    min-width: 210px;
-  }
 
   .emp-project-content {
     padding: 25px 20px;
@@ -1843,56 +1820,6 @@
 ========================================== */
 
 @media (max-width: 600px) {
-
-  .emp-project-page {
-    display: block;
-  }
-
-  .emp-project-sidebar {
-    position: relative;
-
-    width: 100%;
-    min-width: 100%;
-
-    height: auto;
-    min-height: auto;
-
-    padding: 15px;
-
-    overflow: visible;
-  }
-
-  .emp-project-brand {
-    padding-bottom: 15px;
-
-    margin-bottom: 14px;
-  }
-
-  .emp-project-menu-title,
-  .emp-project-sidebar-bottom {
-    display: none;
-  }
-
-  .emp-project-navigation {
-    flex-direction: row;
-
-    overflow-x: auto;
-
-    gap: 7px;
-
-    padding-bottom: 5px;
-  }
-
-  .emp-project-navigation button {
-    width: auto;
-
-    min-width: max-content;
-
-    padding: 10px 12px;
-
-    font-size: 11px;
-  }
-
   .emp-project-topbar {
     min-height: 65px;
 
@@ -2106,4 +2033,28 @@
     transition-duration: 0.01ms !important;
   }
 
+}
+
+/* ==========================================
+   SIDEBAR RESPONSIVE LAYOUT FIX
+========================================== */
+
+/* Tablet */
+@media (max-width: 850px) {
+  .emp-project-main {
+    width: calc(100% - 200px);
+    margin-left: 200px;
+  }
+}
+
+/* Mobile */
+@media (max-width: 600px) {
+  .emp-project-page {
+    flex-direction: column;
+  }
+
+  .emp-project-main {
+    width: 100%;
+    margin-left: 0;
+  }
 }

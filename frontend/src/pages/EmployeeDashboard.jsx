@@ -1,6 +1,7 @@
 import React, { useEffect, useMemo, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import Swal from "sweetalert2";
+import Sidebar from "../components/Sidebar";
 import "./EmployeeDashboard.css";
 
 const API = "http://localhost:5000/api";
@@ -395,93 +396,12 @@ function EmployeeDashboard() {
 
   return (
     <div className="ed-layout">
-
-      {/* SIDEBAR */}
-      <aside className="ed-sidebar">
-
-        <div className="ed-brand">
-          <div className="ed-brand-icon">✦</div>
-
-          <div>
-            <h2>TechFlow ERP</h2>
-            <p>Manage · Build · Grow</p>
-          </div>
-        </div>
-
-        <div className="ed-nav-label">WORKSPACE</div>
-
-        <nav className="ed-navigation">
-
-          <button
-            className={activeMenu === "Dashboard" ? "active" : ""}
-            onClick={() => scrollToSection("ed-dashboard", "Dashboard")}
-          >
-            <span>▦</span>
-            Dashboard
-          </button>
-
-        <button
-  className={activeMenu === "My Tasks" ? "active" : ""}
-  onClick={() => navigate("/employee/tasks")}
->
-  <span>▤</span>
-  My Tasks
-  <small>{tasks.length}</small>
-</button>
-          <button
-  className={activeMenu === "My Projects" ? "active" : ""}
-  onClick={() => navigate("/employee/projects")}
->
-  <span>▱</span>
-  My Projects
-  <small>{projects.length}</small>
-</button>
-
-
-          <button
-            className={activeMenu === "Notifications" ? "active" : ""}
-            onClick={() => {
-              setShowNotifications((prev) => !prev);
-              setActiveMenu("Notifications");
-            }}
-          >
-            <span>♧</span>
-            Notifications
-            {activities.length > 0 && (
-              <small>{activities.length}</small>
-            )}
-          </button>
-
-          <button
-            className={activeMenu === "My Profile" ? "active" : ""}
-            onClick={() => scrollToSection("ed-profile", "My Profile")}
-          >
-            <span>♙</span>
-            My Profile
-          </button>
-
-        </nav>
-
-        <div className="ed-sidebar-bottom">
-
-          <div className="ed-sidebar-promo">
-            <div className="ed-promo-icon">✧</div>
-            <h4>Stay Productive</h4>
-            <p>Small progress every day creates great results.</p>
-          </div>
-
-          <button className="ed-logout" onClick={handleLogout}>
-            <span>⇥</span>
-            Sign Out
-          </button>
-
-          <div className="ed-sidebar-footer">
-            <span>TechFlow ERP</span>
-            <span className="ed-online">● Online</span>
-          </div>
-
-        </div>
-      </aside>
+{/* SHARED EMPLOYEE SIDEBAR */}
+<Sidebar
+  role="employee"
+  activeMenu="Dashboard"
+  onLogout={handleLogout}
+/>
 
       {/* MAIN */}
       <main className="ed-main" id="ed-dashboard">
