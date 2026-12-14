@@ -210,10 +210,10 @@ router.get(
       }
 
       // Fetch resources for this task
-      const resources = await TaskResource.find({
-        task: task._id,
-      }).sort({ createdAt: -1 });
-
+     const resources = await TaskResource.find({
+  task: task._id,
+  project: task.project,
+}).sort({ createdAt: -1 });
       return res.status(200).json({
         success: true,
         count: resources.length,
@@ -538,6 +538,68 @@ router.get(
   }
 );
 
+
+// ==========================================
+// GET: Project Manager views resources for a task
+// ==========================================
+router.get(
+  "/resources/:taskId",
+  authorize("project_manager"),
+  async (req, res) => {
+    try {
+      const { taskId } = req.params;
+
+      if (!mongoose.Types.ObjectId.isValid(taskId)) {
+        return res.status(400).json({
+          success: false,
+          message: "Invalid task ID",
+        });
+      }
+
+      const task = await Task.findById(taskId);
+
+      if (!task) {
+        return res.status(404).json({
+          success: false,
+          message: "Task not found",
+        });
+      }
+
+      // Verify that the logged-in PM owns this task's project
+      const project = await Project.findOne({
+        _id: task.project,
+        projectManager: req.user.userId,
+      });
+
+      if (!project) {
+        return res.status(403).json({
+          success: false,
+          message: "You are not allowed to view these resources",
+        });
+      }
+
+      const resources = await TaskResource.find({
+        task: task._id,
+        project: project._id,
+      })
+        .populate("sharedBy", "name email")
+        .sort({ createdAt: -1 });
+
+      return res.status(200).json({
+        success: true,
+        count: resources.length,
+        resources,
+      });
+    } catch (error) {
+      console.error("Fetch PM task resources error:", error);
+
+      return res.status(500).json({
+        success: false,
+        message: "Failed to fetch task resources",
+      });
+    }
+  }
+);
 
 
 module.exports = router;

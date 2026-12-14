@@ -8,15 +8,17 @@
   --emt-primary: #08785e;
   --emt-primary-dark: #075b49;
   --emt-primary-light: #e8f5f0;
-  --emt-ivory: #f7f8f4;
+  --emt-ivory: #f6f8f5;
   --emt-white: #ffffff;
   --emt-text: #1d302a;
   --emt-muted: #7c8983;
-  --emt-border: #e8ede9;
+  --emt-border: #e6ece7;
   --emt-shadow: 0 8px 28px rgba(28, 55, 43, 0.055);
 }
 
-/* RESET */
+/* =========================================================
+   RESET & BASE
+========================================================= */
 
 .emt-page,
 .emt-page * {
@@ -29,6 +31,7 @@
   background: var(--emt-ivory);
   color: var(--emt-text);
   font-family: Inter, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  -webkit-font-smoothing: antialiased;
 }
 
 .emt-page button,
@@ -58,14 +61,16 @@
   width: 255px;
   min-width: 255px;
   min-height: 100vh;
+  height: 100vh;
   padding: 27px 18px 20px;
   display: flex;
   flex-direction: column;
-  background: #fff;
-  border-right: 1px solid var(--emt-border);
   position: sticky;
   top: 0;
-  height: 100vh;
+  background: linear-gradient(180deg, #064b3c 0%, #08785b 100%);
+  color: #fff;
+  border-right: 1px solid rgba(255, 255, 255, 0.08);
+  box-shadow: 5px 0 24px rgba(12, 55, 40, 0.07);
 }
 
 .emt-brand {
@@ -78,19 +83,21 @@
 .emt-brand-icon {
   width: 43px;
   height: 43px;
+  flex-shrink: 0;
   border-radius: 14px;
   display: grid;
   place-items: center;
-  color: #fff;
-  background: linear-gradient(145deg, #0b9472, #075b49);
+  background: #f3f5ec;
+  color: #075b48;
   font-size: 15px;
   font-weight: 800;
   letter-spacing: -0.5px;
-  box-shadow: 0 5px 12px rgba(8, 120, 94, 0.18);
+  box-shadow: 0 5px 12px rgba(0, 0, 0, 0.12);
 }
 
 .emt-brand h3 {
   margin: 0;
+  color: #fff;
   font-size: 15px;
   font-weight: 750;
   letter-spacing: -0.3px;
@@ -99,7 +106,7 @@
 .emt-brand span {
   display: block;
   margin-top: 4px;
-  color: #96a29b;
+  color: #c5ded3;
   font-size: 10px;
   font-weight: 600;
   letter-spacing: 0.8px;
@@ -108,7 +115,7 @@
 .emt-sidebar-label {
   padding: 0 12px;
   margin-bottom: 12px;
-  color: #a0aaa4;
+  color: #c5ded3;
   font-size: 10px;
   font-weight: 750;
   letter-spacing: 1.2px;
@@ -121,20 +128,21 @@
 }
 
 .emt-nav-item {
+  position: relative;
   width: 100%;
   min-height: 46px;
   padding: 0 13px;
   display: flex;
   align-items: center;
   gap: 12px;
-  border: none;
+  border: 1px solid transparent;
   border-radius: 11px;
   background: transparent;
-  color: #68766e;
+  color: #d9ebe3;
   text-align: left;
   font-size: 13px;
   font-weight: 550;
-  transition: 0.2s ease;
+  transition: all 0.25s ease;
 }
 
 .emt-nav-item > span:first-child {
@@ -144,14 +152,26 @@
 }
 
 .emt-nav-item:hover {
-  color: var(--emt-primary);
-  background: #f2f8f5;
+  color: #fff;
+  background: rgba(255, 255, 255, 0.12);
 }
 
 .emt-nav-item.active {
-  color: var(--emt-primary-dark);
-  background: #eaf5f0;
+  color: #075b48;
+  background: #dcebe1;
   font-weight: 700;
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.08);
+}
+
+.emt-nav-item.active::before {
+  content: "";
+  position: absolute;
+  left: 0;
+  top: 10px;
+  bottom: 10px;
+  width: 3px;
+  border-radius: 0 5px 5px 0;
+  background: #08785e;
 }
 
 .emt-nav-count {
@@ -162,8 +182,8 @@
   display: grid;
   place-items: center;
   border-radius: 7px;
-  background: #d7eee4;
-  color: var(--emt-primary-dark);
+  background: #c5e4d5;
+  color: #075b48;
   font-size: 10px;
   font-weight: 750;
 }
@@ -177,9 +197,9 @@
   gap: 11px;
   padding: 15px 12px;
   margin-bottom: 18px;
-  border: 1px solid #e6eee8;
+  border: 1px solid rgba(255, 255, 255, 0.16);
   border-radius: 13px;
-  background: #f7faf7;
+  background: rgba(255, 255, 255, 0.10);
 }
 
 .emt-tip-icon {
@@ -189,19 +209,20 @@
   display: grid;
   place-items: center;
   border-radius: 9px;
-  background: #e3f2e9;
-  color: var(--emt-primary);
+  background: rgba(255, 255, 255, 0.16);
+  color: #fff;
 }
 
 .emt-tip-box strong {
   display: block;
+  color: #fff;
   font-size: 11px;
   font-weight: 750;
 }
 
 .emt-tip-box p {
   margin: 5px 0 0;
-  color: #85918a;
+  color: #c5ded3;
   font-size: 10px;
   line-height: 1.6;
 }
@@ -213,18 +234,17 @@
   align-items: center;
   gap: 11px;
   padding: 0 13px;
-  border: 1px solid #f0e8e5;
+  border: 1px solid rgba(255, 255, 255, 0.25);
   border-radius: 10px;
-  background: #fff;
-  color: #a65c4e;
+  background: transparent;
+  color: #fff;
   font-size: 12px;
   font-weight: 650;
-  transition: 0.2s ease;
+  transition: all 0.2s ease;
 }
 
 .emt-logout:hover {
-  background: #fff5f2;
-  border-color: #f0d5ce;
+  background: rgba(255, 255, 255, 0.12);
 }
 
 .emt-logout span {
@@ -235,12 +255,12 @@
   padding: 18px 5px 0;
   display: flex;
   justify-content: space-between;
-  color: #a0aaa4;
+  color: #c5ded3;
   font-size: 10px;
 }
 
 .emt-online {
-  color: #29966f;
+  color: #b9e5d7;
   font-weight: 650;
 }
 
@@ -261,6 +281,7 @@
   justify-content: space-between;
   gap: 20px;
   border-bottom: 1px solid var(--emt-border);
+  background: rgba(246, 248, 245, 0.88);
 }
 
 .emt-top-search {
@@ -273,6 +294,12 @@
   border: 1px solid #e9eeea;
   border-radius: 10px;
   background: #fff;
+  transition: all 0.2s ease;
+}
+
+.emt-top-search:focus-within {
+  border-color: #9bcab1;
+  box-shadow: 0 0 0 4px rgba(8, 120, 94, 0.06);
 }
 
 .emt-top-search > span,
@@ -311,7 +338,7 @@
   background: #fff;
   color: #62746a;
   font-size: 17px;
-  transition: 0.2s ease;
+  transition: all 0.2s ease;
 }
 
 .emt-notification-button:hover {
@@ -411,7 +438,7 @@
   color: var(--emt-primary-dark);
   font-size: 11px;
   font-weight: 650;
-  transition: 0.2s ease;
+  transition: all 0.2s ease;
 }
 
 .emt-refresh-button:hover,
@@ -442,13 +469,14 @@
   border: 1px solid var(--emt-border);
   border-radius: 14px;
   background: #fff;
-  box-shadow: 0 3px 12px rgba(30, 55, 42, 0.025);
+  box-shadow: 0 5px 18px rgba(25, 55, 38, 0.035);
   transition: transform 0.2s ease, box-shadow 0.2s ease;
 }
 
 .emt-summary-card:hover {
-  transform: translateY(-2px);
-  box-shadow: var(--emt-shadow);
+  transform: translateY(-3px);
+  border-color: #c9dfd0;
+  box-shadow: 0 12px 28px rgba(25, 65, 43, 0.075);
 }
 
 .emt-summary-top {
@@ -500,6 +528,7 @@
   font-size: 28px;
   font-weight: 780;
   letter-spacing: -1px;
+  font-variant-numeric: tabular-nums;
 }
 
 .emt-summary-card p {
@@ -575,6 +604,7 @@
   border: 1px solid var(--emt-border);
   border-radius: 13px;
   background: #fff;
+  box-shadow: 0 4px 16px rgba(25, 55, 38, 0.025);
 }
 
 .emt-filter-row {
@@ -608,6 +638,7 @@
 
 .emt-filter-row select {
   cursor: pointer;
+  transition: border-color 0.2s ease, box-shadow 0.2s ease;
 }
 
 .emt-clear-filter {
@@ -684,7 +715,7 @@
 .emt-table th {
   height: 43px;
   padding: 0 15px;
-  background: #fafbf9;
+  background: #f7faf7;
   color: #929d96;
   font-size: 9px;
   font-weight: 750;
@@ -701,11 +732,11 @@
 }
 
 .emt-table tbody tr {
-  transition: background 0.15s ease;
+  transition: background 0.2s ease;
 }
 
 .emt-table tbody tr:hover {
-  background: #fbfdfb;
+  background: #f5faf6;
 }
 
 .emt-task-name {
@@ -742,6 +773,7 @@
   color: #304238;
   font-size: 11px;
   font-weight: 700;
+  letter-spacing: -0.15px;
   text-overflow: ellipsis;
   white-space: nowrap;
 }
@@ -816,6 +848,7 @@
   font-size: 9px;
   font-weight: 700;
   cursor: pointer;
+  transition: all 0.2s ease;
 }
 
 .emt-status-select.emt-todo {
@@ -833,6 +866,11 @@
   color: #39815d;
 }
 
+.emt-status-select:focus {
+  border-color: #a8cdb5;
+  outline: none;
+}
+
 .emt-action-button {
   width: 31px;
   height: 31px;
@@ -842,7 +880,7 @@
   color: #718278;
   font-size: 19px;
   line-height: 1;
-  transition: 0.2s ease;
+  transition: all 0.2s ease;
 }
 
 .emt-action-button:hover {
@@ -957,6 +995,7 @@
   color: #68796f;
   font-size: 10px;
   font-weight: 600;
+  transition: all 0.2s ease;
 }
 
 .emt-pagination-buttons button:disabled {
@@ -973,6 +1012,7 @@
   border-color: var(--emt-primary);
   background: var(--emt-primary);
   color: #fff;
+  box-shadow: 0 3px 9px rgba(8, 120, 94, 0.18);
 }
 
 /* =========================================================
@@ -1030,7 +1070,7 @@
   align-items: flex-start;
   justify-content: space-between;
   gap: 15px;
-  background: linear-gradient(115deg, #f0f8f3, #fbfcf9);
+  background: linear-gradient(115deg, #edf7f0, #f8faf6);
   border-bottom: 1px solid #e9f0eb;
 }
 
@@ -1066,6 +1106,13 @@
   color: var(--emt-primary);
 }
 
+.emt-modal-header > button:focus-visible,
+.emt-resource-link:focus-visible,
+.emt-pagination-buttons button:focus-visible {
+  outline: 3px solid rgba(8, 120, 94, 0.18);
+  outline-offset: 2px;
+}
+
 .emt-workspace-project {
   margin: 6px 0 0;
   color: #84948a;
@@ -1073,6 +1120,8 @@
 }
 
 .emt-modal-body {
+  flex: 1;
+  min-height: 0;
   padding: 22px 25px;
   overflow-y: auto;
 }
@@ -1105,6 +1154,12 @@
   border: 1px solid #e9eee9;
   border-radius: 13px;
   background: #fff;
+  box-shadow: 0 3px 12px rgba(25, 55, 38, 0.025);
+  transition: border-color 0.2s ease, box-shadow 0.2s ease;
+}
+
+.emt-workspace-section:hover {
+  border-color: #d8e8dc;
 }
 
 .emt-workspace-section-heading {
@@ -1258,12 +1313,15 @@
   border: 1px solid #e9eee9;
   border-radius: 10px;
   background: #fcfdfb;
-  transition: border-color 0.2s ease, background 0.2s ease;
+  box-shadow: 0 2px 8px rgba(25, 55, 38, 0.02);
+  transition: all 0.2s ease;
 }
 
 .emt-resource-card:hover {
+  transform: translateY(-1px);
   border-color: #c8e1d1;
   background: #f8fcf8;
+  box-shadow: 0 5px 14px rgba(25, 55, 38, 0.055);
 }
 
 .emt-resource-icon {
@@ -1317,7 +1375,7 @@
   font-size: 9px;
   font-weight: 750;
   text-decoration: none;
-  transition: 0.2s ease;
+  transition: all 0.2s ease;
 }
 
 .emt-resource-link:hover {
@@ -1473,6 +1531,7 @@
   color: #fff;
   font-size: 11px;
   font-weight: 750;
+  letter-spacing: 0.1px;
   box-shadow: 0 5px 12px rgba(8, 120, 94, 0.15);
   transition: transform 0.2s ease, box-shadow 0.2s ease;
 }
@@ -1485,6 +1544,11 @@
 .emt-submit-button:disabled {
   cursor: not-allowed;
   opacity: 0.65;
+}
+
+.emt-submit-button:focus-visible {
+  outline: 3px solid rgba(8, 120, 94, 0.25);
+  outline-offset: 3px;
 }
 
 /* =========================================================
@@ -1564,7 +1628,7 @@
     min-height: auto;
     padding: 13px 16px;
     border-right: none;
-    border-bottom: 1px solid var(--emt-border);
+    border-bottom: 1px solid rgba(255, 255, 255, 0.12);
   }
 
   .emt-brand {

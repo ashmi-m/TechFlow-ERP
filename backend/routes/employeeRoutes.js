@@ -44,6 +44,46 @@ router.get(
   }
 );
 
+
+// GET: Retrieve logged-in employee's own profile
+router.get("/my-profile", async (req, res) => {
+  try {
+    const user = await User.findById(req.user.userId);
+
+    if (!user) {
+      return res.status(404).json({
+        success: false,
+        message: "User account not found",
+      });
+    }
+
+    const employee = await Employee.findOne({
+      email: user.email,
+    });
+
+    if (!employee) {
+      return res.status(404).json({
+        success: false,
+        message: "Employee profile not found",
+      });
+    }
+
+    return res.status(200).json({
+      success: true,
+      employee,
+    });
+  } catch (error) {
+    console.error("Fetch own employee profile error:", error);
+
+    return res.status(500).json({
+      success: false,
+      message: "Failed to fetch employee profile",
+    });
+  }
+});
+
+
+
 // GET: Retrieve one employee
 router.get(
   "/:id",

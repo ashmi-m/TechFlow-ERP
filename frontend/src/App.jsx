@@ -39,6 +39,7 @@ import AdminProjectDetails from "./pages/AdminProjectDetails";
 import Projectmanagerreports from "./pages/Projectmanagerreports";
 import ProjectManagerManagement from "./pages/ProjectManagerManagement";
 import AdminReports from "./pages/AdminReports";
+import EmployeeProfile from "./pages/EmployeeProfile";
 
 function App() {
   return (
@@ -206,7 +207,10 @@ function App() {
             path="/employee/attendance"
             element={<EmployeeAttendance />}
           />
-
+<Route
+  path="/employee/profile"
+  element={<EmployeeProfile />}
+/>
         </Route>
 
         {/* Unknown Routes */}
