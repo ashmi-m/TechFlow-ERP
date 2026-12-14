@@ -12,6 +12,7 @@ const employeeRoutes = require('./routes/employeeRoutes');
 const departmentRoutes = require("./routes/departmentRoutes");
 const projectRoutes = require('./routes/projectRoutes');
 const taskRoutes = require('./routes/taskRoutes');
+const taskCollaborationRoutes = require('./routes/taskCollaborationRoutes');
 const activityRoutes = require("./routes/activityRoutes");
 const attendanceRoutes = require("./routes/attendanceRoutes");
 const projectManagerRoutes = require('./routes/projectManagerRoutes');
@@ -51,6 +52,7 @@ app.use('/api/departments', departmentRoutes);
 
 app.use('/api/projects', protect, projectRoutes);
 app.use('/api/tasks', taskRoutes);
+app.use('/api/task-collaboration', taskCollaborationRoutes);
 app.use('/api/activities', activityRoutes);
 app.use('/api/attendance', protect, attendanceRoutes);
 app.use('/api/project-managers', projectManagerRoutes);
