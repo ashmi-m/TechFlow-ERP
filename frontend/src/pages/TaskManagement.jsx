@@ -26,7 +26,12 @@ function TaskManagement() {
   const [view, setView] = useState("list");
 // EDIT TASK STATES
 const [editingTask, setEditingTask] = useState(null);
-
+// TASK SUBMISSION REVIEW STATES
+const [selectedTask, setSelectedTask] = useState(null);
+const [submissions, setSubmissions] = useState([]);
+const [loadingSubmissions, setLoadingSubmissions] = useState(false);
+const [reviewComment, setReviewComment] = useState("");
+const [reviewingSubmission, setReviewingSubmission] = useState(false);
 const [editForm, setEditForm] = useState({
   taskName: "",
   project: "",
@@ -430,6 +435,153 @@ const handleDeleteTask = async (task) => {
       title: "Delete Failed",
       text: err.message,
     });
+  }
+};
+// FETCH SUBMISSIONS FOR A TASK
+const openSubmissionModal = async (task) => {
+  try {
+    setSelectedTask(task);
+    setSubmissions([]);
+    setLoadingSubmissions(true);
+    setReviewComment("");
+
+    const token =
+      localStorage.getItem("token") ||
+      sessionStorage.getItem("token");
+
+    if (!token) {
+      throw new Error("Authentication required. Please login again.");
+    }
+
+    const response = await fetch(
+      `${API_URL}/task-collaboration/project-submissions/${task._id}`,
+      {
+        method: "GET",
+        headers: {
+          Authorization: `Bearer ${token}`,
+        },
+      }
+    );
+
+    const data = await response.json();
+
+    if (!response.ok) {
+      throw new Error(data.message || "Failed to fetch submissions.");
+    }
+
+    setSubmissions(data.submissions || []);
+  } catch (err) {
+    console.error("Fetch Submissions Error:", err);
+
+    setSelectedTask(null);
+
+    Swal.fire({
+      icon: "error",
+      title: "Unable to Load Submissions",
+      text: err.message,
+    });
+  } finally {
+    setLoadingSubmissions(false);
+  }
+};
+
+// CLOSE SUBMISSION MODAL
+const closeSubmissionModal = () => {
+  setSelectedTask(null);
+  setSubmissions([]);
+  setReviewComment("");
+};
+
+// REVIEW EMPLOYEE SUBMISSION
+const handleReviewSubmission = async (submissionId, reviewStatus) => {
+  if (
+    reviewStatus === "Changes Requested" &&
+    !reviewComment.trim()
+  ) {
+    Swal.fire({
+      icon: "warning",
+      title: "Feedback Required",
+      text: "Please enter a comment before requesting changes.",
+    });
+
+    return;
+  }
+
+  const confirmation = await Swal.fire({
+    title:
+      reviewStatus === "Approved"
+        ? "Approve this submission?"
+        : "Request changes?",
+    text:
+      reviewStatus === "Approved"
+        ? "The employee submission will be marked as approved."
+        : "Your feedback will be sent with the changes request.",
+    icon: "question",
+    showCancelButton: true,
+    confirmButtonText:
+      reviewStatus === "Approved"
+        ? "Yes, Approve"
+        : "Yes, Request Changes",
+    cancelButtonText: "Cancel",
+  });
+
+  if (!confirmation.isConfirmed) return;
+
+  try {
+    setReviewingSubmission(true);
+
+    const token =
+      localStorage.getItem("token") ||
+      sessionStorage.getItem("token");
+
+    if (!token) {
+      throw new Error("Authentication required. Please login again.");
+    }
+
+    const response = await fetch(
+      `${API_URL}/task-collaboration/review/${submissionId}`,
+      {
+        method: "PUT",
+        headers: {
+          "Content-Type": "application/json",
+          Authorization: `Bearer ${token}`,
+        },
+        body: JSON.stringify({
+          reviewStatus,
+          reviewComment:
+            reviewStatus === "Changes Requested"
+              ? reviewComment.trim()
+              : "",
+        }),
+      }
+    );
+
+    const data = await response.json();
+
+    if (!response.ok) {
+      throw new Error(data.message || "Failed to review submission.");
+    }
+
+    await Swal.fire({
+      icon: "success",
+      title: "Review Submitted",
+      text: data.message || "Submission reviewed successfully.",
+    });
+
+    // Refresh submissions for the currently selected task
+    if (selectedTask) {
+      await openSubmissionModal(selectedTask);
+    }
+  } catch (err) {
+    console.error("Review Submission Error:", err);
+
+    Swal.fire({
+      icon: "error",
+      title: "Review Failed",
+      text: err.message,
+    });
+  } finally {
+    setReviewingSubmission(false);
   }
 };
 
@@ -900,8 +1052,20 @@ const handleDeleteTask = async (task) => {
       title="Edit Task"
       onClick={() => openEditModal(task)}
     >
+
+
       ✎
     </button>
+
+    {/* VIEW SUBMISSIONS BUTTON */}
+<button
+  type="button"
+  className="tm-submission-btn"
+  title="View Employee Submissions"
+  onClick={() => openSubmissionModal(task)}
+>
+  ☷
+</button>
 
     {/* DELETE BUTTON */}
     <button
@@ -1195,6 +1359,165 @@ const handleDeleteTask = async (task) => {
 
     </div>
 
+  </div>
+)}
+{/* TASK SUBMISSION REVIEW MODAL */}
+{selectedTask && (
+  <div className="tm-modal-overlay">
+    <div className="tm-modal tm-submission-modal">
+
+      <div className="tm-modal-header">
+        <div>
+          <h2>Task Submissions</h2>
+          <p>{selectedTask.name}</p>
+        </div>
+
+        <button
+          type="button"
+          className="tm-modal-close"
+          onClick={closeSubmissionModal}
+        >
+          ×
+        </button>
+      </div>
+
+      {loadingSubmissions ? (
+        <p className="tm-submission-message">
+          Loading submissions...
+        </p>
+      ) : submissions.length === 0 ? (
+        <p className="tm-submission-message">
+          No submissions found for this task.
+        </p>
+      ) : (
+        <div className="tm-submission-list">
+
+          {submissions.map((submission) => (
+            <div
+              className="tm-submission-card"
+              key={submission._id}
+            >
+              <div className="tm-submission-info">
+                <h3>
+                  {submission.employee?.name || "Employee"}
+                </h3>
+
+                <span
+                  className={`tm-review-status ${
+                    submission.reviewStatus === "Approved"
+                      ? "approved"
+                      : submission.reviewStatus === "Changes Requested"
+                      ? "changes-requested"
+                      : "pending"
+                  }`}
+                >
+                  {submission.reviewStatus || "Pending Review"}
+                </span>
+              </div>
+
+              <div className="tm-submission-detail">
+                <strong>Submitted Description</strong>
+                <p>
+                  {submission.description || "No description provided."}
+                </p>
+              </div>
+
+              <div className="tm-submission-detail">
+                <strong>Work Link</strong>
+
+                {submission.externalLink ? (
+                  <a
+                    href={submission.externalLink}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                  >
+                    Open Submitted Work ↗
+                  </a>
+                ) : (
+                  <p>No work link provided.</p>
+                )}
+              </div>
+
+              <div className="tm-submission-detail">
+                <strong>Submitted On</strong>
+                <p>
+                  {submission.createdAt
+                    ? new Date(submission.createdAt).toLocaleString()
+                    : "Not available"}
+                </p>
+              </div>
+
+              {submission.reviewComment && (
+                <div className="tm-submission-detail">
+                  <strong>Previous Review Comment</strong>
+                  <p>{submission.reviewComment}</p>
+                </div>
+              )}
+
+              <div className="tm-submission-review-actions">
+
+                <textarea
+                  placeholder="Enter feedback when requesting changes..."
+                  value={reviewComment}
+                  onChange={(e) =>
+                    setReviewComment(e.target.value)
+                  }
+                  rows="3"
+                />
+
+                <div className="tm-submission-buttons">
+
+                  <button
+                    type="button"
+                    className="tm-approve-btn"
+                    disabled={
+                      reviewingSubmission ||
+                      submission.reviewStatus === "Approved"
+                    }
+                    onClick={() =>
+                      handleReviewSubmission(
+                        submission._id,
+                        "Approved"
+                      )
+                    }
+                  >
+                    Approve
+                  </button>
+
+                  <button
+                    type="button"
+                    className="tm-request-changes-btn"
+                    disabled={reviewingSubmission}
+                    onClick={() =>
+                      handleReviewSubmission(
+                        submission._id,
+                        "Changes Requested"
+                      )
+                    }
+                  >
+                    Request Changes
+                  </button>
+
+                </div>
+              </div>
+
+            </div>
+          ))}
+
+        </div>
+      )}
+
+      <div className="tm-modal-actions">
+        <button
+          type="button"
+          className="tm-modal-cancel"
+          onClick={closeSubmissionModal}
+        >
+          Close
+        </button>
+      </div>
+
+    </div>
   </div>
 )}
 

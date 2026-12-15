@@ -1910,3 +1910,54 @@
     transition-duration: 0.01ms !important;
   }
 }
+/* SUBMISSION HISTORY */
+
+.emt-submission-history {
+  margin-top: 22px;
+  padding-top: 18px;
+  border-top: 1px solid #e8eeeb;
+}
+
+.emt-submission-history h4 {
+  margin: 0 0 14px;
+  color: #183b32;
+  font-size: 15px;
+  font-weight: 700;
+}
+
+.emt-history-item {
+  padding: 14px;
+  margin-bottom: 10px;
+  border: 1px solid #e5eeea;
+  border-radius: 12px;
+  background: #f9fcfa;
+}
+
+.emt-history-item > div:first-child {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 10px;
+}
+
+.emt-history-item strong {
+  color: #24483d;
+  font-size: 13px;
+}
+
+.emt-history-item > div:first-child span {
+  color: #82918a;
+  font-size: 12px;
+}
+
+.emt-history-item .emt-review-status {
+  display: inline-flex;
+  margin-bottom: 8px;
+}
+
+.emt-history-item p {
+  margin: 8px 0 0;
+  color: #65756d;
+  font-size: 13px;
+  line-height: 1.6;
+}

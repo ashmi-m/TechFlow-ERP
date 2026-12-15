@@ -82,7 +82,85 @@ router.get("/my-profile", async (req, res) => {
   }
 });
 
+// PUT: Update logged-in employee's own profile
+router.put(
+  "/my-profile",
+  upload.single("photo"),
+  async (req, res) => {
+    let uploadedPhoto = null;
 
+    try {
+      const user = await User.findById(req.user.userId);
+
+      if (!user) {
+        return res.status(404).json({
+          success: false,
+          message: "User account not found",
+        });
+      }
+
+      const employee = await Employee.findOne({
+        email: user.email,
+      });
+
+      if (!employee) {
+        return res.status(404).json({
+          success: false,
+          message: "Employee profile not found",
+        });
+      }
+
+      // Only allow these fields to be updated
+      if (req.body.phone !== undefined) {
+        employee.phone = req.body.phone;
+      }
+
+      if (req.body.skills !== undefined) {
+        employee.skills = Array.isArray(req.body.skills)
+          ? req.body.skills
+          : req.body.skills
+              .split(",")
+              .map((skill) => skill.trim())
+              .filter(Boolean);
+      }
+
+      // Upload new profile photo if provided
+      if (req.file) {
+        uploadedPhoto = await new Promise((resolve, reject) => {
+          const stream = cloudinary.uploader.upload_stream(
+            {
+              folder: "techflow/employees",
+              resource_type: "image",
+            },
+            (error, result) => {
+              if (error) reject(error);
+              else resolve(result);
+            }
+          );
+
+          stream.end(req.file.buffer);
+        });
+
+        employee.photo = uploadedPhoto.secure_url;
+      }
+
+      await employee.save();
+
+      return res.status(200).json({
+        success: true,
+        message: "Profile updated successfully",
+        employee,
+      });
+    } catch (error) {
+      console.error("Update own profile error:", error);
+
+      return res.status(500).json({
+        success: false,
+        message: "Failed to update profile",
+      });
+    }
+  }
+);
 
 // GET: Retrieve one employee
 router.get(

@@ -1356,3 +1356,195 @@
     transition-duration: 0.01ms !important;
   }
 }
+
+
+/* =====================================
+   TASK SUBMISSION REVIEW
+===================================== */
+
+.tm-submission-btn {
+  border: 1px solid #d8e6df;
+  background: #edf7f1;
+  color: #218653;
+  width: 34px;
+  height: 34px;
+  border-radius: 8px;
+  cursor: pointer;
+  font-size: 17px;
+  transition: 0.2s ease;
+}
+
+.tm-submission-btn:hover {
+  background: #218653;
+  color: #ffffff;
+}
+
+.tm-submission-modal {
+  max-width: 680px;
+  max-height: 85vh;
+  overflow-y: auto;
+}
+
+.tm-submission-message {
+  padding: 25px 10px;
+  text-align: center;
+  color: #68756e;
+}
+
+.tm-submission-list {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  margin-top: 20px;
+}
+
+.tm-submission-card {
+  border: 1px solid #e1e9e4;
+  border-radius: 12px;
+  padding: 18px;
+  background: #ffffff;
+}
+
+.tm-submission-info {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 18px;
+}
+
+.tm-submission-info h3 {
+  margin: 0;
+  color: #263c30;
+  font-size: 17px;
+}
+
+.tm-review-status {
+  padding: 6px 11px;
+  border-radius: 20px;
+  font-size: 11px;
+  font-weight: 700;
+}
+
+.tm-review-status.pending {
+  background: #fff4dc;
+  color: #a66a08;
+}
+
+.tm-review-status.approved {
+  background: #e4f6eb;
+  color: #218653;
+}
+
+.tm-review-status.changes-requested {
+  background: #fff0ed;
+  color: #d35b46;
+}
+
+.tm-submission-detail {
+  margin-bottom: 15px;
+}
+
+.tm-submission-detail strong {
+  display: block;
+  margin-bottom: 6px;
+  color: #374b40;
+  font-size: 13px;
+}
+
+.tm-submission-detail p {
+  margin: 0;
+  color: #69766f;
+  font-size: 13px;
+  line-height: 1.6;
+  overflow-wrap: anywhere;
+}
+
+.tm-submission-detail a {
+  color: #218653;
+  font-size: 13px;
+  font-weight: 600;
+  overflow-wrap: anywhere;
+}
+
+.tm-submission-review-actions {
+  border-top: 1px solid #e8eee9;
+  padding-top: 15px;
+  margin-top: 15px;
+}
+
+.tm-submission-review-actions textarea {
+  width: 100%;
+  box-sizing: border-box;
+  border: 1px solid #dce6df;
+  border-radius: 8px;
+  padding: 12px;
+  resize: vertical;
+  font: inherit;
+  font-size: 13px;
+  outline: none;
+}
+
+.tm-submission-review-actions textarea:focus {
+  border-color: #218653;
+}
+
+.tm-submission-buttons {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin-top: 12px;
+}
+
+.tm-approve-btn,
+.tm-request-changes-btn {
+  border: none;
+  padding: 10px 15px;
+  border-radius: 8px;
+  color: #ffffff;
+  font-weight: 600;
+  cursor: pointer;
+  transition: 0.2s ease;
+}
+
+.tm-approve-btn {
+  background: #218653;
+}
+
+.tm-approve-btn:hover {
+  background: #176b40;
+}
+
+.tm-request-changes-btn {
+  background: #d97757;
+}
+
+.tm-request-changes-btn:hover {
+  background: #bb5c3f;
+}
+
+.tm-approve-btn:disabled,
+.tm-request-changes-btn:disabled {
+  opacity: 0.55;
+  cursor: not-allowed;
+}
+
+@media (max-width: 600px) {
+  .tm-submission-modal {
+    width: 95%;
+    padding: 16px;
+  }
+
+  .tm-submission-info {
+    align-items: flex-start;
+    flex-direction: column;
+  }
+
+  .tm-submission-buttons {
+    flex-direction: column;
+  }
+
+  .tm-submission-buttons button {
+    width: 100%;
+  }
+}

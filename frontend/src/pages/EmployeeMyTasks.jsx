@@ -218,16 +218,30 @@ const EmployeeMyTasks = () => {
   // SELECTED TASK SUBMISSION
   // -------------------------------------------------------
 
-  const selectedSubmission = useMemo(() => {
-    if (!selectedTask) return null;
+ const selectedTaskSubmissions = useMemo(() => {
+  if (!selectedTask) return [];
 
-    return submissions.find((submission) => {
+  return submissions
+    .filter((submission) => {
       const submittedTask =
         submission.task?._id || submission.task;
 
       return String(submittedTask) === String(selectedTask._id);
-    }) || null;
-  }, [selectedTask, submissions]);
+    })
+    .sort(
+      (a, b) =>
+        new Date(b.createdAt || 0) -
+        new Date(a.createdAt || 0)
+    );
+}, [selectedTask, submissions]);
+
+// Latest submission
+const selectedSubmission = selectedTaskSubmissions[0] || null;
+
+// Employee can submit again only when changes are requested
+const canResubmit =
+  !selectedSubmission ||
+  selectedSubmission.reviewStatus === "Changes Requested";
 
   // -------------------------------------------------------
   // SUMMARY
@@ -437,6 +451,19 @@ const EmployeeMyTasks = () => {
     event.preventDefault();
 
     if (!selectedTask) return;
+    if (!canResubmit) {
+  Swal.fire({
+    icon: "info",
+    title: "Submission Not Available",
+    text:
+      selectedSubmission?.reviewStatus === "Approved"
+        ? "Your work has already been approved."
+        : "Your previous submission is waiting for Project Manager review.",
+    confirmButtonColor: "#08785e",
+  });
+
+  return;
+}
 
     if (
       !submissionDescription.trim() &&
@@ -1232,126 +1259,161 @@ const EmployeeMyTasks = () => {
                 )}
               </section>
 
-              {/* SUBMISSION REVIEW STATUS */}
-              <section className="emt-workspace-section">
-                <div className="emt-workspace-section-heading">
-                  <div>
-                    <span className="emt-section-eyebrow">
-                      SUBMISSION TRACKER
-                    </span>
-                    <h3>Review Status</h3>
-                    <p>Track feedback from your Project Manager.</p>
-                  </div>
-                </div>
+{/* SUBMISSION REVIEW STATUS */}
+<section className="emt-workspace-section">
+  <div className="emt-workspace-section-heading">
+    <div>
+      <span className="emt-section-eyebrow">
+        SUBMISSION TRACKER
+      </span>
+      <h3>Review Status</h3>
+      <p>Track feedback and previous submissions from your Project Manager.</p>
+    </div>
 
-                {selectedSubmission ? (
-                  <>
-                    <div
-                      className={`emt-review-status ${getReviewClass(
-                        selectedSubmission.reviewStatus
-                      )}`}
-                    >
-                      <span className="emt-review-status-dot"></span>
-                      {selectedSubmission.reviewStatus ||
-                        "Pending Review"}
-                    </div>
+    <span className="emt-section-count">
+      {selectedTaskSubmissions.length}
+    </span>
+  </div>
 
-                    {selectedSubmission.reviewComment && (
-                      <div className="emt-review-feedback">
-                        <label>Manager Feedback</label>
-                        <p>{selectedSubmission.reviewComment}</p>
-                      </div>
-                    )}
+  {selectedSubmission ? (
+    <>
+      <div
+        className={`emt-review-status ${getReviewClass(
+          selectedSubmission.reviewStatus
+        )}`}
+      >
+        <span className="emt-review-status-dot"></span>
+        {selectedSubmission.reviewStatus || "Pending Review"}
+      </div>
 
-                    {selectedSubmission.externalLink && (
-                      <div className="emt-detail-item">
-                        <label>Submitted Link</label>
-                        <a
-                          href={selectedSubmission.externalLink}
-                          target="_blank"
-                          rel="noopener noreferrer"
-                          className="emt-submission-link"
-                        >
-                          View submitted work ↗
-                        </a>
-                      </div>
-                    )}
+      {selectedSubmission.reviewComment && (
+        <div className="emt-review-feedback">
+          <label>Latest Manager Feedback</label>
+          <p>{selectedSubmission.reviewComment}</p>
+        </div>
+      )}
 
-                    {selectedSubmission.description && (
-                      <div className="emt-detail-item">
-                        <label>Your Submitted Description</label>
-                        <p>{selectedSubmission.description}</p>
-                      </div>
-                    )}
-                  </>
-                ) : (
-                  <div className="emt-workspace-message">
-                    You haven't submitted work for this task yet.
-                  </div>
-                )}
-              </section>
+      {selectedSubmission.externalLink && (
+        <div className="emt-detail-item">
+          <label>Latest Submitted Link</label>
+          <a
+            href={selectedSubmission.externalLink}
+            target="_blank"
+            rel="noopener noreferrer"
+            className="emt-submission-link"
+          >
+            View submitted work ↗
+          </a>
+        </div>
+      )}
 
-              {/* WORK SUBMISSION */}
-              <section className="emt-workspace-section emt-submit-section">
-                <div className="emt-workspace-section-heading">
-                  <div>
-                    <span className="emt-section-eyebrow">
-                      YOUR WORK
-                    </span>
-                    <h3>Submit Your Work</h3>
-                    <p>
-                      Share a short update and a link to your completed work.
-                    </p>
-                  </div>
-                </div>
+      {selectedSubmission.description && (
+        <div className="emt-detail-item">
+          <label>Latest Submitted Description</label>
+          <p>{selectedSubmission.description}</p>
+        </div>
+      )}
 
-                <form onSubmit={handleSubmitWork}>
-                  <div className="emt-submission-field">
-                    <label htmlFor="emt-submission-description">
-                      Work Description
-                    </label>
-                    <textarea
-                      id="emt-submission-description"
-                      rows="4"
-                      placeholder="Describe what you completed..."
-                      value={submissionDescription}
-                      onChange={(e) =>
-                        setSubmissionDescription(e.target.value)
-                      }
-                    />
-                  </div>
+      {selectedTaskSubmissions.length > 1 && (
+        <div className="emt-submission-history">
+          <h4>Previous Submission History</h4>
 
-                  <div className="emt-submission-field">
-                    <label htmlFor="emt-submission-link">
-                      GitHub / External Link
-                    </label>
-                    <input
-                      id="emt-submission-link"
-                      type="url"
-                      placeholder="https://github.com/your-project"
-                      value={submissionLink}
-                      onChange={(e) =>
-                        setSubmissionLink(e.target.value)
-                      }
-                    />
-                  </div>
+          {selectedTaskSubmissions.map((submission, index) => (
+            <div
+              className="emt-history-item"
+              key={submission._id}
+            >
+              <div>
+                <strong>
+                  Submission {selectedTaskSubmissions.length - index}
+                </strong>
+                <span>
+                  {formatDate(submission.createdAt)}
+                </span>
+              </div>
 
-                  <div className="emt-submission-note">
-                    You can provide a description, a link, or both.
-                    File uploads can be added in a later update.
-                  </div>
+              <span
+                className={`emt-review-status ${getReviewClass(
+                  submission.reviewStatus
+                )}`}
+              >
+                {submission.reviewStatus || "Pending Review"}
+              </span>
 
-                  <button
-                    type="submit"
-                    className="emt-submit-button"
-                    disabled={submitting}
-                  >
-                    {submitting
-                      ? "Submitting..."
-                      : "Submit Work  →"}
-                  </button>
-                </form>
-              </section>
+              {submission.reviewComment && (
+                <p>{submission.reviewComment}</p>
+              )}
+            </div>
+          ))}
+        </div>
+      )}
+    </>
+  ) : (
+    <div className="emt-workspace-message">
+      You haven't submitted work for this task yet.
+    </div>
+  )}
+</section>
+
+{canResubmit ? (
+  <form onSubmit={handleSubmitWork}>
+    <div className="emt-submission-field">
+      <label htmlFor="emt-submission-description">
+        Work Description
+      </label>
+
+      <textarea
+        id="emt-submission-description"
+        rows="4"
+        placeholder="Describe what you completed..."
+        value={submissionDescription}
+        onChange={(e) =>
+          setSubmissionDescription(e.target.value)
+        }
+      />
+    </div>
+
+    <div className="emt-submission-field">
+      <label htmlFor="emt-submission-link">
+        GitHub / External Link
+      </label>
+
+      <input
+        id="emt-submission-link"
+        type="url"
+        placeholder="https://github.com/your-project"
+        value={submissionLink}
+        onChange={(e) =>
+          setSubmissionLink(e.target.value)
+        }
+      />
+    </div>
+
+    <div className="emt-submission-note">
+      {selectedSubmission
+        ? "Update your work based on the Project Manager's feedback and submit it again."
+        : "You can provide a description, a link, or both."}
+    </div>
+
+    <button
+      type="submit"
+      className="emt-submit-button"
+      disabled={submitting}
+    >
+      {submitting
+        ? "Submitting..."
+        : selectedSubmission
+        ? "Resubmit Work →"
+        : "Submit Work →"}
+    </button>
+  </form>
+) : (
+  <div className="emt-workspace-message">
+    {selectedSubmission?.reviewStatus === "Approved"
+      ? "Your work has been approved. No further submission is required."
+      : "Your work is waiting for Project Manager review. You can submit again if changes are requested."}
+  </div>
+)}
             </div>
 
             <div className="emt-modal-footer">
