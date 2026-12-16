@@ -6,7 +6,7 @@
 .create-task-page {
   display: flex;
   min-height: 100vh;
-  background: #f4f7fc;
+ background: #f5f6ef;
   color: #24344d;
   font-family: "Inter", "Segoe UI", sans-serif;
 }
@@ -16,7 +16,7 @@
 .task-sidebar {
   width: 235px;
   min-width: 235px;
-  background: #142b4d;
+ background: linear-gradient(180deg, #075b48 0%, #08785b 100%);
   color: white;
   display: flex;
   flex-direction: column;
@@ -33,7 +33,8 @@
 .logo-icon {
   width: 34px;
   height: 34px;
-  background: #3478f6;
+background: #f6f4ed;
+color: #08785b;
   border-radius: 9px;
   display: grid;
   place-items: center;
@@ -47,7 +48,7 @@
 
 .task-logo p {
   font-size: 10px;
-  color: #aebdd0;
+ color: #c1ded4;
   margin: 4px 0 0;
 }
 
@@ -60,7 +61,7 @@
 .task-navigation button {
   border: none;
   background: transparent;
-  color: #bdc9d9;
+color: #e4f1ec;
   padding: 12px;
   text-align: left;
   border-radius: 7px;
@@ -70,14 +71,14 @@
 
 .task-navigation button:hover,
 .task-navigation button.active {
-  background: #3478f6;
+  background: #08785b;
   color: white;
 }
 
 .task-sidebar-bottom {
   margin-top: auto;
   padding: 15px 8px;
-  border-top: 1px solid #30445f;
+ border-top: 1px solid rgba(255, 255, 255, 0.18);
   font-size: 12px;
 }
 
@@ -93,7 +94,7 @@
 .task-sidebar-bottom button {
   display: block;
   margin-top: 22px;
-  color: #bdc9d9;
+ color: #d8ebe4;
   background: transparent;
   border: none;
   cursor: pointer;
@@ -159,9 +160,8 @@
 }
 
 .task-breadcrumb span {
-  color: #3478f6;
+  color: #08785b;
 }
-
 .create-task-heading {
   display: flex;
   justify-content: space-between;
@@ -217,8 +217,8 @@
   border-radius: 9px;
   display: grid;
   place-items: center;
-  color: #3478f6;
-  background: #edf4ff;
+color: #08785b;
+background: #e8f3ee;
   font-size: 17px;
 }
 
@@ -280,8 +280,8 @@
 .task-field input:focus,
 .task-field select:focus,
 .task-field textarea:focus {
-  border-color: #3478f6;
-  box-shadow: 0 0 0 3px rgba(52, 120, 246, 0.09);
+  border-color: #08785b;
+  box-shadow: 0 0 0 3px rgba(8, 120, 91, 0.10);
 }
 
 .task-field textarea {
@@ -319,13 +319,13 @@
 }
 
 .task-submit-btn {
-  background: #3478f6;
+  background: #08785b;
   color: white;
-  border: 1px solid #3478f6;
+  border: 1px solid #08785b;
 }
 
 .task-submit-btn:hover {
-  background: #2365df;
+  background: #075b48;
 }
 
 /* RESPONSIVE */
