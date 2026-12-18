@@ -125,21 +125,18 @@ function Projectmanagerlogin() {
                 YOUR PROJECT WORKSPACE
               </span>
 
-              <h1>
-                Plan.
-                <br />
-                Track.
-                <br />
-                Deliver.
-                <br />
-                <span>Together.</span>
-              </h1>
+            <h1>
+  Plan Better.
+  <br />
+  Lead Smarter.
+  <br />
+  <span>Deliver Together.</span>
+</h1>
 
-              <p>
-                Manage your projects, coordinate your team,
-                and achieve more with TechFlow ERP.
-              </p>
-
+            <p>
+  Lead your team with clarity, manage projects efficiently,
+  and turn every milestone into measurable progress.
+</p>
               <div className="pm-features">
                 <div className="pm-feature">
                   <span className="pm-feature-icon">✓</span>

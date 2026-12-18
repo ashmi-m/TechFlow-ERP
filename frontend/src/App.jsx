@@ -10,6 +10,7 @@ import {
 import Login from "./pages/Login";
 import AdminDashboard from "./pages/AdminDashboard";
 import ProjectManagerDashboard from "./pages/ProjectManagerDashboard";
+import ProjectManagerSettings from "./pages/ProjectManagerSettings";
 import EmployeeDashboard from "./pages/EmployeeDashboard";
 
 import ProtectedRoute from "./components/ProtectedRoute";
@@ -179,6 +180,10 @@ function App() {
     path="/project-manager/reports"
     element={<Projectmanagerreports />}
   />
+  <Route
+  path="/project-manager/settings"
+  element={<ProjectManagerSettings />}
+/>
 
 
         </Route>

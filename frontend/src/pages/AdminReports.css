@@ -1260,3 +1260,52 @@
     transition-duration: 0.01ms !important;
   }
 }
+
+/* =========================================
+   PROJECT DEADLINE STATUS
+========================================= */
+
+.admin-project-deadline {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 6px;
+}
+
+.admin-project-deadline > span {
+  color: #536B5C;
+  font-size: 10px;
+  font-weight: 600;
+}
+
+.admin-project-deadline-status {
+  display: inline-block;
+  padding: 4px 9px;
+  border-radius: 20px;
+  font-size: 9px;
+  font-weight: 700;
+}
+
+/* Overdue */
+.admin-project-deadline-status.overdue {
+  background: #FCE8E6;
+  color: #B42318;
+}
+
+/* On Time */
+.admin-project-deadline-status.on-time {
+  background: #E2EFE7;
+  color: #267B59;
+}
+
+/* Completed */
+.admin-project-deadline-status.completed {
+  background: #DCEEE2;
+  color: #24754E;
+}
+
+/* Missing deadline */
+.admin-project-deadline-status.not-set {
+  background: #F0F0EC;
+  color: #78867D;
+}

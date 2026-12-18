@@ -145,6 +145,36 @@ function AdminProjects() {
     });
   };
 
+// Check project deadline status
+const getDeadlineStatus = (project) => {
+  if (project.status?.toLowerCase() === "completed") {
+    return "Completed";
+  }
+
+  if (!project.deadline) {
+    return "Not set";
+  }
+
+  const deadline = new Date(project.deadline);
+
+  if (Number.isNaN(deadline.getTime())) {
+    return "Not set";
+  }
+
+  // Compare calendar dates, ignoring time
+  const deadlineDate = new Date(
+    deadline.getFullYear(),
+    deadline.getMonth(),
+    deadline.getDate()
+  );
+
+  const today = new Date();
+  today.setHours(0, 0, 0, 0);
+
+  return deadlineDate < today ? "Overdue" : "On Time";
+};
+
+
   // Format progress
   const getProgress = (progress) => {
     const value = Number(progress) || 0;
@@ -552,10 +582,24 @@ function AdminProjects() {
                             {project.teamMembers?.length || 0} members
                           </td>
 
-                          {/* DEADLINE */}
-                          <td>
-                            {formatDate(project.deadline)}
-                          </td>
+                          
+{/* DEADLINE */}
+<td>
+  <div className="admin-project-deadline">
+    <span>{formatDate(project.deadline)}</span>
+
+    <small
+      className={`admin-project-deadline-status ${
+        getDeadlineStatus(project)
+          .toLowerCase()
+          .replace(/\s+/g, "-")
+      }`}
+    >
+      {getDeadlineStatus(project)}
+    </small>
+  </div>
+</td>
+
 
                           {/* PRIORITY */}
                           <td>
