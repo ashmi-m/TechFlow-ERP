@@ -50,31 +50,33 @@ const initialDepartments = [
 
 function DepartmentManagement() {
 const [departments, setDepartments] = useState([]);
+const [employees, setEmployees] = useState([]);
   const [search, setSearch] = useState("");
   const [statusFilter, setStatusFilter] = useState("All");
   const [headFilter, setHeadFilter] = useState("All");
   const [showModal, setShowModal] = useState(false);
 
-  const [form, setForm] = useState({
-    name: "",
-    head: "",
-    employees: 0,
-  });
-
-  const totalEmployees = departments.reduce(
-    (total, department) => total + Number(department.employees),
-    0
-  );
+ const [form, setForm] = useState({
+  name: "",
+  head: "",
+});
+  const totalEmployees = employees.length;
 
   const activeDepartments = departments.filter(
     (department) => department.status === "Active"
   ).length;
 
-  const unassignedStaff = departments.reduce(
-    (total, department) =>
-      total + (department.head === "Not assigned" ? department.employees : 0),
-    0
+  
+const unassignedStaff = employees.filter((employee) => {
+  const manager = employee.reportingManager;
+
+  return (
+    !manager ||
+    (typeof manager === "string" &&
+      manager.trim().toLowerCase() === "not assigned") ||
+    (typeof manager === "string" && manager.trim() === "")
   );
+}).length;
 
   const filteredDepartments = useMemo(() => {
     return departments.filter((department) => {
@@ -95,13 +97,7 @@ const [departments, setDepartments] = useState([]);
  const handleAddDepartment = async (event) => {
   event.preventDefault();
 
-  if (
-    !form.name.trim() ||
-    !form.head.trim() ||
-    form.employees === "" ||
-    !Number.isFinite(Number(form.employees)) ||
-    Number(form.employees) < 0
-  ) {
+ if (!form.name.trim() || !form.head.trim()) {
     Swal.fire({
       icon: "warning",
       title: "Missing Information!",
@@ -132,12 +128,11 @@ const [departments, setDepartments] = useState([]);
       headers: {
         "Content-Type": "application/json",
       },
-      body: JSON.stringify({
-        name: form.name.trim(),
-        head: form.head.trim(),
-        employees: Number(form.employees),
-        status: "Active",
-      }),
+     body: JSON.stringify({
+  name: form.name.trim(),
+  head: form.head.trim(),
+  status: "Active",
+}),
     });
 
     const data = await response.json();
@@ -154,8 +149,7 @@ const [departments, setDepartments] = useState([]);
     };
 
     setDepartments((previous) => [...previous, newDepartment]);
-
-    setForm({ name: "", head: "", employees: 0 });
+setForm({ name: "", head: "" });
     setShowModal(false);
 
     await Swal.fire({
@@ -229,7 +223,6 @@ const handleEditDepartment = async (department) => {
     html: `
       <input id="edit-name" class="swal2-input" placeholder="Department Name" value="${department.name}">
       <input id="edit-head" class="swal2-input" placeholder="Department Head" value="${department.head}">
-      <input id="edit-employees" type="number" min="0" class="swal2-input" placeholder="Total Employees" value="${department.employees}">
       <select id="edit-status" class="swal2-select">
         <option value="Active" ${department.status === "Active" ? "selected" : ""}>Active</option>
         <option value="Inactive" ${department.status === "Inactive" ? "selected" : ""}>Inactive</option>
@@ -241,17 +234,14 @@ const handleEditDepartment = async (department) => {
     preConfirm: () => {
       const name = document.getElementById("edit-name").value.trim();
       const head = document.getElementById("edit-head").value.trim();
-      const employees = Number(
-        document.getElementById("edit-employees").value
-      );
+    
       const status = document.getElementById("edit-status").value;
 
-      if (!name || !head || !Number.isFinite(employees) || employees < 0) {
-        Swal.showValidationMessage("Please enter valid department details.");
-        return false;
-      }
-
-      return { name, head, employees, status };
+   if (!name || !head) {
+  Swal.showValidationMessage("Please enter valid department details.");
+  return false;
+}
+return { name, head, status };
     },
   });
 
@@ -335,6 +325,38 @@ useEffect(() => {
   };
 
   fetchDepartments();
+}, []);
+
+// Fetch employees from MongoDB
+useEffect(() => {
+  const fetchEmployees = async () => {
+    try {
+      const token =
+        localStorage.getItem("token") ||
+        sessionStorage.getItem("token");
+
+      const response = await fetch(
+        "http://localhost:5000/api/employees",
+        {
+          headers: {
+            Authorization: `Bearer ${token}`,
+          },
+        }
+      );
+
+      const data = await response.json();
+
+      if (!response.ok) {
+        throw new Error(data.message || "Failed to fetch employees");
+      }
+
+      setEmployees(data.employees || []);
+    } catch (error) {
+      console.error("Fetch employees error:", error);
+    }
+  };
+
+  fetchEmployees();
 }, []);
 
   const handleReset = () => {
@@ -505,7 +527,7 @@ useEffect(() => {
               <div>
                 <p>UNASSIGNED STAFF</p>
                 <h2>{unassignedStaff}</h2>
-                <small>● Staff without a head</small>
+<small>● Employees without a reporting manager</small>
               </div>
               <div className="stat-icon">♟</div>
             </div>
@@ -580,15 +602,15 @@ useEffect(() => {
 
                           <div>
                             <strong>{department.name}</strong>
-                            <p>
-                              {department.name === "Development"
-                                ? "Core engineering & development"
-                                : department.name === "UI/UX Design"
-                                ? "Product design & UX research"
-                                : department.name === "Quality Assurance"
-                                ? "Automated testing & reliability"
-                                : "People operations & recruitment"}
-                            </p>
+                           <p>
+  {{
+    Development: "Builds and maintains software applications.",
+    Design: "Creates user-friendly interfaces and experiences.",
+    Marketing: "Drives brand awareness and business growth.",
+    "Human Resources": "Manages recruitment and employee development.",
+    Engineering: "Handles technical solutions and system development.",
+  }[department.name] || "Manages department operations and activities."}
+</p>
                           </div>
                         </div>
                       </td>
@@ -763,15 +785,6 @@ useEffect(() => {
                 required
               />
 
-              <label>Total Employees</label>
-              <input
-                type="number"
-                min="0"
-                value={form.employees}
-                onChange={(event) =>
-                  setForm({ ...form, employees: event.target.value })
-                }
-              />
 
               <div className="modal-actions">
                 <button

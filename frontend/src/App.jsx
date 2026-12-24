@@ -9,6 +9,7 @@ import {
 
 import Login from "./pages/Login";
 import AdminDashboard from "./pages/AdminDashboard";
+import AdminCalendar from "./pages/AdminCalendar";
 import ProjectManagerDashboard from "./pages/ProjectManagerDashboard";
 import ProjectManagerSettings from "./pages/ProjectManagerSettings";
 import EmployeeDashboard from "./pages/EmployeeDashboard";
@@ -64,7 +65,10 @@ function App() {
 
         {/* ================= ADMIN ROUTES ================= */}
         <Route element={<ProtectedRoute allowedRoles={["admin"]} />}>
-
+            <Route
+  path="/calendar"
+  element={<AdminCalendar />}
+/>
           <Route
             path="/dashboard"
             element={<AdminDashboard />}

@@ -10,6 +10,7 @@ const menus = {
     ["◷", "Attendance", "/attendance"],
     ["▦", "Departments", "/departments"],
     ["▱", "Projects", "/projects"],
+      ["▦", "Calendar", "/calendar"],
     ["♧", "Project Managers", "/project-managers"],
     ["▥", "Reports", "/reports"],
     ["⚙", "Settings", null],

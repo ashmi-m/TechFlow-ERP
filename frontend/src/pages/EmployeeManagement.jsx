@@ -705,9 +705,22 @@ const handleDeleteEmployee = async (employee) => {
                         <tr key={employee._id || employee.employeeId}>
                           <td>
                             <div className="employee-person">
-                              <div className="employee-avatar">
-                                {initials}
-                              </div>
+                             <div className="employee-avatar">
+  {employee.photo ? (
+    <img
+      src={employee.photo}
+      alt={`${employee.name}'s profile`}
+      onError={(e) => {
+        e.currentTarget.style.display = "none";
+        e.currentTarget.nextSibling.style.display = "grid";
+      }}
+    />
+  ) : null}
+
+  <span style={{ display: employee.photo ? "none" : "grid" }}>
+    {initials}
+  </span>
+</div>
 
                               <div className="employee-name">
                                 <strong>

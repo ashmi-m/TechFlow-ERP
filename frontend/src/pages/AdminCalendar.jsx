@@ -1,0 +1,868 @@
+import React, { useEffect, useMemo, useState } from "react";
+import Sidebar from "../components/Sidebar";
+import Swal from "sweetalert2";
+import "./AdminCalendar.css";
+
+const API_URL = "http://localhost:5000/api/meetings";
+
+const INITIAL_FORM = {
+  title: "",
+  description: "",
+  date: "",
+  startTime: "",
+  endTime: "",
+  meetingType: "Company Meeting",
+  location: "",
+};
+
+const MEETING_COLORS = {
+  "Company Meeting": "teal",
+  "Team Meeting": "purple",
+  "Project Meeting": "orange",
+  "Important Event": "rose",
+  Other: "gray",
+};
+
+function getToken() {
+  return (
+    localStorage.getItem("token") ||
+    sessionStorage.getItem("token")
+  );
+}
+
+function formatDate(dateString) {
+  return new Date(`${dateString}T00:00:00`).toLocaleDateString(
+    "en-IN",
+    {
+      day: "numeric",
+      month: "short",
+      year: "numeric",
+    }
+  );
+}
+
+function formatTime(time) {
+  if (!time) return "";
+
+  const [hours, minutes] = time.split(":");
+  const date = new Date();
+
+  date.setHours(Number(hours), Number(minutes));
+
+  return date.toLocaleTimeString("en-IN", {
+    hour: "numeric",
+    minute: "2-digit",
+    hour12: true,
+  });
+}
+
+function getDateKey(date) {
+  const year = date.getFullYear();
+  const month = String(date.getMonth() + 1).padStart(2, "0");
+  const day = String(date.getDate()).padStart(2, "0");
+
+  return `${year}-${month}-${day}`;
+}
+
+export default function AdminCalendar() {
+  const [currentDate, setCurrentDate] = useState(new Date());
+
+  const [meetings, setMeetings] = useState([]);
+  const [showMeetingModal, setShowMeetingModal] = useState(false);
+
+  const [meetingForm, setMeetingForm] = useState(INITIAL_FORM);
+
+  const [loading, setLoading] = useState(true);
+  const [saving, setSaving] = useState(false);
+  const [error, setError] = useState("");
+
+  const [selectedDate, setSelectedDate] = useState(null);
+
+  const todayKey = getDateKey(new Date());
+
+  const monthName = currentDate.toLocaleDateString("en-IN", {
+    month: "long",
+    year: "numeric",
+  });
+
+  // GET AUTH TOKEN
+  const getAuthHeaders = () => {
+    const token = getToken();
+
+    if (!token) {
+      throw new Error("Authentication token not found. Please login again.");
+    }
+
+    return {
+      Authorization: `Bearer ${token}`,
+    };
+  };
+
+  // FETCH MEETINGS
+  async function fetchMeetings() {
+    try {
+      setLoading(true);
+      setError("");
+
+      const response = await fetch(API_URL, {
+        headers: getAuthHeaders(),
+      });
+
+      const data = await response.json();
+
+      if (!response.ok) {
+        throw new Error(data.message || "Unable to fetch meetings");
+      }
+
+      setMeetings(data.meetings || []);
+    } catch (error) {
+      console.error("Fetch meetings error:", error);
+      setError(error.message);
+    } finally {
+      setLoading(false);
+    }
+  }
+
+  useEffect(() => {
+    fetchMeetings();
+  }, []);
+
+  // CREATE MEETING
+  async function handleMeetingSubmit(event) {
+    event.preventDefault();
+
+    if (meetingForm.endTime <= meetingForm.startTime) {
+      alert("End time must be later than start time.");
+      return;
+    }
+
+    try {
+      setSaving(true);
+      setError("");
+
+      const response = await fetch(API_URL, {
+        method: "POST",
+        headers: {
+          ...getAuthHeaders(),
+          "Content-Type": "application/json",
+        },
+        body: JSON.stringify(meetingForm),
+      });
+
+      const data = await response.json();
+
+      if (!response.ok) {
+        throw new Error(data.message || "Failed to create meeting");
+      }
+
+      setMeetingForm(INITIAL_FORM);
+      setShowMeetingModal(false);
+
+      await fetchMeetings();
+
+      await Swal.fire({
+  icon: "success",
+  title: "Meeting Scheduled!",
+  text: "Your meeting has been successfully created.",
+  confirmButtonText: "Great!",
+  confirmButtonColor: "#087f70",
+  timer: 2500,
+  timerProgressBar: true,
+});
+    } catch (error) {
+      console.error("Create meeting error:", error);
+     
+      await Swal.fire({
+  icon: "error",
+  title: "Unable to Create Meeting",
+  text: error.message,
+  confirmButtonColor: "#087f70",
+});
+    } finally {
+      setSaving(false);
+    }
+  }
+
+  function closeMeetingModal() {
+    if (saving) return;
+
+    setShowMeetingModal(false);
+    setMeetingForm(INITIAL_FORM);
+  }
+// DELETE MEETING
+async function handleDeleteMeeting(meetingId) {
+  const result = await Swal.fire({
+    title: "Delete Meeting?",
+    text: "Are you sure you want to delete this meeting? This action cannot be undone.",
+    icon: "warning",
+    showCancelButton: true,
+    confirmButtonText: "Yes, Delete",
+    cancelButtonText: "Cancel",
+    confirmButtonColor: "#d33",
+    cancelButtonColor: "#64748b",
+    reverseButtons: true,
+  });
+
+  if (!result.isConfirmed) return;
+
+  try {
+    const response = await fetch(`${API_URL}/${meetingId}`, {
+      method: "DELETE",
+      headers: getAuthHeaders(),
+    });
+
+    const data = await response.json();
+
+    if (!response.ok) {
+      throw new Error(data.message || "Failed to delete meeting");
+    }
+
+    await fetchMeetings();
+
+    await Swal.fire({
+      icon: "success",
+      title: "Meeting Deleted!",
+      text: "The meeting has been deleted successfully.",
+      confirmButtonColor: "#087f70",
+      timer: 2000,
+      timerProgressBar: true,
+    });
+
+  } catch (error) {
+    console.error("Delete meeting error:", error);
+
+    await Swal.fire({
+      icon: "error",
+      title: "Unable to Delete",
+      text: error.message,
+      confirmButtonColor: "#087f70",
+    });
+  }
+}
+
+
+  function changeMonth(direction) {
+    setCurrentDate((previous) => {
+      const updated = new Date(previous);
+      updated.setMonth(updated.getMonth() + direction);
+      return updated;
+    });
+
+    setSelectedDate(null);
+  }
+
+  // CURRENT MONTH DETAILS
+  const daysInMonth = new Date(
+    currentDate.getFullYear(),
+    currentDate.getMonth() + 1,
+    0
+  ).getDate();
+
+  const firstDay = new Date(
+    currentDate.getFullYear(),
+    currentDate.getMonth(),
+    1
+  ).getDay();
+
+  const calendarDays = [
+    ...Array(firstDay).fill(null),
+    ...Array.from({ length: daysInMonth }, (_, index) => index + 1),
+  ];
+
+  const meetingsByDate = useMemo(() => {
+    const grouped = {};
+
+    meetings.forEach((meeting) => {
+      const key = getDateKey(new Date(meeting.date));
+
+      if (!grouped[key]) {
+        grouped[key] = [];
+      }
+
+      grouped[key].push(meeting);
+    });
+
+    return grouped;
+  }, [meetings]);
+
+  // STATISTICS
+  const totalMeetings = meetings.length;
+
+  const todaysMeetings = meetings.filter(
+    (meeting) =>
+      getDateKey(new Date(meeting.date)) === todayKey
+  ).length;
+
+  const upcomingMeetings = meetings.filter(
+    (meeting) => {
+      const meetingDate = getDateKey(new Date(meeting.date));
+
+      return meetingDate >= todayKey;
+    }
+  );
+
+  // SORT UPCOMING MEETINGS
+  const sortedUpcomingMeetings = [...upcomingMeetings].sort(
+    (a, b) => {
+      const dateDifference =
+        new Date(a.date) - new Date(b.date);
+
+      if (dateDifference !== 0) {
+        return dateDifference;
+      }
+
+      return a.startTime.localeCompare(b.startTime);
+    }
+  );
+
+  // SELECTED DATE MEETINGS
+  const selectedDateMeetings = selectedDate
+    ? meetingsByDate[selectedDate] || []
+    : [];
+
+  // MEETING CATEGORY COUNTS
+  const companyMeetings = meetings.filter(
+    (meeting) => meeting.meetingType === "Company Meeting"
+  ).length;
+
+  const projectMeetings = meetings.filter(
+    (meeting) => meeting.meetingType === "Project Meeting"
+  ).length;
+
+  const importantEvents = meetings.filter(
+    (meeting) => meeting.meetingType === "Important Event"
+  ).length;
+
+  return (
+    <div className="admin-layout">
+      <Sidebar activeMenu="Calendar" />
+
+      <main className="admin-main">
+        <div className="calendar-content">
+
+          {/* MEETING MODAL */}
+          {showMeetingModal && (
+            <div
+              className="meeting-modal-overlay"
+              onClick={closeMeetingModal}
+            >
+              <div
+                className="meeting-modal"
+                onClick={(event) => event.stopPropagation()}
+              >
+                <div className="meeting-modal-header">
+                  <div>
+                    <span>CALENDAR MANAGEMENT</span>
+
+                    <h2>Schedule a Meeting</h2>
+
+                    <p>
+                      Bring your team together and stay organised.
+                    </p>
+                  </div>
+
+                  <button
+                    type="button"
+                    className="meeting-modal-close"
+                    onClick={closeMeetingModal}
+                    disabled={saving}
+                  >
+                    ×
+                  </button>
+                </div>
+
+                <form
+                  className="meeting-form"
+                  onSubmit={handleMeetingSubmit}
+                >
+                  <label>
+                    Meeting Title *
+
+                    <input
+                      type="text"
+                      placeholder="e.g. Weekly Team Meeting"
+                      value={meetingForm.title}
+                      onChange={(event) =>
+                        setMeetingForm({
+                          ...meetingForm,
+                          title: event.target.value,
+                        })
+                      }
+                      required
+                    />
+                  </label>
+
+                  <label>
+                    Description
+
+                    <textarea
+                      placeholder="Add meeting agenda or details..."
+                      rows="3"
+                      value={meetingForm.description}
+                      onChange={(event) =>
+                        setMeetingForm({
+                          ...meetingForm,
+                          description: event.target.value,
+                        })
+                      }
+                    />
+                  </label>
+
+                  <label>
+                    Meeting Type *
+
+                    <select
+                      value={meetingForm.meetingType}
+                      onChange={(event) =>
+                        setMeetingForm({
+                          ...meetingForm,
+                          meetingType: event.target.value,
+                        })
+                      }
+                      required
+                    >
+                      <option>Company Meeting</option>
+                      <option>Team Meeting</option>
+                      <option>Project Meeting</option>
+                      <option>Important Event</option>
+                    </select>
+                  </label>
+
+                  <label>
+                    Meeting Date *
+
+                    <input
+                      type="date"
+                      value={meetingForm.date}
+                      min={todayKey}
+                      onChange={(event) =>
+                        setMeetingForm({
+                          ...meetingForm,
+                          date: event.target.value,
+                        })
+                      }
+                      required
+                    />
+                  </label>
+
+                  <div className="meeting-time-row">
+                    <label>
+                      Start Time *
+
+                      <input
+                        type="time"
+                        value={meetingForm.startTime}
+                        onChange={(event) =>
+                          setMeetingForm({
+                            ...meetingForm,
+                            startTime: event.target.value,
+                          })
+                        }
+                        required
+                      />
+                    </label>
+
+                    <label>
+                      End Time *
+
+                      <input
+                        type="time"
+                        value={meetingForm.endTime}
+                        onChange={(event) =>
+                          setMeetingForm({
+                            ...meetingForm,
+                            endTime: event.target.value,
+                          })
+                        }
+                        required
+                      />
+                    </label>
+                  </div>
+
+                  <label>
+                    Location / Meeting Link
+
+                    <input
+                      type="text"
+                      placeholder="Office room or Google Meet link"
+                      value={meetingForm.location}
+                      onChange={(event) =>
+                        setMeetingForm({
+                          ...meetingForm,
+                          location: event.target.value,
+                        })
+                      }
+                    />
+                  </label>
+
+                  {error && (
+                    <p className="calendar-form-error">
+                      {error}
+                    </p>
+                  )}
+
+                  <div className="meeting-form-actions">
+                    <button
+                      type="button"
+                      className="meeting-cancel-btn"
+                      onClick={closeMeetingModal}
+                      disabled={saving}
+                    >
+                      Cancel
+                    </button>
+
+                    <button
+                      type="submit"
+                      className="meeting-save-btn"
+                      disabled={saving}
+                    >
+                      {saving ? "Creating..." : "Create Meeting"}
+                    </button>
+                  </div>
+                </form>
+              </div>
+            </div>
+          )}
+
+          {/* PAGE HEADING */}
+          <section className="calendar-heading">
+            <div>
+              <span className="calendar-eyebrow">
+                WORKSPACE / CALENDAR
+              </span>
+
+              <h1>Company Calendar</h1>
+
+              <p>
+                Plan meetings, coordinate schedules and stay organised.
+              </p>
+            </div>
+
+            <button
+              className="schedule-meeting-btn"
+              type="button"
+              onClick={() => {
+                setError("");
+                setShowMeetingModal(true);
+              }}
+            >
+              + Schedule Meeting
+            </button>
+          </section>
+
+          {/* ERROR MESSAGE */}
+          {error && !showMeetingModal && (
+            <div className="calendar-error">
+              {error}
+
+              <button type="button" onClick={fetchMeetings}>
+                Retry
+              </button>
+            </div>
+          )}
+
+          {/* STATISTICS */}
+          <section className="calendar-stats">
+            <article className="calendar-stat-card">
+              <span>Total Meetings</span>
+
+              <strong>
+                {loading ? "—" : totalMeetings}
+              </strong>
+
+              <small>All scheduled meetings</small>
+            </article>
+
+            <article className="calendar-stat-card">
+              <span>Today's Meetings</span>
+
+              <strong>
+                {loading ? "—" : todaysMeetings}
+              </strong>
+
+              <small>Scheduled for today</small>
+            </article>
+
+            <article className="calendar-stat-card">
+              <span>Upcoming Meetings</span>
+
+              <strong>
+                {loading ? "—" : upcomingMeetings.length}
+              </strong>
+
+              <small>Today and future meetings</small>
+            </article>
+          </section>
+
+          {/* CALENDAR GRID */}
+          <section className="calendar-main-grid">
+
+            <article className="calendar-panel">
+
+              <div className="calendar-toolbar">
+                <div>
+                  <h2>{monthName}</h2>
+
+                  <p>Manage your company schedule</p>
+                </div>
+
+                <div className="calendar-navigation">
+                  <button
+                    type="button"
+                    onClick={() => changeMonth(-1)}
+                    aria-label="Previous month"
+                  >
+                    ‹
+                  </button>
+
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setCurrentDate(new Date());
+                      setSelectedDate(null);
+                    }}
+                  >
+                    Today
+                  </button>
+
+                  <button
+                    type="button"
+                    onClick={() => changeMonth(1)}
+                    aria-label="Next month"
+                  >
+                    ›
+                  </button>
+                </div>
+              </div>
+
+              <div className="calendar-grid">
+
+                {["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"].map(
+                  (day) => (
+                    <div className="calendar-weekday" key={day}>
+                      {day}
+                    </div>
+                  )
+                )}
+
+                {calendarDays.map((day, index) => {
+                  if (!day) {
+                    return (
+                      <div
+                        className="calendar-day empty-day"
+                        key={`empty-${index}`}
+                      />
+                    );
+                  }
+
+                  const date = new Date(
+                    currentDate.getFullYear(),
+                    currentDate.getMonth(),
+                    day
+                  );
+
+                  const dateKey = getDateKey(date);
+
+                  const dayMeetings =
+                    meetingsByDate[dateKey] || [];
+
+                  const isToday = dateKey === todayKey;
+
+                  const isSelected =
+                    selectedDate === dateKey;
+
+                  return (
+                    <button
+                      type="button"
+                      className={`calendar-day ${
+                        isToday ? "today" : ""
+                      } ${isSelected ? "selected" : ""}`}
+                      key={dateKey}
+                      onClick={() =>
+                        setSelectedDate(
+                          isSelected ? null : dateKey
+                        )
+                      }
+                    >
+                      <span className="calendar-day-number">
+                        {day}
+                      </span>
+
+                      {dayMeetings.length > 0 && (
+                        <div className="calendar-day-meetings">
+                          {dayMeetings.slice(0, 2).map(
+                            (meeting) => (
+                              <span
+                                key={meeting._id}
+                                className={`calendar-event ${
+                                  MEETING_COLORS[
+                                    meeting.meetingType
+                                  ] || "gray"
+                                }`}
+                              >
+                                {meeting.title}
+                              </span>
+                            )
+                          )}
+
+                          {dayMeetings.length > 2 && (
+                            <small>
+                              +{dayMeetings.length - 2} more
+                            </small>
+                          )}
+                        </div>
+                      )}
+                    </button>
+                  );
+                })}
+              </div>
+
+              {/* SELECTED DATE DETAILS */}
+              {selectedDate && (
+                <div className="selected-date-panel">
+                  <h3>
+                    Meetings on {formatDate(selectedDate)}
+                  </h3>
+
+                  {selectedDateMeetings.length === 0 ? (
+                    <p>No meetings scheduled for this date.</p>
+                  ) : (
+                    selectedDateMeetings.map((meeting) => (
+                      <div
+                        className="selected-meeting-item"
+                        key={meeting._id}
+                      >
+                        <strong>{meeting.title}</strong>
+
+                        <span>
+                          {formatTime(meeting.startTime)} –{" "}
+                          {formatTime(meeting.endTime)}
+                        </span>
+
+                        <small>{meeting.meetingType}</small>
+                      </div>
+                    ))
+                  )}
+                </div>
+              )}
+
+            </article>
+
+            {/* SIDE PANEL */}
+            <aside className="calendar-side-panel">
+
+              <div className="calendar-side-heading">
+                <div>
+                  <span>YOUR SCHEDULE</span>
+                  <h2>Upcoming Meetings</h2>
+                </div>
+
+                <span className="upcoming-count">
+                  {sortedUpcomingMeetings.length}
+                </span>
+              </div>
+
+              {loading ? (
+                <p className="calendar-empty">
+                  Loading meetings...
+                </p>
+              ) : sortedUpcomingMeetings.length === 0 ? (
+                <div className="calendar-empty-state">
+                  <div className="calendar-empty-icon">◷</div>
+
+                  <h3>No meetings yet</h3>
+
+                  <p>
+                    Your upcoming meetings will appear here.
+                  </p>
+                </div>
+              ) : (
+                <div className="upcoming-meetings-list">
+                  {sortedUpcomingMeetings.slice(0, 5).map(
+                    (meeting) => (
+                      <article
+                        className="upcoming-meeting-card"
+                        key={meeting._id}
+                      >
+                        <span
+                          className={`meeting-type-indicator ${
+                            MEETING_COLORS[
+                              meeting.meetingType
+                            ] || "gray"
+                          }`}
+                        />
+
+                        <div className="upcoming-meeting-info">
+                          <h3>{meeting.title}</h3>
+
+                          <p>
+                            {formatDate(meeting.date)}
+                          </p>
+
+                          <span>
+                            {formatTime(meeting.startTime)} –{" "}
+                            {formatTime(meeting.endTime)}
+                          </span>
+
+                          {meeting.location && (
+                            /^https?:\/\//i.test(meeting.location) ? (
+                              <a
+                                href={meeting.location}
+                                target="_blank"
+                                rel="noopener noreferrer"
+                              >
+                                Join Meeting ↗
+                              </a>
+                            ) : (
+                              <small>{meeting.location}</small>
+                            )
+                          )}
+                          <button
+  type="button"
+  className="delete-meeting-btn"
+  onClick={() => handleDeleteMeeting(meeting._id)}
+>
+  Delete Meeting
+</button>
+                        </div>
+                      </article>
+
+                      
+
+                    )
+                  )}
+                </div>
+              )}
+
+              <div className="calendar-side-divider" />
+
+              <h2 className="quick-overview-title">
+                Quick Overview
+              </h2>
+
+              <div className="calendar-overview-item">
+                <span className="overview-dot teal-dot" />
+                <span>Company Meetings</span>
+                <strong>{companyMeetings}</strong>
+              </div>
+
+              <div className="calendar-overview-item">
+                <span className="overview-dot purple-dot" />
+                <span>Project Meetings</span>
+                <strong>{projectMeetings}</strong>
+              </div>
+
+              <div className="calendar-overview-item">
+                <span className="overview-dot orange-dot" />
+                <span>Important Events</span>
+                <strong>{importantEvents}</strong>
+              </div>
+
+            </aside>
+          </section>
+
+        </div>
+      </main>
+    </div>
+  );
+}
