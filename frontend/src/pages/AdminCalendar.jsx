@@ -4,6 +4,8 @@ import Swal from "sweetalert2";
 import "./AdminCalendar.css";
 
 const API_URL = "http://localhost:5000/api/meetings";
+const PROJECTS_API = "http://localhost:5000/api/projects";
+const EMPLOYEES_API = "http://localhost:5000/api/employees";
 
 const INITIAL_FORM = {
   title: "",
@@ -13,6 +15,8 @@ const INITIAL_FORM = {
   endTime: "",
   meetingType: "Company Meeting",
   location: "",
+  project: "",
+  attendees: [],
 };
 
 const MEETING_COLORS = {
@@ -23,6 +27,7 @@ const MEETING_COLORS = {
   Other: "gray",
 };
 
+// GET TOKEN
 function getToken() {
   return (
     localStorage.getItem("token") ||
@@ -30,6 +35,7 @@ function getToken() {
   );
 }
 
+// FORMAT DATE
 function formatDate(dateString) {
   return new Date(`${dateString}T00:00:00`).toLocaleDateString(
     "en-IN",
@@ -41,6 +47,7 @@ function formatDate(dateString) {
   );
 }
 
+// FORMAT TIME
 function formatTime(time) {
   if (!time) return "";
 
@@ -56,6 +63,7 @@ function formatTime(time) {
   });
 }
 
+// GET DATE KEY
 function getDateKey(date) {
   const year = date.getFullYear();
   const month = String(date.getMonth() + 1).padStart(2, "0");
@@ -65,10 +73,15 @@ function getDateKey(date) {
 }
 
 export default function AdminCalendar() {
+  // STATES
   const [currentDate, setCurrentDate] = useState(new Date());
 
   const [meetings, setMeetings] = useState([]);
+  const [projects, setProjects] = useState([]);
+  const [employees, setEmployees] = useState([]);
+
   const [showMeetingModal, setShowMeetingModal] = useState(false);
+  const [editingMeetingId, setEditingMeetingId] = useState(null);
 
   const [meetingForm, setMeetingForm] = useState(INITIAL_FORM);
 
@@ -77,6 +90,9 @@ export default function AdminCalendar() {
   const [error, setError] = useState("");
 
   const [selectedDate, setSelectedDate] = useState(null);
+  const [googleConnected, setGoogleConnected] = useState(false);
+const [googleEmail, setGoogleEmail] = useState("");
+const [googleStatusLoading, setGoogleStatusLoading] = useState(true);
 
   const todayKey = getDateKey(new Date());
 
@@ -85,18 +101,83 @@ export default function AdminCalendar() {
     year: "numeric",
   });
 
-  // GET AUTH TOKEN
+  // GET AUTH HEADERS
   const getAuthHeaders = () => {
     const token = getToken();
 
     if (!token) {
-      throw new Error("Authentication token not found. Please login again.");
+      throw new Error(
+        "Authentication token not found. Please login again."
+      );
     }
 
     return {
       Authorization: `Bearer ${token}`,
     };
   };
+
+
+  // CONNECT GOOGLE ACCOUNT
+async function handleGoogleConnect() {
+  try {
+    const response = await fetch(
+      "http://localhost:5000/api/auth/google/connect",
+      {
+        method: "GET",
+        headers: getAuthHeaders(),
+      }
+    );
+
+    const data = await response.json();
+
+    if (!response.ok) {
+      throw new Error(data.message || "Google connection failed");
+    }
+
+    if (!data.authUrl) {
+      throw new Error("Google authorization URL not received");
+    }
+
+    window.location.href = data.authUrl;
+
+  } catch (error) {
+    console.error("Google connection error:", error);
+
+    Swal.fire({
+      icon: "error",
+      title: "Google Connection Failed",
+      text: error.message,
+      confirmButtonColor: "#087f70",
+    });
+  }
+}
+  // FETCH GOOGLE CONNECTION STATUS
+async function fetchGoogleStatus() {
+  try {
+    const response = await fetch(
+      "http://localhost:5000/api/auth/google/status",
+      {
+        headers: getAuthHeaders(),
+      }
+    );
+
+    const data = await response.json();
+
+    if (!response.ok) {
+      throw new Error(data.message || "Unable to check Google status");
+    }
+
+    setGoogleConnected(data.connected);
+    setGoogleEmail(data.email || "");
+  } catch (error) {
+    console.error("Google status error:", error);
+    setGoogleConnected(false);
+    setGoogleEmail("");
+  } finally {
+    setGoogleStatusLoading(false);
+  }
+}
+
 
   // FETCH MEETINGS
   async function fetchMeetings() {
@@ -123,13 +204,57 @@ export default function AdminCalendar() {
     }
   }
 
+  // FETCH PROJECTS
+  async function fetchProjects() {
+    try {
+      const response = await fetch(PROJECTS_API, {
+        headers: getAuthHeaders(),
+      });
+
+      const data = await response.json();
+
+      if (!response.ok) {
+        throw new Error(data.message || "Unable to fetch projects");
+      }
+
+      setProjects(data.projects || []);
+    } catch (error) {
+      console.error("Fetch projects error:", error);
+    }
+  }
+
+  // FETCH EMPLOYEES
+  async function fetchEmployees() {
+    try {
+      const response = await fetch(EMPLOYEES_API, {
+        headers: getAuthHeaders(),
+      });
+
+      const data = await response.json();
+
+      if (!response.ok) {
+        throw new Error(data.message || "Unable to fetch employees");
+      }
+
+      setEmployees(data.employees || []);
+    } catch (error) {
+      console.error("Fetch employees error:", error);
+    }
+  }
+
+  // INITIAL DATA FETCH
   useEffect(() => {
     fetchMeetings();
+    fetchProjects();
+    fetchEmployees();
+     fetchGoogleStatus();
   }, []);
 
-  // CREATE MEETING
+  // CREATE / UPDATE MEETING
   async function handleMeetingSubmit(event) {
     event.preventDefault();
+
+    const isEditing = Boolean(editingMeetingId);
 
     if (meetingForm.endTime <= meetingForm.startTime) {
       alert("End time must be later than start time.");
@@ -140,107 +265,140 @@ export default function AdminCalendar() {
       setSaving(true);
       setError("");
 
-      const response = await fetch(API_URL, {
-        method: "POST",
-        headers: {
-          ...getAuthHeaders(),
-          "Content-Type": "application/json",
-        },
-        body: JSON.stringify(meetingForm),
-      });
+      const response = await fetch(
+        editingMeetingId
+          ? `${API_URL}/${editingMeetingId}`
+          : API_URL,
+        {
+          method: editingMeetingId ? "PUT" : "POST",
+          headers: {
+            ...getAuthHeaders(),
+            "Content-Type": "application/json",
+          },
+          body: JSON.stringify(meetingForm),
+        }
+      );
 
       const data = await response.json();
 
       if (!response.ok) {
-        throw new Error(data.message || "Failed to create meeting");
+        throw new Error(data.message || "Failed to save meeting");
       }
 
       setMeetingForm(INITIAL_FORM);
       setShowMeetingModal(false);
+      setEditingMeetingId(null);
 
       await fetchMeetings();
 
       await Swal.fire({
-  icon: "success",
-  title: "Meeting Scheduled!",
-  text: "Your meeting has been successfully created.",
-  confirmButtonText: "Great!",
-  confirmButtonColor: "#087f70",
-  timer: 2500,
-  timerProgressBar: true,
-});
+        icon: "success",
+        title: isEditing ? "Meeting Updated!" : "Meeting Scheduled!",
+        text: isEditing
+          ? "Your meeting has been updated successfully."
+          : "Your meeting has been successfully created.",
+        confirmButtonText: "Great!",
+        confirmButtonColor: "#087f70",
+        timer: 2500,
+        timerProgressBar: true,
+      });
     } catch (error) {
-      console.error("Create meeting error:", error);
-     
+      console.error("Save meeting error:", error);
+
       await Swal.fire({
-  icon: "error",
-  title: "Unable to Create Meeting",
-  text: error.message,
-  confirmButtonColor: "#087f70",
-});
+        icon: "error",
+        title: "Unable to Save Meeting",
+        text: error.message,
+        confirmButtonColor: "#087f70",
+      });
     } finally {
       setSaving(false);
     }
   }
 
+  // CLOSE MEETING MODAL
   function closeMeetingModal() {
     if (saving) return;
 
     setShowMeetingModal(false);
     setMeetingForm(INITIAL_FORM);
+    setEditingMeetingId(null);
+    setError("");
   }
-// DELETE MEETING
-async function handleDeleteMeeting(meetingId) {
-  const result = await Swal.fire({
-    title: "Delete Meeting?",
-    text: "Are you sure you want to delete this meeting? This action cannot be undone.",
-    icon: "warning",
-    showCancelButton: true,
-    confirmButtonText: "Yes, Delete",
-    cancelButtonText: "Cancel",
-    confirmButtonColor: "#d33",
-    cancelButtonColor: "#64748b",
-    reverseButtons: true,
-  });
 
-  if (!result.isConfirmed) return;
+  // EDIT MEETING
+  function handleEditMeeting(meeting) {
+    setEditingMeetingId(meeting._id);
 
-  try {
-    const response = await fetch(`${API_URL}/${meetingId}`, {
-      method: "DELETE",
-      headers: getAuthHeaders(),
+    setMeetingForm({
+      title: meeting.title || "",
+      description: meeting.description || "",
+      meetingType: meeting.meetingType || "Team Meeting",
+      date: new Date(meeting.date).toISOString().split("T")[0],
+      startTime: meeting.startTime || "",
+      endTime: meeting.endTime || "",
+      location: meeting.location || "",
+      project: meeting.project?._id || meeting.project || "",
+      attendees: (meeting.attendees || []).map((employee) =>
+        typeof employee === "string" ? employee : employee._id
+      ),
     });
 
-    const data = await response.json();
+    setError("");
+    setShowMeetingModal(true);
+  }
 
-    if (!response.ok) {
-      throw new Error(data.message || "Failed to delete meeting");
+  // DELETE MEETING
+  async function handleDeleteMeeting(meetingId) {
+    const result = await Swal.fire({
+      title: "Delete Meeting?",
+      text: "Are you sure you want to delete this meeting? This action cannot be undone.",
+      icon: "warning",
+      showCancelButton: true,
+      confirmButtonText: "Yes, Delete",
+      cancelButtonText: "Cancel",
+      confirmButtonColor: "#d33",
+      cancelButtonColor: "#64748b",
+      reverseButtons: true,
+    });
+
+    if (!result.isConfirmed) return;
+
+    try {
+      const response = await fetch(`${API_URL}/${meetingId}`, {
+        method: "DELETE",
+        headers: getAuthHeaders(),
+      });
+
+      const data = await response.json();
+
+      if (!response.ok) {
+        throw new Error(data.message || "Failed to delete meeting");
+      }
+
+      await fetchMeetings();
+
+      await Swal.fire({
+        icon: "success",
+        title: "Meeting Deleted!",
+        text: "The meeting has been deleted successfully.",
+        confirmButtonColor: "#087f70",
+        timer: 2000,
+        timerProgressBar: true,
+      });
+    } catch (error) {
+      console.error("Delete meeting error:", error);
+
+      await Swal.fire({
+        icon: "error",
+        title: "Unable to Delete",
+        text: error.message,
+        confirmButtonColor: "#087f70",
+      });
     }
-
-    await fetchMeetings();
-
-    await Swal.fire({
-      icon: "success",
-      title: "Meeting Deleted!",
-      text: "The meeting has been deleted successfully.",
-      confirmButtonColor: "#087f70",
-      timer: 2000,
-      timerProgressBar: true,
-    });
-
-  } catch (error) {
-    console.error("Delete meeting error:", error);
-
-    await Swal.fire({
-      icon: "error",
-      title: "Unable to Delete",
-      text: error.message,
-      confirmButtonColor: "#087f70",
-    });
   }
-}
 
-
+  // CHANGE MONTH
   function changeMonth(direction) {
     setCurrentDate((previous) => {
       const updated = new Date(previous);
@@ -269,6 +427,7 @@ async function handleDeleteMeeting(meetingId) {
     ...Array.from({ length: daysInMonth }, (_, index) => index + 1),
   ];
 
+  // GROUP MEETINGS BY DATE
   const meetingsByDate = useMemo(() => {
     const grouped = {};
 
@@ -293,13 +452,11 @@ async function handleDeleteMeeting(meetingId) {
       getDateKey(new Date(meeting.date)) === todayKey
   ).length;
 
-  const upcomingMeetings = meetings.filter(
-    (meeting) => {
-      const meetingDate = getDateKey(new Date(meeting.date));
+  const upcomingMeetings = meetings.filter((meeting) => {
+    const meetingDate = getDateKey(new Date(meeting.date));
 
-      return meetingDate >= todayKey;
-    }
-  );
+    return meetingDate >= todayKey;
+  });
 
   // SORT UPCOMING MEETINGS
   const sortedUpcomingMeetings = [...upcomingMeetings].sort(
@@ -311,7 +468,7 @@ async function handleDeleteMeeting(meetingId) {
         return dateDifference;
       }
 
-      return a.startTime.localeCompare(b.startTime);
+      return (a.startTime || "").localeCompare(b.startTime || "");
     }
   );
 
@@ -354,7 +511,11 @@ async function handleDeleteMeeting(meetingId) {
                   <div>
                     <span>CALENDAR MANAGEMENT</span>
 
-                    <h2>Schedule a Meeting</h2>
+                    <h2>
+                      {editingMeetingId
+                        ? "Edit Meeting"
+                        : "Schedule a Meeting"}
+                    </h2>
 
                     <p>
                       Bring your team together and stay organised.
@@ -391,6 +552,57 @@ async function handleDeleteMeeting(meetingId) {
                       required
                     />
                   </label>
+                  {/* PROJECT SELECTION */}
+
+                  {/* TEAM MEMBERS SELECTION */}
+<label>
+  Select Team Members
+
+  <select
+    multiple
+    value={meetingForm.attendees}
+    onChange={(event) => {
+      const selectedEmployees = Array.from(
+        event.target.selectedOptions,
+        (option) => option.value
+      );
+
+      setMeetingForm({
+        ...meetingForm,
+        attendees: selectedEmployees,
+      });
+    }}
+  >
+    {employees.map((employee) => (
+      <option key={employee._id} value={employee._id}>
+        {employee.name} ({employee.employeeId})
+      </option>
+    ))}
+  </select>
+
+  <small>Hold Ctrl to select multiple team members.</small>
+</label>
+<label>
+  Select Project
+
+  <select
+    value={meetingForm.project}
+    onChange={(event) =>
+      setMeetingForm({
+        ...meetingForm,
+        project: event.target.value,
+      })
+    }
+  >
+    <option value="">No Project Selected</option>
+
+    {projects.map((project) => (
+      <option key={project._id} value={project._id}>
+        {project.projectName} ({project.projectCode})
+      </option>
+    ))}
+  </select>
+</label>
 
                   <label>
                     Description
@@ -516,7 +728,13 @@ async function handleDeleteMeeting(meetingId) {
                       className="meeting-save-btn"
                       disabled={saving}
                     >
-                      {saving ? "Creating..." : "Create Meeting"}
+                      {saving
+                        ? editingMeetingId
+                          ? "Saving..."
+                          : "Creating..."
+                        : editingMeetingId
+                          ? "Save Changes"
+                          : "Create Meeting"}
                     </button>
                   </div>
                 </form>
@@ -524,31 +742,61 @@ async function handleDeleteMeeting(meetingId) {
             </div>
           )}
 
-          {/* PAGE HEADING */}
-          <section className="calendar-heading">
-            <div>
-              <span className="calendar-eyebrow">
-                WORKSPACE / CALENDAR
-              </span>
+{/* PAGE HEADING */}
+<section className="calendar-heading">
+  <div>
+    <span className="calendar-eyebrow">
+      WORKSPACE / CALENDAR
+    </span>
 
-              <h1>Company Calendar</h1>
+    <h1>Company Calendar</h1>
 
-              <p>
-                Plan meetings, coordinate schedules and stay organised.
-              </p>
-            </div>
+    <p>
+      Plan meetings, coordinate schedules and stay organised.
+    </p>
 
-            <button
-              className="schedule-meeting-btn"
-              type="button"
-              onClick={() => {
-                setError("");
-                setShowMeetingModal(true);
-              }}
-            >
-              + Schedule Meeting
-            </button>
-          </section>
+    {!googleStatusLoading && (
+      <div className="google-connection-status">
+        {googleConnected ? (
+          <span>
+            ✓ Google Connected — {googleEmail}
+          </span>
+        ) : (
+          <span>Google Calendar is not connected</span>
+        )}
+      </div>
+    )}
+  </div>
+
+  <div className="calendar-heading-actions">
+    <button
+      type="button"
+      className="google-connect-btn"
+      onClick={handleGoogleConnect}
+      disabled={googleStatusLoading || googleConnected}
+    >
+      {googleStatusLoading
+        ? "Checking..."
+        : googleConnected
+          ? "Google Connected ✓"
+          : "Connect Google"}
+    </button>
+
+    <button
+      className="schedule-meeting-btn"
+      type="button"
+      onClick={() => {
+        setEditingMeetingId(null);
+        setMeetingForm(INITIAL_FORM);
+        setError("");
+        setShowMeetingModal(true);
+      }}
+    >
+      + Schedule Meeting
+    </button>
+  </div>
+</section>
+
 
           {/* ERROR MESSAGE */}
           {error && !showMeetingModal && (
@@ -596,9 +844,7 @@ async function handleDeleteMeeting(meetingId) {
 
           {/* CALENDAR GRID */}
           <section className="calendar-main-grid">
-
             <article className="calendar-panel">
-
               <div className="calendar-toolbar">
                 <div>
                   <h2>{monthName}</h2>
@@ -636,7 +882,6 @@ async function handleDeleteMeeting(meetingId) {
               </div>
 
               <div className="calendar-grid">
-
                 {["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"].map(
                   (day) => (
                     <div className="calendar-weekday" key={day}>
@@ -690,20 +935,18 @@ async function handleDeleteMeeting(meetingId) {
 
                       {dayMeetings.length > 0 && (
                         <div className="calendar-day-meetings">
-                          {dayMeetings.slice(0, 2).map(
-                            (meeting) => (
-                              <span
-                                key={meeting._id}
-                                className={`calendar-event ${
-                                  MEETING_COLORS[
-                                    meeting.meetingType
-                                  ] || "gray"
-                                }`}
-                              >
-                                {meeting.title}
-                              </span>
-                            )
-                          )}
+                          {dayMeetings.slice(0, 2).map((meeting) => (
+                            <span
+                              key={meeting._id}
+                              className={`calendar-event ${
+                                MEETING_COLORS[
+                                  meeting.meetingType
+                                ] || "gray"
+                              }`}
+                            >
+                              {meeting.title}
+                            </span>
+                          ))}
 
                           {dayMeetings.length > 2 && (
                             <small>
@@ -745,12 +988,10 @@ async function handleDeleteMeeting(meetingId) {
                   )}
                 </div>
               )}
-
             </article>
 
             {/* SIDE PANEL */}
             <aside className="calendar-side-panel">
-
               <div className="calendar-side-heading">
                 <div>
                   <span>YOUR SCHEDULE</span>
@@ -778,59 +1019,70 @@ async function handleDeleteMeeting(meetingId) {
                 </div>
               ) : (
                 <div className="upcoming-meetings-list">
-                  {sortedUpcomingMeetings.slice(0, 5).map(
-                    (meeting) => (
-                      <article
-                        className="upcoming-meeting-card"
-                        key={meeting._id}
-                      >
-                        <span
-                          className={`meeting-type-indicator ${
-                            MEETING_COLORS[
-                              meeting.meetingType
-                            ] || "gray"
-                          }`}
-                        />
+                  {sortedUpcomingMeetings.slice(0, 5).map((meeting) => (
+                    <article
+                      className="upcoming-meeting-card"
+                      key={meeting._id}
+                    >
+                      <span
+                        className={`meeting-type-indicator ${
+                          MEETING_COLORS[
+                            meeting.meetingType
+                          ] || "gray"
+                        }`}
+                      />
 
-                        <div className="upcoming-meeting-info">
-                          <h3>{meeting.title}</h3>
+                      <div className="upcoming-meeting-info">
+                        <h3>{meeting.title}</h3>
+<p>
+  {meeting.date && !isNaN(new Date(meeting.date).getTime())
+    ? new Date(meeting.date).toLocaleDateString("en-IN", {
+        day: "numeric",
+        month: "short",
+        year: "numeric",
+      })
+    : "Date unavailable"}
+</p>
 
-                          <p>
-                            {formatDate(meeting.date)}
-                          </p>
+                        <span>
+                          {formatTime(meeting.startTime)} –{" "}
+                          {formatTime(meeting.endTime)}
+                        </span>
 
-                          <span>
-                            {formatTime(meeting.startTime)} –{" "}
-                            {formatTime(meeting.endTime)}
-                          </span>
+                        {meeting.location && (
+                          /^https?:\/\//i.test(meeting.location) ? (
+                            <a
+                              href={meeting.location}
+                              target="_blank"
+                              rel="noopener noreferrer"
+                            >
+                              Join Meeting ↗
+                            </a>
+                          ) : (
+                            <small>{meeting.location}</small>
+                          )
+                        )}
 
-                          {meeting.location && (
-                            /^https?:\/\//i.test(meeting.location) ? (
-                              <a
-                                href={meeting.location}
-                                target="_blank"
-                                rel="noopener noreferrer"
-                              >
-                                Join Meeting ↗
-                              </a>
-                            ) : (
-                              <small>{meeting.location}</small>
-                            )
-                          )}
-                          <button
-  type="button"
-  className="delete-meeting-btn"
-  onClick={() => handleDeleteMeeting(meeting._id)}
->
-  Delete Meeting
-</button>
-                        </div>
-                      </article>
+                        <button
+                          type="button"
+                          className="delete-meeting-btn"
+                          onClick={() =>
+                            handleDeleteMeeting(meeting._id)
+                          }
+                        >
+                          Delete Meeting
+                        </button>
 
-                      
-
-                    )
-                  )}
+                        <button
+                          type="button"
+                          className="edit-meeting-btn"
+                          onClick={() => handleEditMeeting(meeting)}
+                        >
+                          Edit Meeting
+                        </button>
+                      </div>
+                    </article>
+                  ))}
                 </div>
               )}
 
@@ -857,10 +1109,8 @@ async function handleDeleteMeeting(meetingId) {
                 <span>Important Events</span>
                 <strong>{importantEvents}</strong>
               </div>
-
             </aside>
           </section>
-
         </div>
       </main>
     </div>

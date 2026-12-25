@@ -8,6 +8,7 @@ const cors = require('cors');
 const mongoose = require('mongoose');
 const cloudinary = require('./config/cloudinary');
 const authRoutes = require('./routes/authRoutes');
+const googleAuthRoutes = require('./routes/googleAuthRoutes');
 const employeeRoutes = require('./routes/employeeRoutes');
 const departmentRoutes = require("./routes/departmentRoutes");
 const projectRoutes = require('./routes/projectRoutes');
@@ -49,6 +50,7 @@ mongoose.connection.readyState === 1
 
 
 app.use('/api/auth', authRoutes);
+app.use('/api/auth/google', googleAuthRoutes);
 app.use('/api/employees', employeeRoutes);
 app.use('/api/departments', departmentRoutes);
 

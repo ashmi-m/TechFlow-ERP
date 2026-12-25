@@ -21,6 +21,7 @@ const meetingSchema = new mongoose.Schema(
         "Company Meeting",
         "Team Meeting",
         "Project Meeting",
+            "Important Event",
        "Other",
       ],
       required: true,
@@ -45,6 +46,18 @@ const meetingSchema = new mongoose.Schema(
       type: String,
       trim: true,
     },
+    project: {
+  type: mongoose.Schema.Types.ObjectId,
+  ref: "Project",
+  default: null,
+},
+
+attendees: [
+  {
+    type: mongoose.Schema.Types.ObjectId,
+    ref: "Employee",
+  },
+],
 
     createdBy: {
       type: mongoose.Schema.Types.ObjectId,

@@ -76,6 +76,47 @@
   transform: translateY(-2px);
 }
 
+/* GOOGLE CALENDAR CONNECTION */
+
+.calendar-heading-actions {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+
+.google-connect-btn {
+  min-height: 45px;
+  padding: 0 18px;
+  border: 1px solid #cce8e2;
+  border-radius: 11px;
+  background: #effaf7;
+  color: var(--calendar-primary);
+  font-size: 12px;
+  font-weight: 700;
+  cursor: pointer;
+  transition: 0.2s ease;
+}
+
+.google-connect-btn:hover:not(:disabled) {
+  background: #e2f4ee;
+  border-color: #9bcfc1;
+  transform: translateY(-2px);
+}
+
+.google-connect-btn:disabled {
+  opacity: 0.7;
+  cursor: not-allowed;
+}
+
+.google-connection-status {
+  margin-top: 12px;
+  color: #16816b;
+  font-size: 11px;
+  font-weight: 650;
+}
+
 /* STATISTICS */
 
 .calendar-stats {
@@ -823,9 +864,16 @@
     font-size: 25px;
   }
 
-  .schedule-meeting-btn {
-    width: 100%;
-  }
+ .calendar-heading-actions {
+  width: 100%;
+  flex-direction: column;
+  align-items: stretch;
+}
+
+.google-connect-btn,
+.schedule-meeting-btn {
+  width: 100%;
+}
 
   .calendar-stats {
     grid-template-columns: 1fr;
@@ -899,4 +947,24 @@
   background: #c0392b;
   color: #ffffff;
   border-color: #c0392b;
+}
+/* EDIT MEETING BUTTON */
+.edit-meeting-btn {
+  margin-top: 12px;
+  margin-right: 8px;
+  padding: 8px 14px;
+  border: 1px solid #cce8e2;
+  border-radius: 8px;
+  background: #effaf7;
+  color: #087f70;
+  font-size: 12px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all 0.2s ease;
+}
+
+.edit-meeting-btn:hover {
+  background: #087f70;
+  color: #ffffff;
+  border-color: #087f70;
 }

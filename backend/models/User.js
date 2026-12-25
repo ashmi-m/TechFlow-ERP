@@ -67,7 +67,21 @@ const userSchema = new mongoose.Schema(
       type: String,
       default: '',
     },
-
+googleAccount: {
+  email: {
+    type: String,
+    default: "",
+  },
+  refreshTokenEncrypted: {
+    type: String,
+    default: "",
+    select: false,
+  },
+  connected: {
+    type: Boolean,
+    default: false,
+  },
+},
     // Project Manager Preferences
     preferences: {
       appearance: {
