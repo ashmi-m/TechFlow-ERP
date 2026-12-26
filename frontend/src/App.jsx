@@ -33,8 +33,9 @@ import EmployeeLogin from "./pages/EmployeeLogin";
 import EmployeeMyProjects from "./pages/EmployeeMyProjects";
 import EmployeeMyTasks from "./pages/EmployeeMyTasks";
 import EmployeeAttendance from "./pages/EmployeeAttendance";
-
+import EmployeeMyLeave from "./pages/EmployeeMyLeave";
 import AdminAttendance from "./pages/AdminAttendance";
+import AdminLeaveManagement from "./pages/AdminLeaveManagement";
 import AdminMonthlyReport from "./pages/AdminMonthlyReport";
 import AdminProjects from "./pages/AdminProjects";
 import AdminProjectDetails from "./pages/AdminProjectDetails";
@@ -118,6 +119,11 @@ function App() {
             path="/attendance"
             element={<AdminAttendance />}
           />
+          {/* Leave Management */}
+<Route
+  path="/leave-management"
+  element={<AdminLeaveManagement />}
+/>
 
           <Route
             path="/attendance/monthly-report"
@@ -219,6 +225,10 @@ function App() {
 <Route
   path="/employee/profile"
   element={<EmployeeProfile />}
+/>
+<Route
+  path="/employee/leave"
+  element={<EmployeeMyLeave />}
 />
         </Route>
 

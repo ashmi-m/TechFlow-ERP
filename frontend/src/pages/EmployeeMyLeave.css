@@ -1,0 +1,355 @@
+
+
+
+/* =========================================
+   TECHFLOW ERP — EMPLOYEE LEAVE MANAGEMENT
+   Premium Apple-Inspired Design
+========================================= */
+
+.el-layout {
+  --el-primary: #08785e;
+  --el-primary-dark: #075b49;
+  --el-mint: #e8f5ed;
+  --el-surface: #fffdf8;
+  --el-border: #e8e6d9;
+  --el-ink: #172b27;
+  --el-muted: #7d8d84;
+}
+
+/* =========================================
+   PAGE CONTENT
+========================================= */
+
+.el-content {
+  max-width: 1600px;
+}
+
+/* =========================================
+   FORM CARD
+========================================= */
+
+.el-form-card {
+  padding: 28px;
+  margin-bottom: 24px;
+  border: 1px solid var(--el-border);
+  border-radius: 19px;
+  background: var(--el-surface);
+  box-shadow: 0 5px 22px rgba(32, 52, 43, 0.045);
+}
+
+.el-form-icon {
+  width: 39px;
+  height: 39px;
+  display: grid;
+  place-items: center;
+  border-radius: 12px;
+  background: var(--el-mint);
+  color: var(--el-primary);
+  font-size: 23px;
+}
+
+.el-form-group {
+  margin-bottom: 22px;
+}
+
+.el-form-group label {
+  display: block;
+  margin-bottom: 10px;
+  color: #344b40;
+  font-size: 12px;
+  font-weight: 700;
+}
+
+.el-type-grid {
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  gap: 11px;
+}
+
+.el-type-option {
+  min-height: 48px;
+  padding: 10px;
+  border: 1px solid var(--el-border);
+  border-radius: 11px;
+  background: #fff;
+  color: #65766c;
+  font-size: 11px;
+  font-weight: 600;
+  transition: 0.2s ease;
+}
+
+.el-type-option:hover {
+  border-color: #a9d6bf;
+  background: #f4faf6;
+  color: var(--el-primary);
+}
+
+.el-type-option.selected {
+  border-color: var(--el-primary);
+  background: #e8f5ed;
+  color: var(--el-primary-dark);
+  box-shadow: 0 0 0 2px rgba(8, 120, 94, 0.07);
+}
+
+/* =========================================
+   DATE INPUTS
+========================================= */
+
+.el-date-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 18px;
+}
+
+.el-form-group input,
+.el-form-group textarea {
+  width: 100%;
+  padding: 13px 15px;
+  border: 1px solid #e3e8df;
+  border-radius: 10px;
+  outline: none;
+  background: #fafcf9;
+  color: var(--el-ink);
+  font-family: inherit;
+  font-size: 12px;
+  transition: 0.2s ease;
+}
+
+.el-form-group input:focus,
+.el-form-group textarea:focus {
+  border-color: var(--el-primary);
+  background: #fff;
+  box-shadow: 0 0 0 3px rgba(8, 120, 94, 0.08);
+}
+
+.el-form-group input {
+  min-height: 46px;
+}
+
+.el-form-group textarea {
+  resize: vertical;
+  min-height: 110px;
+  line-height: 1.6;
+}
+
+.el-form-group input::placeholder,
+.el-form-group textarea::placeholder {
+  color: #a2afa6;
+}
+
+.el-form-group small {
+  display: block;
+  margin-top: 7px;
+  color: var(--el-muted);
+  text-align: right;
+  font-size: 10px;
+}
+
+/* =========================================
+   FORM FOOTER
+========================================= */
+
+.el-form-footer {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 18px;
+  padding-top: 19px;
+  border-top: 1px solid #efeee6;
+}
+
+.el-form-footer p {
+  margin: 0;
+  color: var(--el-muted);
+  font-size: 11px;
+  line-height: 1.6;
+}
+
+.el-submit-button {
+  min-height: 45px;
+  padding: 0 22px;
+  border: 0;
+  border-radius: 10px;
+  background: var(--el-primary);
+  color: #fff;
+  font-size: 11px;
+  font-weight: 700;
+  box-shadow: 0 5px 13px rgba(8, 120, 94, 0.16);
+  transition: 0.2s ease;
+}
+
+.el-submit-button:hover {
+  background: var(--el-primary-dark);
+  transform: translateY(-2px);
+}
+
+.el-submit-button:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+  transform: none;
+}
+
+/* =========================================
+   LEAVE HISTORY
+========================================= */
+
+.el-history-card {
+  margin-top: 5px;
+}
+
+.el-refresh-button {
+  padding: 9px 14px;
+  border: 1px solid #d8eee1;
+  border-radius: 9px;
+  background: #eff9f3;
+  color: var(--el-primary);
+  font-size: 11px;
+  font-weight: 700;
+  transition: 0.2s ease;
+}
+
+.el-refresh-button:hover {
+  background: var(--el-primary);
+  color: #fff;
+}
+
+.el-refresh-button:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+.el-history-table {
+  min-width: 900px;
+}
+
+.el-history-table td {
+  max-width: 190px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+/* =========================================
+   STATUS BADGES
+========================================= */
+
+.el-status-badge {
+  display: inline-block;
+  padding: 7px 11px;
+  border-radius: 7px;
+  font-size: 9px;
+  font-weight: 800;
+  white-space: nowrap;
+}
+
+.el-status-badge.pending {
+  background: #fff3dc;
+  color: #ad791f;
+}
+
+.el-status-badge.approved {
+  background: #e0f3e9;
+  color: #08785e;
+}
+
+.el-status-badge.rejected {
+  background: #ffebe7;
+  color: #d94f49;
+}
+
+.el-status-badge.cancelled {
+  background: #edf0f0;
+  color: #6e7975;
+}
+
+/* =========================================
+   ACTION BUTTONS
+========================================= */
+
+.el-cancel-button {
+  padding: 7px 12px;
+  border: 1px solid #f3d2ce;
+  border-radius: 7px;
+  background: #fff4f2;
+  color: #c94b45;
+  font-size: 10px;
+  font-weight: 700;
+  transition: 0.2s ease;
+}
+
+.el-cancel-button:hover {
+  background: #c94b45;
+  color: #fff;
+}
+
+.el-no-action {
+  color: #a3ada6;
+  font-size: 12px;
+}
+
+/* =========================================
+   FOOTER NOTE
+========================================= */
+
+.el-footer-note {
+  padding: 17px 20px;
+  margin-top: 22px;
+  border: 1px solid #d9eee4;
+  border-radius: 12px;
+  background: linear-gradient(100deg, #eaf7f0, #f5faf5);
+  color: #678278;
+  font-size: 11px;
+  line-height: 1.8;
+}
+
+.el-footer-note strong {
+  color: var(--el-primary-dark);
+}
+
+/* =========================================
+   RESPONSIVE DESIGN
+========================================= */
+
+@media (max-width: 1100px) {
+  .el-type-grid {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 760px) {
+  .el-form-card {
+    padding: 21px;
+  }
+
+  .el-form-footer {
+    align-items: flex-start;
+    flex-direction: column;
+  }
+
+  .el-submit-button {
+    width: 100%;
+  }
+}
+
+@media (max-width: 520px) {
+  .el-date-grid {
+    grid-template-columns: 1fr;
+    gap: 0;
+  }
+
+  .el-type-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .el-form-card {
+    padding: 16px;
+  }
+
+  .el-form-icon {
+    width: 34px;
+    height: 34px;
+  }
+
+  .el-footer-note {
+    padding: 14px;
+  }
+}

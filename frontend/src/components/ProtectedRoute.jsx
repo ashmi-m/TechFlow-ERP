@@ -51,6 +51,12 @@ console.log("Role permission:", allowedRoles.includes(user.role));
   }
 
   // Check user permissions
+  console.log("PROTECTED ROUTE DEBUG:", {
+  allowedRoles,
+  storedUser: user,
+  userRole: user.role,
+  tokenExists: Boolean(token),
+});
   if (!allowedRoles.includes(user.role)) {
     const loginRoutes = {
       admin: "/",
