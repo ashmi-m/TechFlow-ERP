@@ -968,3 +968,36 @@
   color: #ffffff;
   border-color: #087f70;
 }
+/* Meeting Status Badge */
+.meeting-title-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+
+.meeting-status {
+  display: inline-flex;
+  align-items: center;
+  padding: 5px 10px;
+  border-radius: 20px;
+  font-size: 11px;
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+.meeting-status.upcoming {
+  background: #e8f5ee;
+  color: #16834a;
+}
+
+.meeting-status.ongoing {
+  background: #e8f0fe;
+  color: #2864c5;
+}
+
+.meeting-status.expired {
+  background: #f1f1f1;
+  color: #777;
+}

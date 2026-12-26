@@ -145,5 +145,42 @@ router.get(
     }
   }
 );
+// Disconnect Google account
+router.delete(
+  "/disconnect",
+  protect,
+  authorize("admin"),
+  async (req, res) => {
+    try {
+      const user = await User.findById(req.user.userId);
 
+      if (!user) {
+        return res.status(404).json({
+          success: false,
+          message: "Admin account not found",
+        });
+      }
+
+      user.googleAccount = {
+        email: "",
+        refreshTokenEncrypted: "",
+        connected: false,
+      };
+
+      await user.save();
+
+      res.status(200).json({
+        success: true,
+        message: "Google account disconnected successfully",
+      });
+    } catch (error) {
+      console.error("Google disconnect error:", error.message);
+
+      res.status(500).json({
+        success: false,
+        message: "Unable to disconnect Google account",
+      });
+    }
+  }
+);
 module.exports = router;

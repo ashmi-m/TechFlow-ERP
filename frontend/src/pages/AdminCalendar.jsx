@@ -72,9 +72,33 @@ function getDateKey(date) {
   return `${year}-${month}-${day}`;
 }
 
+// GET MEETING STATUS
+// GET MEETING STATUS
+function getMeetingStatus(meeting, now = new Date()) {
+  const meetingDate = String(meeting.date).slice(0, 10);
+
+  const startDateTime = new Date(
+    `${meetingDate}T${meeting.startTime}:00+05:30`
+  );
+
+  const endDateTime = new Date(
+    `${meetingDate}T${meeting.endTime}:00+05:30`
+  );
+
+  if (now < startDateTime) {
+    return "Upcoming";
+  }
+
+  if (now < endDateTime) {
+    return "Ongoing";
+  }
+
+  return "Expired";
+}
 export default function AdminCalendar() {
   // STATES
   const [currentDate, setCurrentDate] = useState(new Date());
+  const [currentTime, setCurrentTime] = useState(new Date());
 
   const [meetings, setMeetings] = useState([]);
   const [projects, setProjects] = useState([]);
@@ -177,7 +201,53 @@ async function fetchGoogleStatus() {
     setGoogleStatusLoading(false);
   }
 }
+// DISCONNECT GOOGLE ACCOUNT
+async function handleGoogleDisconnect() {
+  const result = await Swal.fire({
+    title: "Disconnect Google?",
+    text: "Google Calendar sync will be disabled until you connect again.",
+    icon: "warning",
+    showCancelButton: true,
+    confirmButtonText: "Yes, Disconnect",
+    cancelButtonText: "Cancel",
+    confirmButtonColor: "#d33",
+  });
 
+  if (!result.isConfirmed) return;
+
+  try {
+    const response = await fetch(
+      "http://localhost:5000/api/auth/google/disconnect",
+      {
+        method: "DELETE",
+        headers: getAuthHeaders(),
+      }
+    );
+
+    const data = await response.json();
+
+    if (!response.ok) {
+      throw new Error(data.message || "Unable to disconnect Google");
+    }
+
+    setGoogleConnected(false);
+    setGoogleEmail("");
+
+    await Swal.fire({
+      icon: "success",
+      title: "Google Disconnected",
+      text: "You can now connect your Google account again.",
+      confirmButtonColor: "#087f70",
+    });
+  } catch (error) {
+    Swal.fire({
+      icon: "error",
+      title: "Disconnect Failed",
+      text: error.message,
+      confirmButtonColor: "#087f70",
+    });
+  }
+}
 
   // FETCH MEETINGS
   async function fetchMeetings() {
@@ -249,6 +319,14 @@ async function fetchGoogleStatus() {
     fetchEmployees();
      fetchGoogleStatus();
   }, []);
+  // AUTO UPDATE MEETING STATUS EVERY 30 SECONDS
+useEffect(() => {
+  const timer = setInterval(() => {
+    setCurrentTime(new Date());
+  }, 30000);
+
+  return () => clearInterval(timer);
+}, []);
 
   // CREATE / UPDATE MEETING
   async function handleMeetingSubmit(event) {
@@ -334,7 +412,7 @@ async function fetchGoogleStatus() {
       title: meeting.title || "",
       description: meeting.description || "",
       meetingType: meeting.meetingType || "Team Meeting",
-      date: new Date(meeting.date).toISOString().split("T")[0],
+date: String(meeting.date).slice(0, 10),
       startTime: meeting.startTime || "",
       endTime: meeting.endTime || "",
       location: meeting.location || "",
@@ -432,7 +510,7 @@ async function fetchGoogleStatus() {
     const grouped = {};
 
     meetings.forEach((meeting) => {
-      const key = getDateKey(new Date(meeting.date));
+   const key = String(meeting.date).slice(0, 10);
 
       if (!grouped[key]) {
         grouped[key] = [];
@@ -444,33 +522,28 @@ async function fetchGoogleStatus() {
     return grouped;
   }, [meetings]);
 
+ 
+
   // STATISTICS
-  const totalMeetings = meetings.length;
+const totalMeetings = meetings.length;
 
-  const todaysMeetings = meetings.filter(
-    (meeting) =>
-      getDateKey(new Date(meeting.date)) === todayKey
-  ).length;
+const todaysMeetings = meetings.filter(
+  (meeting) => String(meeting.date).slice(0, 10) === todayKey
+).length;
 
-  const upcomingMeetings = meetings.filter((meeting) => {
-    const meetingDate = getDateKey(new Date(meeting.date));
+// UPCOMING + ONGOING MEETINGS
+const sortedUpcomingMeetings = meetings
+.filter((meeting) => getMeetingStatus(meeting, currentTime) !== "Expired")
+  .sort((a, b) => {
+    const dateDifference =
+      new Date(a.date) - new Date(b.date);
 
-    return meetingDate >= todayKey;
+    if (dateDifference !== 0) return dateDifference;
+
+    return (a.startTime || "").localeCompare(b.startTime || "");
   });
 
-  // SORT UPCOMING MEETINGS
-  const sortedUpcomingMeetings = [...upcomingMeetings].sort(
-    (a, b) => {
-      const dateDifference =
-        new Date(a.date) - new Date(b.date);
-
-      if (dateDifference !== 0) {
-        return dateDifference;
-      }
-
-      return (a.startTime || "").localeCompare(b.startTime || "");
-    }
-  );
+const upcomingMeetings = sortedUpcomingMeetings;
 
   // SELECTED DATE MEETINGS
   const selectedDateMeetings = selectedDate
@@ -741,7 +814,6 @@ async function fetchGoogleStatus() {
               </div>
             </div>
           )}
-
 {/* PAGE HEADING */}
 <section className="calendar-heading">
   <div>
@@ -758,9 +830,7 @@ async function fetchGoogleStatus() {
     {!googleStatusLoading && (
       <div className="google-connection-status">
         {googleConnected ? (
-          <span>
-            ✓ Google Connected — {googleEmail}
-          </span>
+          <span>✓ Google Connected — {googleEmail}</span>
         ) : (
           <span>Google Calendar is not connected</span>
         )}
@@ -769,18 +839,25 @@ async function fetchGoogleStatus() {
   </div>
 
   <div className="calendar-heading-actions">
-    <button
-      type="button"
-      className="google-connect-btn"
-      onClick={handleGoogleConnect}
-      disabled={googleStatusLoading || googleConnected}
-    >
-      {googleStatusLoading
-        ? "Checking..."
-        : googleConnected
-          ? "Google Connected ✓"
-          : "Connect Google"}
-    </button>
+    {googleConnected ? (
+      <button
+        type="button"
+        className="google-connect-btn"
+        onClick={handleGoogleDisconnect}
+        disabled={googleStatusLoading}
+      >
+        Disconnect Google
+      </button>
+    ) : (
+      <button
+        type="button"
+        className="google-connect-btn"
+        onClick={handleGoogleConnect}
+        disabled={googleStatusLoading}
+      >
+        {googleStatusLoading ? "Checking..." : "Connect Google"}
+      </button>
+    )}
 
     <button
       className="schedule-meeting-btn"
@@ -982,7 +1059,16 @@ async function fetchGoogleStatus() {
                           {formatTime(meeting.endTime)}
                         </span>
 
-                        <small>{meeting.meetingType}</small>
+<small>{meeting.meetingType}</small>
+
+<span
+  className={`meeting-status ${getMeetingStatus(
+    meeting,
+    currentTime
+  ).toLowerCase()}`}
+>
+  {getMeetingStatus(meeting, currentTime)}
+</span>
                       </div>
                     ))
                   )}
@@ -1019,7 +1105,7 @@ async function fetchGoogleStatus() {
                 </div>
               ) : (
                 <div className="upcoming-meetings-list">
-                  {sortedUpcomingMeetings.slice(0, 5).map((meeting) => (
+                  {sortedUpcomingMeetings.map((meeting) => (
                     <article
                       className="upcoming-meeting-card"
                       key={meeting._id}
@@ -1033,7 +1119,13 @@ async function fetchGoogleStatus() {
                       />
 
                       <div className="upcoming-meeting-info">
-                        <h3>{meeting.title}</h3>
+                <div className="meeting-title-row">
+  <h3>{meeting.title}</h3>
+
+ <span className={`meeting-status ${getMeetingStatus(meeting, currentTime).toLowerCase()}`}>
+  {getMeetingStatus(meeting, currentTime)}
+</span>
+</div>
 <p>
   {meeting.date && !isNaN(new Date(meeting.date).getTime())
     ? new Date(meeting.date).toLocaleDateString("en-IN", {
@@ -1049,19 +1141,24 @@ async function fetchGoogleStatus() {
                           {formatTime(meeting.endTime)}
                         </span>
 
-                        {meeting.location && (
-                          /^https?:\/\//i.test(meeting.location) ? (
-                            <a
-                              href={meeting.location}
-                              target="_blank"
-                              rel="noopener noreferrer"
-                            >
-                              Join Meeting ↗
-                            </a>
-                          ) : (
-                            <small>{meeting.location}</small>
-                          )
-                        )}
+
+{(meeting.meetLink || meeting.location) && (
+  /^https?:\/\//i.test(
+    meeting.meetLink || meeting.location
+  ) ? (
+    <a
+      href={meeting.meetLink || meeting.location}
+      target="_blank"
+      rel="noopener noreferrer"
+      className="join-meeting-link"
+    >
+      Join Meeting ↗
+    </a>
+  ) : (
+    <small>{meeting.location}</small>
+  )
+)}
+
 
                         <button
                           type="button"

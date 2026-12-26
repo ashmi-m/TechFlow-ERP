@@ -1,21 +1,37 @@
-
 const express = require("express");
 const Meeting = require("../models/Meeting");
+const User = require("../models/User");
 const { authorize } = require("../middleware/authMiddleware");
+
+const {
+  createGoogleEvent,
+  updateGoogleEvent,
+  deleteGoogleEvent,
+} = require("../utils/googleCalendarService");
 
 const router = express.Router();
 
-// GET: Fetch all meetings (Admin / PM / Employee)
+// Find the connected Admin Google account
+const getConnectedAdminId = async () => {
+  const admin = await User.findOne({
+    role: "admin",
+    "googleAccount.connected": true,
+  }).select("_id");
+
+  return admin?._id || null;
+};
+
+// GET: Fetch all meetings
 router.get(
   "/",
   authorize("admin", "project_manager", "employee"),
   async (req, res) => {
     try {
-const meetings = await Meeting.find()
-  .populate("createdBy", "name email role")
-  .populate("project", "projectName projectCode")
-  .populate("attendees", "name employeeId email")
-  .sort({ date: 1, startTime: 1 });
+      const meetings = await Meeting.find()
+        .populate("createdBy", "name email role")
+        .populate("project", "projectName projectCode")
+        .populate("attendees", "name employeeId email")
+        .sort({ date: 1, startTime: 1 });
 
       res.status(200).json({
         success: true,
@@ -32,7 +48,7 @@ const meetings = await Meeting.find()
   }
 );
 
-// POST: Create meeting (Admin / PM)
+// POST: Create meeting
 router.post(
   "/",
   authorize("admin", "project_manager"),
@@ -46,8 +62,8 @@ router.post(
         startTime,
         endTime,
         location,
-          project,
-  attendees,
+        project,
+        attendees,
       } = req.body;
 
       if (
@@ -63,6 +79,13 @@ router.post(
         });
       }
 
+      if (startTime >= endTime) {
+        return res.status(400).json({
+          success: false,
+          message: "End time must be later than start time",
+        });
+      }
+
       const meeting = await Meeting.create({
         title: title.trim(),
         description: description || "",
@@ -71,18 +94,42 @@ router.post(
         startTime,
         endTime,
         location: location || "",
-         project: project || null,
-  attendees: attendees || [],
+        project: project || null,
+        attendees: attendees || [],
         createdBy: req.user.userId,
       });
+
+      let googleSyncMessage = "Google Calendar not connected.";
+
+      try {
+        const adminId = await getConnectedAdminId();
+
+        if (adminId) {
+          const googleEvent = await createGoogleEvent(adminId, meeting);
+
+          meeting.googleEventId = googleEvent.googleEventId;
+          meeting.meetLink = googleEvent.meetLink;
+
+          await meeting.save();
+
+          googleSyncMessage = googleEvent.meetLink
+            ? "Google Calendar event and Meet link created."
+            : "Google Calendar event created, but Meet link was not returned.";
+        }
+      } catch (googleError) {
+        console.error("Google Calendar Create Error:", googleError.message);
+        googleSyncMessage = "Meeting saved, but Google Calendar sync failed.";
+      }
 
       res.status(201).json({
         success: true,
         message: "Meeting created successfully",
+        googleSyncMessage,
         meeting,
       });
     } catch (error) {
       console.error("Create Meeting Error:", error);
+
       res.status(400).json({
         success: false,
         message: error.message,
@@ -90,7 +137,8 @@ router.post(
     }
   }
 );
-// DELETE: Delete meeting (Admin / PM)
+
+// DELETE: Delete meeting
 router.delete(
   "/:id",
   authorize("admin", "project_manager"),
@@ -105,11 +153,9 @@ router.delete(
         });
       }
 
-      // Admin can delete any meeting.
-      // Project Manager can delete only their own meetings.
       if (
         req.user.role !== "admin" &&
-meeting.createdBy.toString() !== req.user.userId.toString()
+        meeting.createdBy.toString() !== req.user.userId.toString()
       ) {
         return res.status(403).json({
           success: false,
@@ -119,9 +165,28 @@ meeting.createdBy.toString() !== req.user.userId.toString()
 
       await Meeting.findByIdAndDelete(req.params.id);
 
+      let googleSyncMessage = "";
+
+      if (meeting.googleEventId) {
+        try {
+          const adminId = await getConnectedAdminId();
+
+          if (adminId) {
+            await deleteGoogleEvent(adminId, meeting.googleEventId);
+            googleSyncMessage = "Google Calendar event deleted.";
+          } else {
+            googleSyncMessage = "Google event could not be deleted because the Admin account is disconnected.";
+          }
+        } catch (googleError) {
+          console.error("Google Calendar Delete Error:", googleError.message);
+          googleSyncMessage = "Meeting deleted locally, but Google Calendar deletion failed.";
+        }
+      }
+
       res.status(200).json({
         success: true,
         message: "Meeting deleted successfully",
+        googleSyncMessage,
       });
     } catch (error) {
       console.error("Delete Meeting Error:", error);
@@ -134,7 +199,7 @@ meeting.createdBy.toString() !== req.user.userId.toString()
   }
 );
 
-// PUT: Update meeting (Admin / PM)
+// PUT: Update meeting
 router.put(
   "/:id",
   authorize("admin", "project_manager"),
@@ -149,8 +214,6 @@ router.put(
         });
       }
 
-      // Admin can edit any meeting.
-      // Project Manager can edit only their own meetings.
       if (
         req.user.role !== "admin" &&
         meeting.createdBy.toString() !== req.user.userId.toString()
@@ -169,8 +232,8 @@ router.put(
         startTime,
         endTime,
         location,
-         project,
-  attendees,
+        project,
+        attendees,
       } = req.body;
 
       if (
@@ -200,23 +263,49 @@ router.put(
       meeting.startTime = startTime;
       meeting.endTime = endTime;
       meeting.location = location || "";
-meeting.project = project || null;
-meeting.attendees = attendees || [];
+      meeting.project = project || null;
+      meeting.attendees = attendees || [];
+
       await meeting.save();
 
-      return res.status(200).json({
+      let googleSyncMessage = "";
+
+      if (meeting.googleEventId) {
+        try {
+          const adminId = await getConnectedAdminId();
+
+          if (adminId) {
+            await updateGoogleEvent(
+              adminId,
+              meeting.googleEventId,
+              meeting
+            );
+
+            googleSyncMessage = "Google Calendar event updated.";
+          } else {
+            googleSyncMessage = "Google Calendar is disconnected. Local meeting was updated.";
+          }
+        } catch (googleError) {
+          console.error("Google Calendar Update Error:", googleError.message);
+          googleSyncMessage = "Meeting updated locally, but Google Calendar sync failed.";
+        }
+      }
+
+      res.status(200).json({
         success: true,
         message: "Meeting updated successfully",
+        googleSyncMessage,
         meeting,
       });
     } catch (error) {
       console.error("Update Meeting Error:", error);
 
-      return res.status(500).json({
+      res.status(500).json({
         success: false,
         message: "Failed to update meeting",
       });
     }
   }
 );
+
 module.exports = router;

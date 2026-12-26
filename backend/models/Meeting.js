@@ -46,6 +46,17 @@ const meetingSchema = new mongoose.Schema(
       type: String,
       trim: true,
     },
+  
+googleEventId: {
+  type: String,
+  default: null,
+},
+
+
+meetLink: {
+  type: String,
+  default: null,
+},
     project: {
   type: mongoose.Schema.Types.ObjectId,
   ref: "Project",
