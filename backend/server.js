@@ -18,6 +18,7 @@ const taskCollaborationRoutes = require('./routes/taskCollaborationRoutes');
 const activityRoutes = require("./routes/activityRoutes");
 const attendanceRoutes = require("./routes/attendanceRoutes");
 const leaveRoutes = require("./routes/leaveRoutes");
+const leaveBalanceRoutes = require("./routes/leaveBalanceRoutes");
 const projectManagerRoutes = require('./routes/projectManagerRoutes');
 const projectManagerSettingsRoutes = require('./routes/projectManagerSettingsRoutes');
 const { protect, authorize } = require('./middleware/authMiddleware');
@@ -62,6 +63,7 @@ app.use('/api/task-collaboration', taskCollaborationRoutes);
 app.use('/api/activities', activityRoutes);
 app.use('/api/attendance', protect, attendanceRoutes);
 app.use('/api/leaves', protect, leaveRoutes);
+app.use('/api/leave-balances', protect, leaveBalanceRoutes);
 app.use('/api/project-managers', projectManagerRoutes);
 app.use('/api/project-manager/settings', projectManagerSettingsRoutes);
 app.get('/api/tasks-debug', (req, res) => {

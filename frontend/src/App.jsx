@@ -36,6 +36,7 @@ import EmployeeAttendance from "./pages/EmployeeAttendance";
 import EmployeeMyLeave from "./pages/EmployeeMyLeave";
 import AdminAttendance from "./pages/AdminAttendance";
 import AdminLeaveManagement from "./pages/AdminLeaveManagement";
+import AdminLeaveBalance from "./pages/AdminLeaveBalance";
 import AdminMonthlyReport from "./pages/AdminMonthlyReport";
 import AdminProjects from "./pages/AdminProjects";
 import AdminProjectDetails from "./pages/AdminProjectDetails";
@@ -123,6 +124,10 @@ function App() {
 <Route
   path="/leave-management"
   element={<AdminLeaveManagement />}
+/>
+<Route
+  path="/leave-balance"
+  element={<AdminLeaveBalance />}
 />
 
           <Route

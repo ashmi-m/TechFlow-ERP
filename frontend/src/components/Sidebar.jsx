@@ -13,6 +13,7 @@ const menus = {
       ["▦", "Calendar", "/calendar"],
     ["♧", "Project Managers", "/project-managers"],
       ["▣", "Leave Management", "/leave-management"],
+      ["▤", "Leave Balance", "/leave-balance"],
     ["▥", "Reports", "/reports"],
     ["⚙", "Settings", null],
   ],

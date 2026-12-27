@@ -714,3 +714,34 @@
     grid-template-columns: 1fr;
   }
 }
+/* =========================================
+   FIX: REUSABLE ADMIN SIDEBAR LAYOUT
+========================================= */
+
+/* Desktop */
+.alm-main {
+  margin-left: 258px;
+  width: calc(100% - 258px);
+  min-width: 0;
+}
+
+/* Tablet */
+@media (max-width: 850px) {
+  .alm-main {
+    margin-left: 200px;
+    width: calc(100% - 200px);
+  }
+}
+
+/* Mobile */
+@media (max-width: 600px) {
+  .alm-layout {
+    display: flex;
+    flex-direction: column;
+  }
+
+  .alm-main {
+    width: 100%;
+    margin-left: 0;
+  }
+}

@@ -58,15 +58,11 @@ const isValidDate = (date) => {
   );
 };
 
-const getDateRange = (date) => {
+const getDateOnly = (date) => {
   const [year, month, day] = date.split("-").map(Number);
 
-  const start = new Date(year, month - 1, day);
-  const end = new Date(year, month - 1, day + 1);
-
-  return { start, end };
+  return new Date(Date.UTC(year, month - 1, day));
 };
-
 // =====================================
 // EMPLOYEE: APPLY FOR LEAVE
 // =====================================
@@ -109,53 +105,58 @@ router.post("/apply", async (req, res) => {
       });
     }
 
-    const start = getDateRange(startDate).start;
-    const end = getDateRange(endDate).start;
+// Convert dates to UTC midnight
+const start = getDateOnly(startDate);
+const end = getDateOnly(endDate);
 
-    if (end < start) {
-      return res.status(400).json({
-        success: false,
-        message: "End date cannot be before start date.",
-      });
-    }
+// Validate date range
+if (end < start) {
+  return res.status(400).json({
+    success: false,
+    message: "End date cannot be before start date.",
+  });
+}
 
-    const today = new Date();
-    today.setHours(0, 0, 0, 0);
+// Validate past dates using UTC
+const today = new Date();
+today.setUTCHours(0, 0, 0, 0);
 
-    if (start < today) {
-      return res.status(400).json({
-        success: false,
-        message: "Leave cannot be requested for past dates.",
-      });
-    }
+if (start < today) {
+  return res.status(400).json({
+    success: false,
+    message: "Leave cannot be requested for past dates.",
+  });
+}
 
-    // Check overlapping pending or approved leave
-    const existingLeave = await Leave.findOne({
-      employee: employee._id,
-      status: { $in: ["Pending", "Approved"] },
-      startDate: { $lte: end },
-      endDate: { $gte: start },
-    });
+// Check overlapping pending or approved leave
+const existingLeave = await Leave.findOne({
+  employee: employee._id,
+  status: { $in: ["Pending", "Approved"] },
+  startDate: { $lte: end },
+  endDate: { $gte: start },
+});
 
-    if (existingLeave) {
-      return res.status(409).json({
-        success: false,
-        message: "You already have a pending or approved leave during these dates.",
-      });
-    }
+if (existingLeave) {
+  return res.status(409).json({
+    success: false,
+    message: "You already have a pending or approved leave during these dates.",
+  });
+}
 
-    const totalDays =
-      Math.floor((end - start) / (1000 * 60 * 60 * 24)) + 1;
+// Calculate inclusive leave days
+const totalDays =
+  Math.floor((end.getTime() - start.getTime()) / (1000 * 60 * 60 * 24)) + 1;
 
-    const leave = await Leave.create({
-      employee: employee._id,
-      leaveType,
-      startDate: start,
-      endDate: getDateRange(endDate).end,
-      totalDays,
-      reason: reason.trim(),
-      status: "Pending",
-    });
+// Save leave request
+const leave = await Leave.create({
+  employee: employee._id,
+  leaveType,
+  startDate: start,
+  endDate: end,
+  totalDays,
+  reason: reason.trim(),
+  status: "Pending",
+});
 
     res.status(201).json({
       success: true,
