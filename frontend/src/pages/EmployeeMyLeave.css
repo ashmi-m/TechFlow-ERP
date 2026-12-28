@@ -353,3 +353,218 @@
     padding: 14px;
   }
 }
+
+/* =========================================
+   EMPLOYEE LEAVE BALANCE
+   Premium Soft Teal Design
+========================================= */
+
+.elb-section {
+  padding: 27px;
+  margin-bottom: 25px;
+  border: 1px solid #e2ece4;
+  border-radius: 19px;
+  background: linear-gradient(145deg, #ffffff, #f8fcf9);
+  box-shadow: 0 5px 22px rgba(32, 52, 43, 0.045);
+}
+
+.elb-heading {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 20px;
+  margin-bottom: 23px;
+}
+
+.elb-eyebrow {
+  color: #08785e;
+  font-size: 10px;
+  font-weight: 800;
+  letter-spacing: 1.3px;
+}
+
+.elb-heading h2 {
+  margin: 8px 0 5px;
+  color: #172b27;
+  font-size: 21px;
+  font-weight: 750;
+}
+
+.elb-heading p {
+  margin: 0;
+  color: #84938a;
+  font-size: 11px;
+  line-height: 1.6;
+}
+
+.elb-refresh {
+  min-height: 38px;
+  padding: 0 15px;
+  border: 1px solid #d5eade;
+  border-radius: 9px;
+  background: #edf8f1;
+  color: #08785e;
+  font-size: 11px;
+  font-weight: 700;
+  transition: 0.2s ease;
+}
+
+.elb-refresh:hover {
+  background: #08785e;
+  color: #fff;
+}
+
+.elb-refresh:disabled {
+  opacity: 0.55;
+  cursor: not-allowed;
+}
+
+.elb-loading {
+  padding: 35px 15px;
+  border: 1px dashed #d5e6db;
+  border-radius: 12px;
+  color: #71867a;
+  text-align: center;
+  font-size: 12px;
+}
+
+.elb-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 17px;
+}
+
+.elb-card {
+  position: relative;
+  overflow: hidden;
+  padding: 21px;
+  border: 1px solid #e5eee7;
+  border-radius: 15px;
+  background: #fff;
+  transition: 0.25s ease;
+}
+
+.elb-card:hover {
+  border-color: #b9ddc7;
+  box-shadow: 0 9px 23px rgba(8, 120, 94, 0.07);
+  transform: translateY(-3px);
+}
+
+.elb-card-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+}
+
+.elb-card-label {
+  color: #98a79d;
+  font-size: 9px;
+  font-weight: 800;
+  letter-spacing: 1px;
+}
+
+.elb-card-top h3 {
+  margin: 7px 0 0;
+  color: #263d33;
+  font-size: 14px;
+  font-weight: 750;
+}
+
+.elb-card-icon {
+  width: 39px;
+  height: 39px;
+  display: grid;
+  place-items: center;
+  flex-shrink: 0;
+  border-radius: 12px;
+  background: #eaf6ee;
+  color: #08785e;
+  font-size: 19px;
+}
+
+.elb-available {
+  display: flex;
+  align-items: baseline;
+  gap: 9px;
+  margin: 25px 0 18px;
+}
+
+.elb-available h2 {
+  margin: 0;
+  color: #08785e;
+  font-size: 37px;
+  font-weight: 800;
+  letter-spacing: -1.5px;
+}
+
+.elb-available span {
+  color: #829188;
+  font-size: 10px;
+  font-weight: 600;
+}
+
+.elb-progress-track {
+  width: 100%;
+  height: 7px;
+  overflow: hidden;
+  border-radius: 20px;
+  background: #edf2ed;
+}
+
+.elb-progress-fill {
+  height: 100%;
+  border-radius: 20px;
+  background: linear-gradient(90deg, #75c69a, #08785e);
+  transition: width 0.4s ease;
+}
+
+.elb-card-footer {
+  display: flex;
+  justify-content: space-between;
+  gap: 8px;
+  margin-top: 13px;
+  color: #829188;
+  font-size: 10px;
+  font-weight: 600;
+}
+
+/* Leave Balance Responsive */
+
+@media (max-width: 1100px) {
+  .elb-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 650px) {
+  .elb-section {
+    padding: 19px;
+  }
+
+  .elb-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .elb-heading {
+    align-items: flex-start;
+  }
+
+  .elb-heading h2 {
+    font-size: 19px;
+  }
+}
+
+@media (max-width: 420px) {
+  .elb-heading {
+    flex-direction: column;
+  }
+
+  .elb-refresh {
+    width: 100%;
+  }
+
+  .elb-card {
+    padding: 18px;
+  }
+}

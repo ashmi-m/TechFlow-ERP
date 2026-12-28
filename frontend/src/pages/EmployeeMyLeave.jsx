@@ -7,7 +7,7 @@ import Swal from "sweetalert2";
 import "./EmployeeMyLeave.css";
 
 const API_BASE = "http://localhost:5000/api/leaves";
-
+const BALANCE_API = "http://localhost:5000/api/leave-balances";
 const LEAVE_TYPES = [
   "Casual Leave",
   "Sick Leave",
@@ -20,6 +20,9 @@ function EmployeeMyLeave() {
   const navigate = useNavigate();
 
   const [leaves, setLeaves] = useState([]);
+  const [balances, setBalances] = useState([]);
+const [balanceLoading, setBalanceLoading] = useState(true);
+const [balanceError, setBalanceError] = useState("");
   const [loading, setLoading] = useState(true);
   const [submitting, setSubmitting] = useState(false);
   const [error, setError] = useState("");
@@ -70,15 +73,40 @@ function EmployeeMyLeave() {
       setLoading(false);
     }
   };
+  // Fetch employee leave balances
+const fetchBalances = async () => {
+  try {
+    setBalanceLoading(true);
+    setBalanceError("");
 
-  useEffect(() => {
-    if (!token) {
-      navigate("/employee/login");
-      return;
+const response = await fetch(`${BALANCE_API}/my`, {
+      method: "GET",
+      headers: getHeaders(),
+    });
+
+    const data = await response.json();
+
+    if (!response.ok) {
+      throw new Error(data.message || "Unable to fetch leave balances.");
     }
 
-    fetchLeaves();
-  }, []);
+    setBalances(Array.isArray(data.balances) ? data.balances : []);
+  } catch (err) {
+    setBalanceError(err.message || "Unable to load leave balances.");
+  } finally {
+    setBalanceLoading(false);
+  }
+};
+
+ useEffect(() => {
+  if (!token) {
+    navigate("/employee/login");
+    return;
+  }
+
+  fetchLeaves();
+  fetchBalances();
+}, []);
 
   // Form input handler
   const handleChange = (e) => {
@@ -340,6 +368,93 @@ function EmployeeMyLeave() {
             </div>
           </section>
 
+                    {/* LEAVE BALANCE SECTION */}
+          <section className="elb-section">
+            <div className="elb-heading">
+              <div>
+                <span className="elb-eyebrow">YOUR LEAVE OVERVIEW</span>
+                <h2>My Leave Balance</h2>
+                <p>
+                  Track your annual allowances, used days and remaining leave.
+                </p>
+              </div>
+
+              <button
+                className="elb-refresh"
+                onClick={fetchBalances}
+                disabled={balanceLoading}
+              >
+                ↻ {balanceLoading ? "Loading..." : "Refresh"}
+              </button>
+            </div>
+
+            {balanceError && (
+              <div className="ea-error">
+                <span>{balanceError}</span>
+                <button onClick={fetchBalances}>Retry</button>
+              </div>
+            )}
+
+            {balanceLoading ? (
+              <div className="elb-loading">
+                Loading your leave balances...
+              </div>
+            ) : (
+              <div className="elb-grid">
+                {["Casual Leave", "Sick Leave", "Annual Leave"].map((type) => {
+                  const balance = balances.find(
+                    (item) => item.leaveType === type
+                  );
+
+                  const total = balance?.totalAllowance ?? 0;
+                  const used = balance?.used ?? 0;
+                  const available = balance?.available ?? 0;
+
+                  const percentage =
+                    total > 0 ? Math.min((used / total) * 100, 100) : 0;
+
+                  return (
+                    <div className="elb-card" key={type}>
+                      <div className="elb-card-top">
+                        <div>
+                          <span className="elb-card-label">
+                            LEAVE CATEGORY
+                          </span>
+                          <h3>{type}</h3>
+                        </div>
+
+                        <span className="elb-card-icon">
+                          {type === "Casual Leave"
+                            ? "☀"
+                            : type === "Sick Leave"
+                            ? "✚"
+                            : "▣"}
+                        </span>
+                      </div>
+
+                      <div className="elb-available">
+                        <h2>{available}</h2>
+                        <span>Days Available</span>
+                      </div>
+
+                      <div className="elb-progress-track">
+                        <div
+                          className="elb-progress-fill"
+                          style={{ width: `${percentage}%` }}
+                        />
+                      </div>
+
+                      <div className="elb-card-footer">
+                        <span>Used: {used} days</span>
+                        <span>Total: {total} days</span>
+                      </div>
+                    </div>
+                  );
+                })}
+              </div>
+            )}
+          </section>
+
           {/* ERROR MESSAGE */}
           {error && (
             <div className="ea-error">
@@ -347,6 +462,7 @@ function EmployeeMyLeave() {
               <button onClick={fetchLeaves}>Retry</button>
             </div>
           )}
+
 
           {/* STATISTICS */}
           <section className="ea-stats-grid">
