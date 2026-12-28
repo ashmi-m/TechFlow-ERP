@@ -163,16 +163,17 @@ router.get('/:id', authorize('admin', 'project_manager'), async (req, res) => {
 router.post('/', authorize('admin', 'project_manager'), async (req, res) => {
   try {
     const {
-      projectName,
-      projectCode,
-      description,
-      teamMembers = [],
-      startDate,
-      deadline,
-      priority,
-      status,
-      progress,
-    } = req.body;
+  projectName,
+  projectCode,
+  description,
+  projectManager,
+  teamMembers,
+  startDate,
+  deadline,
+  priority,
+  status,
+  progress,
+} = req.body;
 
     // Basic validation
     if (!projectName?.trim() || !projectCode?.trim()) {
@@ -321,6 +322,7 @@ router.put('/:id', authorize('admin', 'project_manager'), async (req, res) => {
       projectName,
       projectCode,
       description,
+      projectManager,
       teamMembers,
       startDate,
       deadline,
@@ -330,20 +332,14 @@ router.put('/:id', authorize('admin', 'project_manager'), async (req, res) => {
     } = req.body;
 
     // Validate required project details.
-    if (
-      projectName !== undefined &&
-      !projectName.trim()
-    ) {
+    if (projectName !== undefined && !projectName.trim()) {
       return res.status(400).json({
         success: false,
         message: 'Project name is required',
       });
     }
 
-    if (
-      projectCode !== undefined &&
-      !projectCode.trim()
-    ) {
+    if (projectCode !== undefined && !projectCode.trim()) {
       return res.status(400).json({
         success: false,
         message: 'Project code is required',
@@ -437,6 +433,38 @@ router.put('/:id', authorize('admin', 'project_manager'), async (req, res) => {
       updateData.teamMembers = uniqueTeamMembers;
     }
 
+    // Only Admin can reassign a project's Project Manager.
+    if (projectManager !== undefined) {
+      if (req.user.role !== 'admin') {
+        return res.status(403).json({
+          success: false,
+          message: 'Only Admin can change the project manager',
+        });
+      }
+
+      if (!/^[0-9a-fA-F]{24}$/.test(projectManager)) {
+        return res.status(400).json({
+          success: false,
+          message: 'Please select a valid project manager',
+        });
+      }
+
+      const manager = await User.findOne({
+        _id: projectManager,
+        role: 'project_manager',
+        isActive: true,
+      });
+
+      if (!manager) {
+        return res.status(400).json({
+          success: false,
+          message: 'Selected project manager is unavailable',
+        });
+      }
+
+      updateData.projectManager = projectManager;
+    }
+
     const project = await Project.findOneAndUpdate(
       filter,
       { $set: updateData },
@@ -472,7 +500,6 @@ router.put('/:id', authorize('admin', 'project_manager'), async (req, res) => {
     });
   }
 });
-
 
 // DELETE: Delete a project (Admin / PM)
 router.delete('/:id', authorize('admin', 'project_manager'), async (req, res) => {

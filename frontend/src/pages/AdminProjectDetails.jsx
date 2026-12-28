@@ -16,6 +16,7 @@ function AdminProjectDetails() {
   const [error, setError] = useState("");
 
   const [employees, setEmployees] = useState([]);
+  const [managers, setManagers] = useState([]);
   const [employeesLoading, setEmployeesLoading] = useState(false);
 
   const [showEditModal, setShowEditModal] = useState(false);
@@ -25,6 +26,7 @@ function AdminProjectDetails() {
     projectName: "",
     projectCode: "",
     description: "",
+    projectManager: "",
     startDate: "",
     deadline: "",
     priority: "Medium",
@@ -95,6 +97,7 @@ function AdminProjectDetails() {
       }
 
       setEmployees(Array.isArray(data.employees) ? data.employees : []);
+      setManagers(Array.isArray(data.managers) ? data.managers : []);
     } catch (err) {
       console.error("Fetch Employees Error:", err);
 
@@ -140,6 +143,10 @@ function AdminProjectDetails() {
       projectName: project.projectName || "",
       projectCode: project.projectCode || "",
       description: project.description || "",
+      projectManager:
+  typeof project.projectManager === "object"
+    ? String(project.projectManager?._id || "")
+    : String(project.projectManager || ""),
       startDate: formatDateForInput(project.startDate),
       deadline: formatDateForInput(project.deadline),
       priority: project.priority || "Medium",
@@ -693,6 +700,30 @@ function AdminProjectDetails() {
                     rows="4"
                   />
                 </div>
+                {/* PROJECT MANAGER SELECTION */}
+<div className="project-form-group project-form-full">
+  <label>Project Manager *</label>
+
+  <select
+    name="projectManager"
+    value={formData.projectManager}
+    onChange={handleChange}
+    required
+    disabled={saving}
+  >
+    <option value="">Select Project Manager</option>
+
+    {managers.map((manager) => (
+      <option key={manager._id} value={manager._id}>
+        {manager.name} ({manager.email})
+      </option>
+    ))}
+  </select>
+
+  <small>
+    Assign this project to an active Project Manager.
+  </small>
+</div>
 
                 <div className="project-form-group">
                   <label>Start Date *</label>
