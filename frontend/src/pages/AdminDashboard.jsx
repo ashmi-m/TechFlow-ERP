@@ -1,6 +1,6 @@
 
 import Sidebar from "../components/Sidebar";
-
+import NotificationBell from "../components/notifications/NotificationBell";
 import React, { useEffect, useMemo, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import "./AdminDashboard.css";
@@ -489,22 +489,10 @@ function goToSection(label) {
             )}
           </label>
 
-          <div className="topbar-actions">
-            <button
-              className="notification-button"
-              type="button"
-              aria-label="Dashboard status"
-              onClick={() =>
-                setNotice(
-                  "Your dashboard displays the latest data retrieved from your database."
-                )
-              }
-            >
-              ♧
-              <span className="notification-dot">✓</span>
-            </button>
+  <div className="topbar-actions">
+  <NotificationBell />
 
-            <div className="profile-wrap">
+  <div className="profile-wrap">
               <button
                 className="profile-button"
                 type="button"

@@ -2,6 +2,7 @@ import React, { useEffect, useMemo, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import Swal from "sweetalert2";
 import Sidebar from "../components/Sidebar";
+import NotificationBell from "../components/notifications/NotificationBell";
 import "./EmployeeDashboard.css";
 
 const API = "http://localhost:5000/api";
@@ -23,7 +24,7 @@ function EmployeeDashboard() {
   const [error, setError] = useState("");
   const [projectsError, setProjectsError] = useState("");
 
-  const [showNotifications, setShowNotifications] = useState(false);
+
   const [updatingTask, setUpdatingTask] = useState(null);
 
   // AUTHENTICATED USER
@@ -426,14 +427,7 @@ function EmployeeDashboard() {
 
           <div className="ed-topbar-right">
 
-            <button
-              className="ed-notification-button"
-              onClick={() => setShowNotifications((prev) => !prev)}
-              aria-label="Notifications"
-            >
-              ♧
-              {activities.length > 0 && <span />}
-            </button>
+           <NotificationBell />
 
             <div className="ed-user-info">
               <div className="ed-avatar">{employeeInitials}</div>
@@ -952,41 +946,7 @@ function EmployeeDashboard() {
 
         </div>
 
-        {/* NOTIFICATIONS */}
-        {showNotifications && (
-          <>
-            <div
-              className="ed-popup-backdrop"
-              onClick={() => setShowNotifications(false)}
-            />
-
-            <div className="ed-notification-popup">
-
-              <div className="ed-section-heading">
-                <div>
-                  <span className="ed-section-eyebrow">UPDATES</span>
-                  <h3>Recent Activity</h3>
-                </div>
-
-                <button onClick={() => setShowNotifications(false)}>
-                  ✕
-                </button>
-              </div>
-
-              {activities.length > 0 ? (
-                activities.slice(0, 5).map((activity) => (
-                  <div className="ed-popup-activity" key={activity._id}>
-                    <span className="ed-task-dot" />
-                    <p>{activity.title}</p>
-                  </div>
-                ))
-              ) : (
-                <p className="ed-empty">No recent updates.</p>
-              )}
-
-            </div>
-          </>
-        )}
+      
 
       </main>
     </div>

@@ -7,6 +7,7 @@ const Project = require("../models/Project");
 const User = require("../models/User");
 const Employee = require("../models/Employee");
 const Activity = require("../models/Activity");
+const Notification = require("../models/Notification");
 const { protect, authorize } = require("../middleware/authMiddleware");
 
 // GET all tasks
@@ -51,6 +52,7 @@ const tasks = await Task.find(filter)
 );
 
 // CREATE a task
+
 
 // GET Project Manager Dashboard Team Performance
 router.get("/dashboard/test", (req, res) => {
@@ -274,6 +276,18 @@ if (!existingTask) {
   });
 }
 
+
+const project = await Project.findById(existingTask.project);
+
+if (!project) {
+  return res.status(404).json({
+    success: false,
+    message: "Project not found",
+  });
+}
+
+const projectManagerId = project.projectManager;
+
 const previousStatus = existingTask.status;
 
 const task = await Task.findByIdAndUpdate(
@@ -285,13 +299,48 @@ const task = await Task.findByIdAndUpdate(
   }
 );
 
+
 if (previousStatus !== status) {
   await Activity.create({
     employee: employee._id,
     title: `You updated the status of "${task.taskName}" to ${status}.`,
     type: status === "Completed" ? "success" : "info",
   });
+
+  try {
+    await Notification.create({
+      recipient: user._id,
+      sender: user._id,
+      type: status === "Completed" ? "task_completed" : "task_updated",
+      title: status === "Completed" ? "Task Completed" : "Task Updated",
+      message:
+        status === "Completed"
+          ? `You completed the task: ${task.taskName}`
+          : `Your task "${task.taskName}" status was changed to ${status}.`,
+      link: "/employee/tasks",
+    });
+
+    console.log("Task status notification created!");
+    await Notification.create({
+  recipient: projectManagerId,
+  sender: user._id,
+  type: status === "Completed" ? "task_completed" : "task_updated",
+  title:
+    status === "Completed"
+      ? "Employee Completed a Task"
+      : "Employee Updated a Task",
+  message:
+    `${employee.name} updated the task "${task.taskName}" to ${status}.`,
+  link: "/project-manager/tasks",
+});
+
+console.log("Project Manager notification created!");
+  } catch (notificationError) {
+    console.error("Task status notification error:", notificationError.message);
+  }
 }
+
+
 
      
       res.status(200).json({
@@ -308,6 +357,7 @@ if (previousStatus !== status) {
     }
   }
 );
+
 router.post(
   "/",
   protect,
@@ -325,6 +375,7 @@ router.post(
         estimatedHours,
       } = req.body;
 
+      // Create task
       const task = await Task.create({
         taskName,
         project,
@@ -336,12 +387,45 @@ router.post(
         estimatedHours,
       });
 
+      // Create notification for assigned employee
+      if (assignedTo) {
+        try {
+          const employee = await Employee.findById(assignedTo);
+
+          if (employee) {
+            const employeeUser = await User.findOne({
+              email: employee.email,
+            });
+
+            if (employeeUser) {
+              await Notification.create({
+                recipient: employeeUser._id,
+                sender: req.user.userId,
+                type: "task_assigned",
+                title: "New Task Assigned",
+                message: `You have been assigned a new task: ${taskName}`,
+                link: "/employee/tasks",
+              });
+
+              console.log("Task notification created!");
+            }
+          }
+        } catch (notificationError) {
+          console.error(
+            "Notification Error:",
+            notificationError.message
+          );
+        }
+      }
+
       res.status(201).json({
         success: true,
         message: "Task created successfully",
         task,
       });
     } catch (error) {
+      console.error("Create Task Error:", error);
+
       res.status(500).json({
         success: false,
         message: error.message,
@@ -349,7 +433,6 @@ router.post(
     }
   }
 );
-
 // UPDATE a task
 router.put(
   "/:id",

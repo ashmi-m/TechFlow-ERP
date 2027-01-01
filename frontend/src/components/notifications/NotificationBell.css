@@ -1,0 +1,137 @@
+
+
+.notification-wrapper {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+}
+
+.notification-bell {
+  position: relative;
+  width: 42px;
+  height: 42px;
+  border: 1px solid #e5e7eb;
+  border-radius: 50%;
+  background: #ffffff;
+  font-size: 19px;
+  cursor: pointer;
+  transition: background 0.2s ease;
+}
+
+.notification-bell:hover {
+  background: #f3f7f5;
+}
+
+.notification-badge {
+  position: absolute;
+  top: -4px;
+  right: -4px;
+  min-width: 18px;
+  height: 18px;
+  padding: 0 4px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 20px;
+  background: #dc3545;
+  color: white;
+  font-size: 11px;
+  font-weight: 600;
+}
+
+.notification-dropdown {
+  position: absolute;
+  top: 52px;
+  right: 0;
+  width: 350px;
+  max-height: 430px;
+  overflow: hidden;
+  background: #ffffff;
+  border: 1px solid #e5e7eb;
+  border-radius: 14px;
+  box-shadow: 0 12px 35px rgba(0, 0, 0, 0.12);
+  z-index: 1000;
+}
+
+.notification-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 16px;
+  border-bottom: 1px solid #eeeeee;
+}
+
+.notification-header h3 {
+  margin: 0;
+  font-size: 16px;
+  color: #1f2937;
+}
+
+.notification-header button {
+  border: none;
+  background: transparent;
+  color: #16836b;
+  font-size: 12px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.notification-list {
+  max-height: 350px;
+  overflow-y: auto;
+}
+
+.notification-item {
+  padding: 14px 16px;
+  border-bottom: 1px solid #f0f0f0;
+  cursor: pointer;
+  transition: background 0.2s ease;
+}
+
+.notification-item:hover {
+  background: #f8faf9;
+}
+
+.notification-item.unread {
+  background: #f0f8f5;
+  border-left: 3px solid #16836b;
+}
+
+.notification-item h4 {
+  margin: 0 0 6px;
+  font-size: 14px;
+  color: #26332e;
+}
+
+.notification-item p {
+  margin: 0 0 8px;
+  font-size: 13px;
+  color: #66736d;
+  line-height: 1.5;
+}
+
+.notification-item small {
+  font-size: 11px;
+  color: #929b96;
+}
+
+.notification-empty {
+  padding: 40px 15px;
+  text-align: center;
+  color: #89948e;
+}
+
+.notification-empty span {
+  font-size: 30px;
+}
+
+.notification-empty p {
+  font-size: 13px;
+}
+
+@media (max-width: 480px) {
+  .notification-dropdown {
+    width: 300px;
+    right: -10px;
+  }
+}

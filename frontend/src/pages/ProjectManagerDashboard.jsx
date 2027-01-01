@@ -1,7 +1,7 @@
 import React, { useEffect, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import "./ProjectManagerDashboard.css";
-
+import NotificationBell from "../components/notifications/NotificationBell";
 const API_URL = "http://localhost:5000/api/projects";
 
 function ProjectManagerDashboard() {
@@ -449,15 +449,7 @@ const deadlines = [...projects]
 
           <div className="pm-top-actions">
 
-            <button
-              className="pm-notification"
-              onClick={() =>
-                window.alert("No new notifications.")
-              }
-              aria-label="Notifications"
-            >
-              ♧
-            </button>
+      <NotificationBell />
 
             <div className="pm-user">
               <div className="pm-avatar">PM</div>
