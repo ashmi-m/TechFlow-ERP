@@ -23,6 +23,23 @@ const [taskStats, setTaskStats] = useState({
 const [dashboardLoading, setDashboardLoading] = useState(true);
 const [dashboardError, setDashboardError] = useState("");
 const [allTasks, setAllTasks] = useState([]);
+const [activities, setActivities] = useState([]);
+const [activityLoading, setActivityLoading] = useState(true);
+const [currentActivityPage, setCurrentActivityPage] = useState(1);
+
+const activitiesPerPage = 5;
+
+const totalActivityPages = Math.ceil(
+  activities.length / activitiesPerPage
+);
+
+const startActivityIndex =
+  (currentActivityPage - 1) * activitiesPerPage;
+
+const currentActivities = activities.slice(
+  startActivityIndex,
+  startActivityIndex + activitiesPerPage
+);
   // Fetch projects from MongoDB
   useEffect(() => {
     const fetchProjects = async () => {
@@ -163,7 +180,46 @@ useEffect(() => {
 
   fetchAllTasks();
 }, []);
+// Fetch Recent Activities
+useEffect(() => {
+  const fetchActivities = async () => {
+    try {
+      const token =
+        localStorage.getItem("token") ||
+        sessionStorage.getItem("token");
 
+      if (!token) {
+        throw new Error("Please log in again.");
+      }
+
+      const response = await fetch(
+        "http://localhost:5000/api/activities/my-activities",
+        {
+          method: "GET",
+          headers: {
+            Authorization: `Bearer ${token}`,
+          },
+        }
+      );
+
+      const data = await response.json();
+
+      if (!response.ok) {
+        throw new Error(
+          data.message || "Failed to fetch activities."
+        );
+      }
+
+      setActivities(data.activities || []);
+    } catch (err) {
+      console.error("Activity Fetch Error:", err);
+    } finally {
+      setActivityLoading(false);
+    }
+  };
+
+  fetchActivities();
+}, []);
 
   // Logout functionality
   const handleLogout = () => {
@@ -829,171 +885,99 @@ const deadlines = [...projects]
 
           </section>
 
-          {/* TEAM PERFORMANCE AND DEADLINES */}
-          <section className="pm-bottom-grid">
 
-            {/* TEAM PERFORMANCE */}
-            <div className="pm-panel pm-team-panel">
-
-              <div className="pm-panel-header">
-
-                <div>
-                  <h3>Team Performance</h3>
-                  <p>
-                    Individual task progress and completion rate
-                  </p>
-                </div>
-
-                <button
-                  className="pm-export-btn"
-                  onClick={handleExport}
-                >
-                  Export Details
-                </button>
-
-              </div>
-
-              <div className="pm-table-wrapper">
-
-                <table className="pm-team-table">
-
-                  <thead>
-                    <tr>
-                      <th>TEAM MEMBERS</th>
-                      <th>ASSIGNED</th>
-                      <th>COMPLETED</th>
-                      <th>PENDING</th>
-                      <th>PROGRESS</th>
-                    </tr>
-                  </thead>
-
-                  <tbody>
-
-                    {teamMembers.map((member) => (
-
-                      <tr key={member.initials}>
-
-                        <td>
-                          <div className="pm-member-info">
-
-                            <div className="pm-member-avatar">
-                              {member.initials}
-                            </div>
-
-                            <div>
-                              <strong>{member.name}</strong>
-                              <span>{member.role}</span>
-                            </div>
-
-                          </div>
-                        </td>
-
-                        <td>{member.assigned}</td>
-
-                        <td className="pm-completed-cell">
-                          {member.completed}
-                        </td>
-
-                        <td className="pm-pending-cell">
-                          {member.pending}
-                        </td>
-
-                        <td>
-                          <div className="pm-member-progress">
-
-                            <div className="pm-member-progress-track">
-                              <div
-                                style={{
-                                  width: `${member.progress}%`,
-                                }}
-                              ></div>
-                            </div>
-
-                            <span>{member.progress}%</span>
-
-                          </div>
-                        </td>
-
-                      </tr>
-                    ))}
-
-                  </tbody>
-                </table>
-
+          {/* RECENT ACTIVITY */}
+          <section className="pm-panel pm-activity-panel">
+            <div className="pm-panel-header">
+              <div>
+                <h3>Recent Activity</h3>
+                <p>Your latest actions in TechFlow ERP</p>
               </div>
             </div>
 
-            {/* UPCOMING DEADLINES */}
-            <div className="pm-panel pm-deadlines-panel">
-
-              <div className="pm-panel-header">
-
-                <div>
-                  <h3>Upcoming Deadlines</h3>
-                  <p>Track your project commitments</p>
-                </div>
-
-                <button
-                  className="pm-view-all"
-                  onClick={() =>
-                    handleNavigation("/project-manager/projects")
-                  }
-                >
-                  View All →
-                </button>
-
-              </div>
-
-              <div className="pm-deadline-list">
-
-                {deadlines.map((item, index) => (
-
+            <div className="pm-activity-list">
+              {activityLoading ? (
+                <p>Loading activities...</p>
+              ) : activities.length === 0 ? (
+                <p>No recent activities found.</p>
+              ) : (
+currentActivities.map((activity) => (
                   <div
-                    className="pm-deadline-item"
-                    key={`${item.name}-${index}`}
+                    className="pm-activity-item"
+                    key={activity._id}
                   >
-
-                    <div
-                      className={`pm-deadline-icon ${item.color}`}
+                    <span
+                      className={`pm-activity-icon ${activity.type}`}
                     >
-                      {item.icon}
-                    </div>
+                      {activity.type === "success"
+                        ? "✓"
+                        : activity.type === "warning"
+                        ? "!"
+                        : "i"}
+                    </span>
 
-                    <div className="pm-deadline-details">
+                    <div className="pm-activity-details">
+                      <strong>{activity.title}</strong>
 
-                      <div className="pm-deadline-heading">
-
-                        <strong>{item.name}</strong>
-
-                        <span
-                          className={`pm-deadline-status ${item.color}`}
-                        >
-                          {item.status}
-                        </span>
-
-                      </div>
-
-                      <span>{item.date}</span>
-
-                      <div className="pm-deadline-task">
-                        {item.task}
-                      </div>
-
+                      <span>
+                        {new Date(activity.createdAt).toLocaleString(
+                          "en-GB",
+                          {
+                            day: "2-digit",
+                            month: "short",
+                            year: "numeric",
+                            hour: "2-digit",
+                            minute: "2-digit",
+                          }
+                        )}
+                      </span>
                     </div>
                   </div>
-                ))}
+                ))
+              )}
+              {!activityLoading && activities.length > activitiesPerPage && (
+  <div className="pm-activity-pagination">
 
-                {!loading && deadlines.length === 0 && (
-                  <p>No upcoming project deadlines.</p>
-                )}
+    <span>
+      Showing {startActivityIndex + 1}–
+      {Math.min(
+        startActivityIndex + activitiesPerPage,
+        activities.length
+      )} of {activities.length} activities
+    </span>
 
-              </div>
+    <div className="pm-pagination-buttons">
+      <button
+        disabled={currentActivityPage === 1}
+        onClick={() =>
+          setCurrentActivityPage((prev) => prev - 1)
+        }
+      >
+        ← Previous
+      </button>
+
+      <span>
+        {currentActivityPage} / {totalActivityPages}
+      </span>
+
+      <button
+        disabled={currentActivityPage === totalActivityPages}
+        onClick={() =>
+          setCurrentActivityPage((prev) => prev + 1)
+        }
+      >
+        Next →
+      </button>
+    </div>
+
+  </div>
+)}
             </div>
-
           </section>
 
         </div>
       </main>
+
     </div>
   );
 }

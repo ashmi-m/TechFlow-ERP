@@ -362,55 +362,57 @@ export default function AdminDashboard() {
       });
   }, [projects]);
 
-  // Upcoming deadlines are derived from actual project deadlines.
-  const deadlines = useMemo(() => {
-    const today = new Date();
-    today.setHours(0, 0, 0, 0);
 
-    return [...projects]
-      .filter((project) => {
-        if (!project.deadline || project.status === "Completed") {
-          return false;
-        }
+ // Upcoming deadlines with proper deadline status.
+const deadlines = useMemo(() => {
+  const today = new Date();
+  today.setHours(0, 0, 0, 0);
 
-        const deadline = new Date(project.deadline);
-        deadline.setHours(0, 0, 0, 0);
+  return [...projects]
+    .filter((project) => {
+      return (
+        project.deadline &&
+        project.status !== "Completed" &&
+        !Number.isNaN(new Date(project.deadline).getTime())
+      );
+    })
+    .sort(
+      (a, b) =>
+        new Date(a.deadline) - new Date(b.deadline)
+    )
+    .slice(0, 4)
+    .map((project) => {
+      const deadline = new Date(project.deadline);
+      deadline.setHours(0, 0, 0, 0);
 
-        return !Number.isNaN(deadline.getTime());
-      })
-      .sort(
-        (a, b) =>
-          new Date(a.deadline) - new Date(b.deadline)
-      )
-      .slice(0, 4)
-      .map((project) => {
-        const deadline = new Date(project.deadline);
-        deadline.setHours(0, 0, 0, 0);
+      const daysLeft = Math.ceil(
+        (deadline - today) / (1000 * 60 * 60 * 24)
+      );
 
-        const isOverdue = deadline < today;
+      let deadlineStatus = "Upcoming";
+      let tone = "green";
 
-        return {
-          title: project.projectName,
-          detail: project.projectCode || "Project deadline",
-          date: formatDate(project.deadline),
-          priority: project.priority || "Medium",
-          tone: isOverdue ? "orange" : getProjectColor(project.status),
-          isOverdue,
-        };
-      });
-  }, [projects]);
+      if (daysLeft < 0) {
+        deadlineStatus = "Overdue";
+        tone = "orange";
+      } else if (daysLeft <= 7) {
+        deadlineStatus = "Due Soon";
+        tone = "orange";
+      }
 
- 
-
+      return {
+        title: project.projectName,
+        detail: project.projectCode || "Project deadline",
+        date: formatDate(project.deadline),
+        priority: project.priority || "Medium",
+        tone,
+        deadlineStatus,
+      };
+    });
+}, [projects]);
 
 function goToSection(label) {
-  setActiveMenu(label);
   setNotice("");
-
-  // if (label === "Project Managers") {
-  //   navigate("/");
-  //   return;
-  // }
 
   const routes = {
     Dashboard: "/dashboard",
@@ -429,7 +431,6 @@ function goToSection(label) {
 
   setNotice(`${label} page is not connected yet.`);
 }
-
 
   function logout() {
     localStorage.removeItem("token");
@@ -578,7 +579,14 @@ function goToSection(label) {
           >
             <article className="stat-card">
               <div className="stat-icon blue-bg">♟</div>
-              <span className="stat-arrow blue-text">→</span>
+<button
+  type="button"
+  className="stat-arrow blue-text"
+  onClick={() => navigate("/employees")}
+  aria-label="View all employees"
+>
+  →
+</button>
               <p>Total Employees</p>
 
               <strong className="stat-number">
@@ -596,7 +604,14 @@ function goToSection(label) {
 
             <article className="stat-card">
               <div className="stat-icon purple-bg">▰</div>
-              <span className="stat-arrow purple-text">→</span>
+<button
+  type="button"
+  className="stat-arrow purple-text"
+  onClick={() => navigate("/projects")}
+  aria-label="View all projects"
+>
+  →
+</button>
               <p>Total Projects</p>
 
               <strong className="stat-number">
@@ -610,7 +625,14 @@ function goToSection(label) {
 
             <article className="stat-card">
               <div className="stat-icon teal-bg">◉</div>
-              <span className="stat-arrow teal-text">→</span>
+<button
+  type="button"
+  className="stat-arrow teal-text"
+  onClick={() => navigate("/projects")}
+  aria-label="View active projects"
+>
+  →
+</button>
               <p>Active Projects</p>
 
               <strong className="stat-number">
@@ -624,7 +646,14 @@ function goToSection(label) {
 
             <article className="stat-card">
               <div className="stat-icon orange-bg">✓</div>
-              <span className="stat-arrow orange-text">→</span>
+   <button
+  type="button"
+  className="stat-arrow orange-text"
+  onClick={() => navigate("/projects")}
+  aria-label="View completed projects"
+>
+  →
+</button>
               <p>Completed Projects</p>
 
               <strong className="stat-number">
@@ -792,11 +821,13 @@ function goToSection(label) {
                       <div className="deadline-meta">
                         <small>{item.date}</small>
 
-                        <span
-                          className={`priority ${item.priority.toLowerCase()}`}
-                        >
-                          {item.isOverdue ? "Overdue" : item.priority}
-                        </span>
+                       <span
+  className={`priority ${item.deadlineStatus
+    .toLowerCase()
+    .replaceAll(" ", "-")}`}
+>
+  {item.deadlineStatus}
+</span>
                       </div>
                     </div>
                   ))

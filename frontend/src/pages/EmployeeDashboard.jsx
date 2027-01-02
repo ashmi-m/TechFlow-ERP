@@ -487,11 +487,25 @@ function EmployeeDashboard() {
           {/* SUMMARY */}
           <section className="ed-summary-grid">
 
-            <div className="ed-summary-card">
-              <div className="ed-card-top">
-                <span>ASSIGNED TASKS</span>
-                <span className="ed-card-icon blue">▤</span>
-              </div>
+           
+
+           <div className="ed-summary-card">
+  <div className="ed-card-top">
+    <span>ASSIGNED TASKS</span>
+    <span className="ed-card-icon blue">▤</span>
+  </div>
+
+  <button
+    type="button"
+    className="ed-stat-arrow"
+    onClick={() => {
+      setSearch("");
+      scrollToSection("ed-tasks", "My Tasks");
+    }}
+    aria-label="View assigned tasks"
+  >
+    →
+  </button>
 
               <h2>{loading ? "—" : tasks.length}</h2>
 
@@ -502,11 +516,23 @@ function EmployeeDashboard() {
               </small>
             </div>
 
-            <div className="ed-summary-card">
-              <div className="ed-card-top">
-                <span>IN PROGRESS</span>
-                <span className="ed-card-icon purple">ϟ</span>
-              </div>
+        <div className="ed-summary-card">
+  <div className="ed-card-top">
+    <span>IN PROGRESS</span>
+    <span className="ed-card-icon purple">ϟ</span>
+  </div>
+
+  <button
+    type="button"
+    className="ed-stat-arrow"
+    onClick={() => {
+      setSearch("In Progress");
+      scrollToSection("ed-tasks", "My Tasks");
+    }}
+    aria-label="View in-progress tasks"
+  >
+    →
+  </button>
 
               <h2>{loading ? "—" : inProgressTasks}</h2>
 
@@ -516,12 +542,23 @@ function EmployeeDashboard() {
                 Active work
               </small>
             </div>
+<div className="ed-summary-card">
+  <div className="ed-card-top">
+    <span>COMPLETED</span>
+    <span className="ed-card-icon green">✓</span>
+  </div>
 
-            <div className="ed-summary-card">
-              <div className="ed-card-top">
-                <span>COMPLETED</span>
-                <span className="ed-card-icon green">✓</span>
-              </div>
+  <button
+    type="button"
+    className="ed-stat-arrow"
+    onClick={() => {
+      setSearch("Completed");
+      scrollToSection("ed-tasks", "My Tasks");
+    }}
+    aria-label="View completed tasks"
+  >
+    →
+  </button>
 
               <h2>{loading ? "—" : completedTasks}</h2>
 
@@ -532,12 +569,23 @@ function EmployeeDashboard() {
               </small>
             </div>
 
-            <div className="ed-summary-card">
-              <div className="ed-card-top">
-                <span>OVERDUE</span>
-                <span className="ed-card-icon red">△</span>
-              </div>
+          <div className="ed-summary-card">
+  <div className="ed-card-top">
+    <span>OVERDUE</span>
+    <span className="ed-card-icon red">△</span>
+  </div>
 
+  <button
+    type="button"
+    className="ed-stat-arrow"
+    onClick={() => {
+      setSearch("");
+      scrollToSection("ed-tasks", "My Tasks");
+    }}
+    aria-label="View overdue tasks"
+  >
+    →
+  </button>
               <h2>{loading ? "—" : overdueTasks}</h2>
 
               <p>Tasks past their due date</p>

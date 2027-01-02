@@ -301,11 +301,11 @@ const task = await Task.findByIdAndUpdate(
 
 
 if (previousStatus !== status) {
-  await Activity.create({
-    employee: employee._id,
-    title: `You updated the status of "${task.taskName}" to ${status}.`,
-    type: status === "Completed" ? "success" : "info",
-  });
+ await Activity.create({
+  employee: employee._id,
+  title: `${employee.name} updated the status of "${task.taskName}" to ${status}.`,
+  type: status === "Completed" ? "success" : "info",
+});
 
   try {
     await Notification.create({
@@ -386,7 +386,12 @@ router.post(
         status,
         estimatedHours,
       });
-
+// CREATE ACTIVITY FOR ADMIN / PROJECT MANAGER
+await Activity.create({
+  user: req.user.userId,
+  title: `You created a new task "${task.taskName}".`,
+  type: "success",
+});
       // Create notification for assigned employee
       if (assignedTo) {
         try {
@@ -456,6 +461,13 @@ router.put(
         });
       }
 
+      // CREATE ACTIVITY WHEN ADMIN / PROJECT MANAGER UPDATES TASK
+      await Activity.create({
+        user: req.user.userId,
+        title: `You updated the task "${task.taskName}".`,
+        type: "info",
+      });
+
       res.status(200).json({
         success: true,
         message: "Task updated successfully",
@@ -485,6 +497,12 @@ router.delete(
           message: "Task not found",
         });
       }
+      // CREATE ACTIVITY WHEN ADMIN / PROJECT MANAGER DELETES TASK
+await Activity.create({
+  user: req.user.userId,
+  title: `You deleted the task "${task.taskName}".`,
+  type: "warning",
+});
 
       res.status(200).json({
         success: true,
